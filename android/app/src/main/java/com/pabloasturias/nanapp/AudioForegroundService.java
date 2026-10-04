@@ -1,0 +1,374 @@
+package com.pabloasturias.nanapp;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+import android.support.v4.media.MediaMetadataCompat;
+import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.PlaybackStateCompat;
+import android.util.Log;
+import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+import java.io.InputStream;
+import android.media.MediaPlayer;
+import android.content.res.AssetFileDescriptor;
+
+public class AudioForegroundService extends Service {
+    public static final String CHANNEL_ID = "NanappAudioServiceChannel";
+    public static final String ACTION_PAUSE = "com.pabloasturias.nanapp.ACTION_PAUSE";
+    public static final String ACTION_PLAY = "com.pabloasturias.nanapp.ACTION_PLAY";
+    public static final String ACTION_STOP = "com.pabloasturias.nanapp.ACTION_STOP";
+    public static final String ACTION_DISMISS = "com.pabloasturias.nanapp.ACTION_DISMISS";
+    
+    private static final String TAG = "NanappAudioService";
+    private MediaSessionCompat mediaSession;
+    private NotificationManager notificationManager;
+    private String currentLabel = "Sonido activo";
+    private PowerManager.WakeLock wakeLock;
+    private String currentSoundFile = null;
+    private float currentVolume = 0.5f;
+
+    private final BroadcastReceiver buttonReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent.getAction();
+            Log.d(TAG, "Botón pulsado: " + action);
+            
+            NativeAudioServicePlugin.onNotificationAction(action);
+            
+            if (ACTION_PAUSE.equals(action)) {
+                pauseAudio();
+                updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                updateNotification(currentLabel, false);
+                stopForeground(false);
+            } else if (ACTION_PLAY.equals(action)) {
+                playAudio();
+                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+                promoteToForeground();
+            } else if (ACTION_STOP.equals(action)) {
+                stopAudio();
+                updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+                updateNotification(currentLabel, false);
+                stopForeground(false);
+            } else if (ACTION_DISMISS.equals(action)) {
+                stopSelf();
+            }
+        }
+    };
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        notificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        mediaSession = new MediaSessionCompat(this, "NanappSession");
+        
+        mediaSession.setCallback(new MediaSessionCompat.Callback() {
+            @Override
+            public void onPlay() {
+                super.onPlay();
+                Log.d(TAG, "MediaSession callback: onPlay");
+                NativeAudioServicePlugin.onNotificationAction(ACTION_PLAY);
+                playAudio();
+                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+                promoteToForeground();
+            }
+
+            @Override
+            public void onPause() {
+                super.onPause();
+                Log.d(TAG, "MediaSession callback: onPause");
+                NativeAudioServicePlugin.onNotificationAction(ACTION_PAUSE);
+                pauseAudio();
+                updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                updateNotification(currentLabel, false);
+                stopForeground(false);
+            }
+
+            @Override
+            public void onStop() {
+                super.onStop();
+                Log.d(TAG, "MediaSession callback: onStop");
+                NativeAudioServicePlugin.onNotificationAction(ACTION_STOP);
+                stopAudio();
+                updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+                updateNotification(currentLabel, false);
+                stopForeground(false);
+            }
+        });
+
+        PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
+        if (powerManager != null) {
+            wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Nanapp::AudioWakeLock");
+        }
+        
+        updateMetadata(currentLabel);
+        mediaSession.setActive(true);
+
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(ACTION_PAUSE);
+        filter.addAction(ACTION_PLAY);
+        filter.addAction(ACTION_STOP);
+        filter.addAction(ACTION_DISMISS);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(buttonReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(buttonReceiver, filter);
+        }
+    }
+
+    private void updateMetadata(String title) {
+        Bitmap art = loadArtBitmap();
+        MediaMetadataCompat metadata = new MediaMetadataCompat.Builder()
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Nanapp")
+                .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, art)
+                .build();
+        mediaSession.setMetadata(metadata);
+    }
+
+    private Bitmap loadArtBitmap() {
+        try {
+            InputStream is = getAssets().open("public/premium_artwork.png");
+            return BitmapFactory.decodeStream(is);
+        } catch (Exception e) {
+            try {
+                InputStream is = getAssets().open("public/moon_logo.png");
+                return BitmapFactory.decodeStream(is);
+            } catch (Exception e2) {
+                return BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+            }
+        }
+    }
+
+    private void updatePlaybackState(int state) {
+        PlaybackStateCompat.Builder stateBuilder = new PlaybackStateCompat.Builder()
+                .setActions(PlaybackStateCompat.ACTION_PLAY | 
+                           PlaybackStateCompat.ACTION_PAUSE | 
+                           PlaybackStateCompat.ACTION_STOP);
+        
+        stateBuilder.setState(state, 0, 1.0f);
+        mediaSession.setPlaybackState(stateBuilder.build());
+    }
+
+    private void promoteToForeground() {
+        Notification notification = buildNotification(currentLabel, true);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(1, notification);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error promoting to foreground: " + e.getMessage());
+            notificationManager.notify(1, notification);
+        }
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String action = intent.getStringExtra("action");
+        if ("set_volume".equals(action)) {
+            currentVolume = intent.getFloatExtra("volume", 0.5f);
+            if (currentPlayer != null) {
+                currentPlayer.setVolume(currentVolume, currentVolume);
+            }
+            if (nextPlayer != null) {
+                nextPlayer.setVolume(currentVolume, currentVolume);
+            }
+            return START_NOT_STICKY;
+        }
+
+        String input = intent.getStringExtra("inputExtra");
+        if (input != null) currentLabel = input;
+        
+        String soundFile = intent.getStringExtra("soundFile");
+        if (soundFile != null) currentSoundFile = soundFile;
+
+        currentVolume = intent.getFloatExtra("volume", currentVolume);
+        
+        updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+        updateMetadata(currentLabel);
+        createNotificationChannel();
+        promoteToForeground();
+
+        if (wakeLock != null && !wakeLock.isHeld()) {
+            wakeLock.acquire();
+        }
+
+        playAudio();
+
+        return START_NOT_STICKY;
+    }
+
+    private MediaPlayer currentPlayer = null;
+    private MediaPlayer nextPlayer = null;
+
+    private void playAudio() {
+        if (currentSoundFile == null) return;
+        
+        try {
+            stopAudio();
+            
+            currentPlayer = createPlayer();
+            nextPlayer = createPlayer();
+            
+            if (currentPlayer != null && nextPlayer != null) {
+                currentPlayer.setNextMediaPlayer(nextPlayer);
+                setupPingPong(currentPlayer, nextPlayer);
+                setupPingPong(nextPlayer, currentPlayer);
+                currentPlayer.start();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error playing gapless audio: " + e.getMessage());
+        }
+    }
+
+    private void setupPingPong(final MediaPlayer primary, final MediaPlayer secondary) {
+        primary.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override
+            public void onCompletion(MediaPlayer mp) {
+                primary.reset();
+                try {
+                    AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + currentSoundFile);
+                    primary.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                    primary.setVolume(currentVolume, currentVolume);
+                    primary.prepare();
+                    secondary.setNextMediaPlayer(primary);
+                } catch (Exception e) {
+                    Log.e(TAG, "Error in gapless loop: " + e.getMessage());
+                }
+            }
+        });
+    }
+
+    private MediaPlayer createPlayer() throws Exception {
+        MediaPlayer player = new MediaPlayer();
+        AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + currentSoundFile);
+        player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+        player.setVolume(currentVolume, currentVolume);
+        player.prepare();
+        return player;
+    }
+
+    private void pauseAudio() {
+        if (currentPlayer != null && currentPlayer.isPlaying()) {
+            currentPlayer.pause();
+        }
+        if (nextPlayer != null && nextPlayer.isPlaying()) {
+            nextPlayer.pause();
+        }
+    }
+
+    private void stopAudio() {
+        if (currentPlayer != null) {
+            currentPlayer.stop();
+            currentPlayer.release();
+            currentPlayer = null;
+        }
+        if (nextPlayer != null) {
+            nextPlayer.stop();
+            nextPlayer.release();
+            nextPlayer = null;
+        }
+    }
+
+    private void updateNotification(String content, boolean isPlaying) {
+        Notification notification = buildNotification(content, isPlaying);
+        notificationManager.notify(1, notification);
+    }
+
+    private Notification buildNotification(String content, boolean isPlaying) {
+        Intent notificationIntent = new Intent(this, MainActivity.class);
+        int pendingFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S 
+            ? PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT 
+            : PendingIntent.FLAG_UPDATE_CURRENT;
+
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, pendingFlags);
+
+        Intent pauseIntent = new Intent(ACTION_PAUSE).setPackage(getPackageName());
+        Intent playIntent = new Intent(ACTION_PLAY).setPackage(getPackageName());
+        Intent stopIntent = new Intent(ACTION_STOP).setPackage(getPackageName());
+        Intent dismissIntent = new Intent(ACTION_DISMISS).setPackage(getPackageName());
+
+        PendingIntent pendingPause = PendingIntent.getBroadcast(this, 1, pauseIntent, pendingFlags);
+        PendingIntent pendingPlay = PendingIntent.getBroadcast(this, 2, playIntent, pendingFlags);
+        PendingIntent pendingStop = PendingIntent.getBroadcast(this, 3, stopIntent, pendingFlags);
+        PendingIntent pendingDismiss = PendingIntent.getBroadcast(this, 4, dismissIntent, pendingFlags);
+
+        Bitmap art = loadArtBitmap();
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle(content)
+                .setContentText(isPlaying ? "Reproduciendo" : "Pausado")
+                .setSmallIcon(R.drawable.ic_notification)
+                .setLargeIcon(art)
+                .setContentIntent(pendingIntent)
+                .setDeleteIntent(pendingDismiss)
+                .setOngoing(isPlaying)
+                .setColor(0xFFFDBA74) // Oro Nanapp
+                .setColorized(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_TRANSPORT);
+
+        if (isPlaying) {
+            builder.addAction(R.drawable.ic_pause_white, "Pausa", pendingPause);
+        } else {
+            builder.addAction(R.drawable.ic_play_white, "Reproducir", pendingPlay);
+        }
+        builder.addAction(R.drawable.ic_stop_white, "Detener", pendingStop);
+
+        builder.setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
+                .setMediaSession(mediaSession.getSessionToken())
+                .setShowActionsInCompactView(0, 1));
+
+        return builder.build();
+    }
+
+    @Override
+    public void onDestroy() {
+        stopAudio();
+        if (mediaSession != null) {
+            updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+            mediaSession.setActive(false);
+            mediaSession.release();
+        }
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release();
+        }
+        try { unregisterReceiver(buttonReceiver); } catch (Exception e) {}
+        super.onDestroy();
+    }
+
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel serviceChannel = new NotificationChannel(
+                    CHANNEL_ID,
+                    "Nanapp Audio",
+                    NotificationManager.IMPORTANCE_LOW
+            );
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager != null) {
+                manager.createNotificationChannel(serviceChannel);
+            }
+        }
+    }
+}

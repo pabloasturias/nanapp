@@ -1,3 +1,4 @@
+import { NativeStorage } from '../StorageService';
 import { useState, useEffect } from 'react';
 
 // Default order of sounds
@@ -21,7 +22,7 @@ export function useSoundPreferences() {
     // Load from LocalStorage on mount
     useEffect(() => {
         try {
-            const saved = localStorage.getItem('nanapp_active_sounds');
+            const saved = NativeStorage.getItem('nanapp_active_sounds');
             if (saved) {
                 const parsed = JSON.parse(saved);
                 if (Array.isArray(parsed) && parsed.length > 0) {
@@ -35,7 +36,7 @@ export function useSoundPreferences() {
 
     // Save to LocalStorage whenever changes
     useEffect(() => {
-        localStorage.setItem('nanapp_active_sounds', JSON.stringify(activeSoundIds));
+        NativeStorage.setItem('nanapp_active_sounds', JSON.stringify(activeSoundIds));
     }, [activeSoundIds]);
 
     const toggleSoundVisibility = (soundId: string) => {

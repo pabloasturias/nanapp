@@ -1,8 +1,10 @@
 import React from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { RefreshCw, X } from 'lucide-react';
+import { useLanguage } from '../services/LanguageContext';
 
 export const ReloadPrompt: React.FC = () => {
+  const { t } = useLanguage();
     const {
         offlineReady: [offlineReady, setOfflineReady],
         needRefresh: [needRefresh, setNeedRefresh],
@@ -29,13 +31,13 @@ export const ReloadPrompt: React.FC = () => {
                 <div className="flex-1">
                     {offlineReady ? (
                         <div className="text-sm text-slate-300">
-                            <span className="font-bold text-emerald-400">¡App lista offline!</span>
-                            <br /> Funciona sin internet.
+                            <span className="font-bold text-emerald-400">{t('app_offline_ready')}</span>
+                            <br /> {t('app_offline_ready_desc')}
                         </div>
                     ) : (
                         <div className="text-sm text-white">
-                            <span className="font-bold text-indigo-400">Nueva versión disponible</span>
-                            <br /> <span className="text-xs text-slate-400">Actualiza para ver el contenido nuevo.</span>
+                            <span className="font-bold text-indigo-400">{t('app_update_available')}</span>
+                            <br /> <span className="text-xs text-slate-400">{t('app_update_available_desc')}</span>
                         </div>
                     )}
                 </div>
@@ -47,7 +49,7 @@ export const ReloadPrompt: React.FC = () => {
                             onClick={() => updateServiceWorker(true)}
                         >
                             <RefreshCw size={14} className="animate-spin-slow" />
-                            Actualizar
+                            {t('update_btn')}
                         </button>
                     )}
                     <button

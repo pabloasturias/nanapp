@@ -6,13 +6,14 @@ import { ArrowLeft, Clock, Play, Trophy, Activity, Moon, GlassWater, Ruler, Laye
 import { SOUNDS } from '../constants';
 import { BottleLog, SleepLog, DiaperLog, GrowthLog, BreastfeedingLog } from './tools/types';
 
+
 interface StatsViewProps {
     onBack: () => void;
 }
 
 export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
-    const { stats } = useStatistics();
     const { t } = useLanguage();
+    const { stats } = useStatistics();
 
     // --- Tools Data ---
     const { logs: growthLogs } = useToolData<GrowthLog>('growth');
@@ -112,7 +113,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
                                 <div className="p-2 bg-blue-500/20 rounded-xl text-blue-300">
                                     <GlassWater size={18} />
                                 </div>
-                                <span className="text-[10px] font-bold text-blue-200 uppercase opacity-60">Biberón</span>
+                                <span className="text-[10px] font-bold text-blue-200 uppercase opacity-60">{t('bottle_label')}</span>
                             </div>
                             <div>
                                 <div className="text-lg font-bold text-white">{todayStats.bottleToday} <span className="text-xs text-blue-300">ml</span></div>
@@ -126,7 +127,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
                 {/* --- AUDIO STATS --- */}
                 <section>
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        Sonidos y Relajación
+                        {t('sounds_and_relaxation_title')}
                     </h3>
 
                     {/* Main Dashboard Card */}

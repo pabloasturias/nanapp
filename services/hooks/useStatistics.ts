@@ -1,3 +1,4 @@
+import { NativeStorage } from '../StorageService';
 import { useState, useEffect } from 'react';
 import { SoundType } from '../../types';
 
@@ -19,7 +20,7 @@ export const useStatistics = () => {
     const [stats, setStats] = useState<Statistics>(INITIAL_STATS);
 
     useEffect(() => {
-        const savedStats = localStorage.getItem('nanapp_stats');
+        const savedStats = NativeStorage.getItem('nanapp_stats');
         if (savedStats) {
             try {
                 const parsed = JSON.parse(savedStats);
@@ -36,7 +37,7 @@ export const useStatistics = () => {
 
     const saveStats = (newStats: Statistics) => {
         setStats(newStats);
-        localStorage.setItem('nanapp_stats', JSON.stringify(newStats));
+        NativeStorage.setItem('nanapp_stats', JSON.stringify(newStats));
     };
 
     const logSession = (durationSeconds: number, soundId: SoundType) => {

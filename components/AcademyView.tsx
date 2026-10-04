@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useLanguage } from '../services/LanguageContext';
 import { 
     BookOpen, ShieldCheck, Baby, Trophy, ChevronRight, 
-    Sparkles, Info, X, SlidersHorizontal, Moon, HeartPulse, LifeBuoy, Carrot, Hand 
+    Sparkles, Info, X, SlidersHorizontal, Moon, HeartPulse, LifeBuoy, Carrot, Hand,
+    Heart, Footprints
 } from 'lucide-react';
 import { EndocrineDashboard, EndocrineFull } from './tools/EndocrineWidget';
 import { ToolId } from './tools/types';
@@ -12,6 +13,9 @@ import { CprGuide } from './guides/CprGuide';
 import { BabywearingGuide } from './guides/BabywearingGuide';
 import { BlwGuide } from './guides/BlwGuide';
 import { SigningGuide } from './guides/SigningGuide';
+import { DevelopmentGuide } from './guides/DevelopmentGuide';
+import { PostpartumGuide } from './guides/PostpartumGuide';
+import { WalkingGuide } from './guides/WalkingGuide';
 
 export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSettings }) => {
     const { t } = useLanguage();
@@ -54,6 +58,9 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
             case 'babywear': return <BabywearingGuide onClose={handleCloseGuide} />;
             case 'blw': return <BlwGuide onClose={handleCloseGuide} />;
             case 'signing': return <SigningGuide onClose={handleCloseGuide} />;
+            case 'development': return <DevelopmentGuide onClose={handleCloseGuide} />;
+            case 'postpartum': return <PostpartumGuide onClose={handleCloseGuide} />;
+            case 'walking': return <WalkingGuide onClose={handleCloseGuide} />;
             default: return (
                 <div className="p-8 text-center flex flex-col items-center justify-center h-full opacity-60">
                     <p className="text-slate-400 text-lg mb-2">{t('academy_soon_title' as any)}</p>
@@ -135,7 +142,10 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
                             { id: 'safety', title: 'guide_safety_title', sub: 'guide_safety_subtitle', color: 'from-red-500/20 to-orange-500/20', icon: LifeBuoy },
                             { id: 'babywear', title: 'guide_babywear_title', sub: 'guide_babywear_subtitle', color: 'from-teal-500/20 to-emerald-500/20', icon: Baby },
                             { id: 'blw', title: 'guide_blw_title', sub: 'guide_blw_subtitle', color: 'from-amber-500/20 to-orange-500/20', icon: Carrot },
-                            { id: 'signing', title: 'guide_signing_title', sub: 'guide_signing_subtitle', color: 'from-purple-500/20 to-fuchsia-500/20', icon: Hand }
+                            { id: 'signing', title: 'guide_signing_title', sub: 'guide_signing_subtitle', color: 'from-purple-500/20 to-fuchsia-500/20', icon: Hand },
+                            { id: 'development', title: 'guide_dev_title', sub: 'guide_dev_subtitle', color: 'from-yellow-500/20 to-amber-500/20', icon: Sparkles },
+                            { id: 'postpartum', title: 'guide_post_title', sub: 'guide_post_subtitle', color: 'from-rose-500/20 to-pink-500/20', icon: Heart },
+                            { id: 'walking', title: 'guide_walk_title', sub: 'guide_walk_subtitle', color: 'from-emerald-500/20 to-teal-500/20', icon: Footprints }
                         ].map((guide, i) => (
                             <div 
                                 key={i} 

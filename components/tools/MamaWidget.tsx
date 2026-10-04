@@ -1,6 +1,8 @@
+import { NativeStorage } from '../../services/StorageService';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Droplets, Heart, Moon, ChevronRight, Plus, Trash2, Check, X, Sparkles } from 'lucide-react';
+import { useLanguage } from '../../services/LanguageContext';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface HydrationLog { timestamp: number; amount: number; }
@@ -29,25 +31,27 @@ const today = () => {
 };
 
 const loadJSON = <T,>(key: string, fallback: T): T => {
-    try { return JSON.parse(localStorage.getItem(key) || '') as T; }
+    try { return JSON.parse(NativeStorage.getItem(key) || '') as T; }
     catch { return fallback; }
 };
 
-const saveJSON = (key: string, val: unknown) => localStorage.setItem(key, JSON.stringify(val));
+const saveJSON = (key: string, val: unknown) => NativeStorage.setItem(key, JSON.stringify(val));
 
 // ─── Dashboard (card in ToolsView grid) ──────────────────────────────────────
 export const MamaDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const logs = loadJSON<HydrationLog[]>(STORAGE_KEYS.hydration, []);
     const todayMl = logs
         .filter(l => new Date(l.timestamp).toDateString() === new Date().toDateString())
         .reduce((s, l) => s + l.amount, 0);
     const goal = 2500;
     const pct = Math.min(100, Math.round((todayMl / goal) * 100));
-    return <span>{todayMl}ml · {pct}% del objetivo</span>;
+    return <span>{todayMl}{t('mama_water_goal_progress')}</span>;
 };
 
 // ─── Full View ────────────────────────────────────────────────────────────────
 export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const [tab, setTab] = useState<'hydration' | 'mood' | 'rest'>('hydration');
 
     // State
@@ -96,7 +100,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     const tabs = [
         { id: 'hydration' as const, icon: Droplets, label: 'Agua' },
-        { id: 'mood' as const, icon: Heart, label: 'Ánimo' },
+        { id: 'mood' as const, icon: Heart, label: t('mama_mood_label') },
         { id: 'rest' as const, icon: Moon, label: 'Descanso' },
     ];
 
@@ -109,8 +113,8 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         <Sparkles size={20} className="text-rose-300" />
                     </div>
                     <div>
-                        <h2 className="text-xl font-bold text-white font-['Outfit']">Rincón de Mamá</h2>
-                        <p className="text-[10px] text-rose-300/70 font-medium uppercase tracking-widest">Tu bienestar también importa</p>
+                        <h2 className="text-xl font-bold text-white font-['Outfit']">{t('mama_corner_title')}</h2>
+                        <p className="text-[10px] text-rose-300/70 font-medium uppercase tracking-widest">{t('mama_wellbeing_subtitle')}</p>
                     </div>
                 </div>
             </div>
@@ -161,13 +165,13 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                 </div>
                                 {pct >= 100 && (
                                     <div className="mt-3 flex items-center gap-2 text-emerald-400 text-sm font-bold">
-                                        <Check size={16} /> ¡Objetivo cumplido hoy!
+                                        <Check size={16} /> {t('mama_water_goal_completed')}
                                     </div>
                                 )}
                             </div>
 
                             {/* Quick add buttons */}
-                            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-3">Añadir</p>
+                            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-3">{t('add_btn')}</p>
                             <div className="grid grid-cols-4 gap-2 mb-6">
                                 {WATER_AMOUNTS.map(ml => (
                                     <button
@@ -206,7 +210,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     {tab === 'mood' && (
                         <motion.div key="mood" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}>
                             <p className="text-sm text-slate-400 leading-relaxed mb-6 pt-2">
-                                ¿Cómo te encuentras hoy? Sin juicios, solo para ti.
+                                {t('mama_mood_question')}
                             </p>
 
                             {/* Mood picker */}
@@ -240,9 +244,9 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             {/* Alert for low mood streak */}
                             {lowMoodStreak >= 3 && (
                                 <div className="bg-rose-900/30 border border-rose-500/30 rounded-2xl p-4 mb-6">
-                                    <p className="text-sm text-rose-200 font-bold mb-1">💜 Llevas unos días difíciles</p>
+                                    <p className="text-sm text-rose-200 font-bold mb-1">{t('mama_difficult_days_title')}</p>
                                     <p className="text-xs text-rose-300/80 leading-relaxed">
-                                        Muchas mamás sienten lo mismo. No estás sola. Habla con tu matrona o médico si lo necesitas.
+                                        {t('mama_difficult_days_desc')}
                                     </p>
                                 </div>
                             )}
@@ -250,7 +254,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             {/* History */}
                             {recentMoods.length > 0 && (
                                 <>
-                                    <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-3">Últimos 7 días</p>
+                                    <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-3">{t('last_7_days_label')}</p>
                                     <div className="flex gap-2">
                                         {recentMoods.map((m, i) => (
                                             <div key={i} className="flex flex-col items-center gap-1">
@@ -270,7 +274,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     {tab === 'rest' && (
                         <motion.div key="rest" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}>
                             <p className="text-sm text-slate-400 leading-relaxed mb-6 pt-2">
-                                Registra cuánto has descansado (contando también las siestas).
+                                {t('mama_rest_instruction')}
                             </p>
 
                             {/* Slider */}

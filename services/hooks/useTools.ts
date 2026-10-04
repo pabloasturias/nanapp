@@ -1,3 +1,4 @@
+import { NativeStorage } from '../StorageService';
 import { useState, useEffect } from 'react';
 import { ToolId } from '../../components/tools/types';
 
@@ -8,7 +9,7 @@ const DEFAULT_TOOLS: ToolId[] = ['breastfeeding', 'meds', 'medical_agenda', 'gro
 export const useTools = () => {
     const [activeTools, setActiveTools] = useState<ToolId[]>(() => {
         try {
-            const saved = localStorage.getItem(STORAGE_KEY_ACTIVE_TOOLS);
+            const saved = NativeStorage.getItem(STORAGE_KEY_ACTIVE_TOOLS);
             if (saved) {
                 const parsed = JSON.parse(saved);
                 if (Array.isArray(parsed)) {
@@ -23,7 +24,7 @@ export const useTools = () => {
     });
 
     useEffect(() => {
-        localStorage.setItem(STORAGE_KEY_ACTIVE_TOOLS, JSON.stringify(activeTools));
+        NativeStorage.setItem(STORAGE_KEY_ACTIVE_TOOLS, JSON.stringify(activeTools));
     }, [activeTools]);
 
     const toggleTool = (id: ToolId) => {

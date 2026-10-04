@@ -3,8 +3,10 @@ import { Calendar, Plus, Clock, Trash2, Settings, ClipboardList, CheckSquare, Sq
 import { useToolData } from '../../services/hooks/useToolData';
 import { AppointmentLog } from './types';
 import { useBaby } from '../../services/BabyContext';
+import { useLanguage } from '../../services/LanguageContext';
 
 export const AgendaDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<AppointmentLog>('medical_agenda');
     const { activeBaby } = useBaby();
 
@@ -35,6 +37,7 @@ export const AgendaDashboard: React.FC = () => {
 };
 
 export const AgendaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const { logs, addLog, removeLog } = useToolData<AppointmentLog>('medical_agenda');
     const { activeBaby, babies, setActiveBabyId } = useBaby();
 
@@ -182,7 +185,7 @@ export const AgendaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             type="text"
                             value={reason}
                             onChange={e => setReason(e.target.value)}
-                            placeholder="Añade un título"
+                            placeholder={t('agenda_add_title_placeholder')}
                             className="w-full bg-transparent text-3xl font-bold text-white placeholder-slate-600 focus:outline-none border-b border-slate-800 focus:border-blue-500 pb-2 transition-colors"
                             autoFocus
                         />
@@ -231,7 +234,7 @@ export const AgendaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <div className="bg-slate-900/95 backdrop-blur-md border-b border-white/5 pb-2 sticky top-0 z-30 shadow-md">
                 <div className="px-4 py-3 overflow-x-auto no-scrollbar">
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase mr-1">Bebé:</span>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase mr-1">{t('baby_label')}</span>
                         {babies.map(baby => (
                             <button
                                 key={baby.id}
@@ -285,7 +288,7 @@ export const AgendaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                                 <h4 className="font-bold text-white text-lg leading-tight">{l.reason}</h4>
                                                 <button
                                                     onClick={() => {
-                                                        if (confirm('¿Borrar este evento?')) {
+                                                        if (confirm(t('delete_event_confirm'))) {
                                                             removeLog(item => item.timestamp === l.timestamp);
                                                         }
                                                     }}
@@ -316,13 +319,13 @@ export const AgendaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                             <div className="mb-6 p-4 bg-slate-950/50 rounded-xl border border-white/5">
                                                 <div className="flex items-center gap-2 mb-3">
                                                     <ClipboardList size={16} className="text-blue-400" />
-                                                    <h5 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Preparación para la visita</h5>
+                                                    <h5 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{t('agenda_prep_visit_title')}</h5>
                                                 </div>
                                                 <div className="space-y-2">
                                                     {[
-                                                        'Anotar dudas sobre alimentación',
+                                                        t('agenda_prep_feeding_notes'),
                                                         'Revisar cartilla de vacunas',
-                                                        'Apuntar cambios en el sueño',
+                                                        t('agenda_prep_sleep_changes'),
                                                         'Consultar sobre el peso'
                                                     ].map((item, idx) => (
                                                         <div key={idx} className="flex items-center gap-3 group/item cursor-pointer">
@@ -340,7 +343,7 @@ export const AgendaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                                 className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-900/20 active:scale-[0.98]"
                                             >
                                                 <Calendar size={18} />
-                                                Añadir al Calendario
+                                                {t('add_to_calendar_btn')}
                                             </button>
                                         </div>
                                     </div>

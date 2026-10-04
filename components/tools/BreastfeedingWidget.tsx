@@ -8,8 +8,8 @@ import { useBaby } from '../../services/BabyContext';
 
 // --- Dashboard Component (Small Card content) ---
 export const BreastfeedingDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<BreastfeedingLog>('breastfeeding');
-    const { t } = useLanguage();
     const { activeBaby } = useBaby();
 
     const latest = useMemo(() => {
@@ -123,6 +123,18 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
         setIsManualEntry(null);
     };
 
+    const handleQuickLog = (selectedSide: 'L' | 'R', mins: number) => {
+        addLog({
+            side: selectedSide,
+            durationSeconds: mins * 60,
+            manual: true,
+            babyId: activeBaby?.id,
+            timestamp: Date.now() - (mins * 60000)
+        });
+        if (navigator.vibrate) navigator.vibrate(50);
+        onClose();
+    };
+
     const handlePause = () => {
         setIsPaused(true);
     };
@@ -167,7 +179,7 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
     };
     
     const handleDelete = (timestamp: number) => {
-        if(window.confirm("¿Estás seguro de que quieres borrar esta toma?")) {
+        if(window.confirm(t('breastfeeding_delete_confirm'))) {
             removeLog(l => l.timestamp === timestamp);
         }
     }
@@ -204,18 +216,32 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
                 {/* Timer Mode Overlay */}
                 {isActive ? (
                     <div className="w-full flex flex-col items-center animate-[fade-in_0.3s]">
-                        <div className={`px-4 py-1 rounded-full text-xs font-bold uppercase mb-4 border ${side === 'L' ? 'bg-pink-500/20 border-pink-500 text-pink-200' : 'bg-purple-500/20 border-purple-500 text-purple-200'}`}>
+                        <div className={`px-4 py-1 rounded-full text-xs font-bold uppercase mb-6 border ${side === 'L' ? 'bg-pink-500/20 border-pink-500 text-pink-200' : 'bg-purple-500/20 border-purple-500 text-purple-200'}`}>
                             {side === 'L' ? t('tool_bf_left') : t('tool_bf_right')}
                         </div>
-                        <div className="text-7xl font-mono font-light tracking-tighter text-white drop-shadow-lg">
-                            {formatTime(duration)}
+                        
+                        {/* Circular Animated Progress Ring */}
+                        <div className="relative w-56 h-56 flex flex-col items-center justify-center mb-6">
+                            <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="44" stroke="rgba(255, 255, 255, 0.03)" strokeWidth="5" fill="transparent" />
+                                <circle cx="50" cy="50" r="44" stroke={side === 'L' ? '#ec4899' : '#a855f7'} strokeWidth="5" fill="transparent"
+                                        strokeDasharray="276.4" strokeDashoffset={276.4 - (276.4 * Math.min(duration, 900)) / 900}
+                                        strokeLinecap="round"
+                                        className="transition-all duration-1000" />
+                            </svg>
+                            <div className="relative z-10 flex flex-col items-center">
+                                <div className="text-5xl font-mono font-black text-white drop-shadow-md tracking-tight">
+                                    {formatTime(duration)}
+                                </div>
+                                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">Lactando</span>
+                            </div>
                         </div>
-                        <div className="flex flex-col items-center gap-1 animate-pulse">
+
+                        <div className="flex flex-col items-center gap-1 opacity-70 mb-2">
                             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{t('tool_bf_est_end')}</span>
-                            <span className="text-xl font-bold text-slate-400">
+                            <span className="text-sm font-bold text-slate-300">
                                 {new Date(Date.now() + (15 * 60000)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
-                            <span className="text-[8px] text-slate-600 font-bold uppercase">{t('tool_bf_est_duration')}</span>
                         </div>
                         <div className="flex items-center gap-6 mt-8">
                             <button onClick={handleStop} className="w-16 h-16 bg-slate-800 text-slate-400 rounded-full border border-white/10 flex items-center justify-center hover:text-red-400 hover:border-red-500/50 transition-all">
@@ -263,49 +289,62 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
                             <button onClick={handleSaveManual} className="flex-1 py-4 bg-emerald-500 text-white rounded-2xl font-bold shadow-lg shadow-emerald-500/20 hover:bg-emerald-400">Guardar</button>
                         </div>
                     </div>
-                ) : (
-                    // Selection Mode
+                ) : (                     // Selection Mode
                     <div className="w-full grid grid-cols-2 gap-6 max-w-sm">
 
                         {/* LEFT Side Control */}
-                        <div className="flex flex-col gap-3">
-                            <div className="text-center text-sm font-bold text-pink-300 uppercase tracking-widest">{t('tool_bf_left')}</div>
+                        <div className="flex flex-col gap-2.5">
+                            <div className="text-center text-sm font-black text-pink-400 uppercase tracking-widest">{t('tool_bf_left')}</div>
                             <button
                                 onClick={() => handleStartTimer('L')}
-                                className="h-32 rounded-[2rem] bg-pink-500 text-white flex flex-col items-center justify-center gap-2 shadow-[0_0_30px_rgba(236,72,153,0.3)] hover:bg-pink-400 active:scale-95 transition-all border border-pink-400"
+                                className="h-32 rounded-[2.5rem] bg-gradient-to-br from-pink-500 to-rose-600 text-white flex flex-col items-center justify-center gap-2 shadow-lg shadow-pink-500/20 hover:from-pink-400 hover:to-rose-500 active:scale-95 transition-all border border-pink-400/30"
                             >
                                 <Play size={36} fill="currentColor" className="ml-1" />
-                                <span className="text-xs font-bold uppercase tracking-wider">{t('tool_bf_timer')}</span>
+                                <span className="text-xs font-black uppercase tracking-wider">{t('tool_bf_timer')}</span>
                             </button>
+                            
+                            {/* Quick Track Row */}
+                            <div className="flex gap-1.5 mt-1.5">
+                                <button onClick={() => handleQuickLog('L', 10)} className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 border border-white/5 text-[10px] font-black text-pink-300 rounded-xl transition-all">+10m</button>
+                                <button onClick={() => handleQuickLog('L', 15)} className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 border border-white/5 text-[10px] font-black text-pink-300 rounded-xl transition-all">+15m</button>
+                            </div>
+                            
                             <button
                                 onClick={() => setIsManualEntry('L')}
-                                className="h-12 rounded-2xl border border-white/5 bg-slate-900 text-slate-400 flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors mt-2"
+                                className="h-10 rounded-xl border border-white/5 bg-slate-900 text-slate-400 flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors"
                             >
-                                <Zap size={14} />
-                                <span className="text-xs font-bold">Manual</span>
+                                <Zap size={12} />
+                                <span className="text-[10px] font-bold uppercase">Manual</span>
                             </button>
                         </div>
 
                         {/* RIGHT Side Control */}
-                        <div className="flex flex-col gap-3">
-                            <div className="text-center text-sm font-bold text-purple-300 uppercase tracking-widest">{t('tool_bf_right')}</div>
+                        <div className="flex flex-col gap-2.5">
+                            <div className="text-center text-sm font-black text-purple-400 uppercase tracking-widest">{t('tool_bf_right')}</div>
                             <button
                                 onClick={() => handleStartTimer('R')}
-                                className="h-32 rounded-[2rem] bg-purple-500 text-white flex flex-col items-center justify-center gap-2 shadow-[0_0_30px_rgba(168,85,247,0.3)] hover:bg-purple-400 active:scale-95 transition-all border border-purple-400"
+                                className="h-32 rounded-[2.5rem] bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex flex-col items-center justify-center gap-2 shadow-lg shadow-purple-500/20 hover:from-purple-400 hover:to-indigo-500 active:scale-95 transition-all border border-purple-400/30"
                             >
                                 <Play size={36} fill="currentColor" className="ml-1" />
-                                <span className="text-xs font-bold uppercase tracking-wider">{t('tool_bf_timer')}</span>
+                                <span className="text-xs font-black uppercase tracking-wider">{t('tool_bf_timer')}</span>
                             </button>
+                            
+                            {/* Quick Track Row */}
+                            <div className="flex gap-1.5 mt-1.5">
+                                <button onClick={() => handleQuickLog('R', 10)} className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 border border-white/5 text-[10px] font-black text-purple-300 rounded-xl transition-all">+10m</button>
+                                <button onClick={() => handleQuickLog('R', 15)} className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 border border-white/5 text-[10px] font-black text-purple-300 rounded-xl transition-all">+15m</button>
+                            </div>
+                            
                             <button
                                 onClick={() => setIsManualEntry('R')}
-                                className="h-12 rounded-2xl border border-white/5 bg-slate-900 text-slate-400 flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors mt-2"
+                                className="h-10 rounded-xl border border-white/5 bg-slate-900 text-slate-400 flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors"
                             >
-                                <Zap size={14} />
-                                <span className="text-xs font-bold">Manual</span>
+                                <Zap size={12} />
+                                <span className="text-[10px] font-bold uppercase">Manual</span>
                             </button>
-                        </div>
                     </div>
-                )}
+                </div>
+            )}
             </div>
 
             {/* Visualizer & History */}

@@ -1,3 +1,4 @@
+import { NativeStorage } from './StorageService';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { translations, Language } from './translations';
 
@@ -12,26 +13,9 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [language, setLanguage] = useState<Language>('es');
 
-  useEffect(() => {
-    // Auto-detect language
-    const savedLang = localStorage.getItem('dw_lang') as Language;
-    const supportedLangs: Language[] = ['es', 'en', 'fr', 'de', 'it', 'pt'];
-
-    if (savedLang && supportedLangs.includes(savedLang)) {
-      setLanguage(savedLang);
-    } else {
-      const browserLang = navigator.language.split('-')[0] as Language;
-      if (supportedLangs.includes(browserLang)) {
-        setLanguage(browserLang);
-      } else {
-        setLanguage('en'); // Global Fallback
-      }
-    }
-  }, []);
-
-  const changeLanguage = (lang: Language) => {
-    setLanguage(lang);
-    localStorage.setItem('dw_lang', lang);
+  // Spanish-only launch. Keep saved language preferences and translations for future releases.
+  const changeLanguage = (_lang: Language) => {
+    setLanguage('es');
   };
 
   const t = (key: keyof typeof translations['es'], variables?: Record<string, string | number>) => {

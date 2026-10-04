@@ -1,3 +1,4 @@
+import { NativeStorage } from '../StorageService';
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 export const useTimer = (initialDuration: number = 40) => {
@@ -7,7 +8,7 @@ export const useTimer = (initialDuration: number = 40) => {
     const intervalRef = useRef<number | null>(null);
 
     useEffect(() => {
-        localStorage.setItem('dw_duration', duration.toString());
+        NativeStorage.setItem('dw_duration', duration.toString());
     }, [duration]);
 
     const stop = useCallback(() => {

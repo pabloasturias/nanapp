@@ -7,6 +7,7 @@ import { TimelineChart } from './visualizations/TimelineChart';
 import { useLanguage } from '../../services/LanguageContext';
 
 export const SleepDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<SleepLog>('sleep');
     const { activeBaby } = useBaby();
 
@@ -65,6 +66,7 @@ export const SleepDashboard: React.FC = () => {
 
 
 const ManualEntryForm: React.FC<{ onClose: () => void; onSave: (start: number, end: number) => void }> = ({ onClose, onSave }) => {
+    const { t } = useLanguage();
     // Default to last 1 hour
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 3600000);
@@ -99,7 +101,7 @@ const ManualEntryForm: React.FC<{ onClose: () => void; onSave: (start: number, e
         <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex flex-col p-6 animate-[fade-in_0.2s]">
             <div className="bg-slate-900 border border-white/10 rounded-3xl p-6 shadow-2xl mt-10">
                 <div className="flex items-center justify-between mb-8">
-                    <h3 className="text-xl font-bold text-white font-['Outfit']">Añadir Sueño Manual</h3>
+                    <h3 className="text-xl font-bold text-white font-['Outfit']">{t('add_sleep_manual_title')}</h3>
                     <button onClick={onClose} className="p-2 bg-slate-800 rounded-full text-slate-400 hover:text-white">
                         <X size={20} />
                     </button>
@@ -114,7 +116,7 @@ const ManualEntryForm: React.FC<{ onClose: () => void; onSave: (start: number, e
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Inicio del sueño</label>
+                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('sleep_start_label')}</label>
                         <input
                             type="datetime-local"
                             value={startStr}
@@ -124,7 +126,7 @@ const ManualEntryForm: React.FC<{ onClose: () => void; onSave: (start: number, e
                         />
                     </div>
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Fin del sueño</label>
+                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('sleep_end_label')}</label>
                         <input
                             type="datetime-local"
                             value={endStr}
@@ -146,6 +148,7 @@ const ManualEntryForm: React.FC<{ onClose: () => void; onSave: (start: number, e
 };
 
 export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const { addLog, updateLog, logs, removeLog } = useToolData<SleepLog>('sleep');
     const { activeBaby } = useBaby();
     const [_, setTick] = useState(0);
@@ -156,11 +159,11 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const [isNoisePlaying, setIsNoisePlaying] = useState(false);
 
     const WAKE_REASONS = [
-        { id: 'hunger', label: 'Hambre', icon: '🍼' },
-        { id: 'diaper', label: 'Pañal', icon: '💩' },
+        { id: 'hunger', label: t('wake_reason_hunger'), icon: '🍼' },
+        { id: 'diaper', label: t('wake_reason_diaper'), icon: '💩' },
         { id: 'comfort', label: 'Consuelo', icon: '🫂' },
         { id: 'noise', label: 'Ruido', icon: '🔊' },
-        { id: 'unknown', label: 'NS/NC', icon: '❓' }
+        { id: 'unknown', label: t('wake_reason_unknown'), icon: '❓' }
     ];
 
     const babyLogs = useMemo(() => {
@@ -218,7 +221,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     };
 
     const handleDelete = (timestamp: number) => {
-        if(window.confirm("¿Seguro que quieres borrar este registro de sueño?")) {
+        if(window.confirm(t('sleep_delete_confirm'))) {
             removeLog(l => l.timestamp === timestamp);
         }
     }
@@ -230,7 +233,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 timestamp: l.timestamp,
                 durationSeconds: l.endTime ? (l.endTime - l.timestamp) / 1000 : undefined,
                 color: 'bg-indigo-500',
-                label: 'Sueño'
+                label: t('sleep_label')
             }));
     }, [babyLogs]);
 
@@ -283,7 +286,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         <div className="h-14 flex items-center justify-center">
                             <button onClick={() => setIsAddingManual(true)} className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 rounded-2xl border border-white/5 text-slate-400 text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition-colors shadow-sm">
                                 <Calendar size={14} />
-                                Añadir Pasado
+                                {t('add_past_sleep_btn')}
                             </button>
                         </div>
                     )}
@@ -319,8 +322,8 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             {showWakeReason && (
                 <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in zoom-in duration-200">
                     <div className="bg-slate-900 border border-white/10 rounded-[2.5rem] p-6 w-full max-w-sm shadow-2xl">
-                        <h3 className="text-xl font-bold text-white mb-2 text-center">¿Por qué se despertó?</h3>
-                        <p className="text-xs text-slate-500 text-center mb-6">Esto ayuda a entender sus patrones de sueño</p>
+                        <h3 className="text-xl font-bold text-white mb-2 text-center">{t('why_woke_up_question')}</h3>
+                        <p className="text-xs text-slate-500 text-center mb-6">{t('why_woke_up_desc')}</p>
                         
                         <div className="grid grid-cols-3 gap-3 mb-8">
                             {WAKE_REASONS.map(r => (
@@ -348,7 +351,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         <span className="text-sm font-bold text-white block">
                             {isToday ? 'Hoy' : viewDate.toLocaleDateString([], { weekday: 'long', day: 'numeric' })}
                         </span>
-                        <span className="text-[10px] text-slate-500 uppercase tracking-widest">Cronología</span>
+                        <span className="text-[10px] text-slate-500 uppercase tracking-widest">{t('sleep_timeline_label')}</span>
                     </div>
                     <button onClick={() => changeDate(1)} disabled={isToday} className={`p-2 rounded-full ${isToday ? 'text-slate-700 bg-slate-800/30' : 'text-slate-400 hover:text-white bg-slate-800'}`}><ChevronRight size={16} /></button>
                 </div>
@@ -363,7 +366,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
                 <div className="px-6 pb-6 border-b border-white/5 flex-none">
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        Tendencia (7 Días)
+                        {t('sleep_trend_7_days')}
                     </h3>
                     <div className="h-28 bg-slate-900/50 rounded-2xl border border-white/5 flex items-end justify-between p-3 gap-2">
                         {(() => {
@@ -411,7 +414,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                  <div className="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mb-3">
                                      <Moon size={24} className="text-slate-500" />
                                  </div>
-                                 <p className="text-slate-400 font-bold">Sin registros de sueño</p>
+                                 <p className="text-slate-400 font-bold">{t('no_sleep_records')}</p>
                              </div>
                         ) : (
                             babyLogs.filter(l => l.endTime).map((log, i) => (

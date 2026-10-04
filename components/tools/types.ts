@@ -19,7 +19,8 @@ export type ToolId =
     | 'routines'
     | 'head_position'
     | 'endocrine_info'
-    | 'memory_poster';
+    | 'reminders'
+    | 'mama';
 
 export interface ToolDefinition {
     id: ToolId;

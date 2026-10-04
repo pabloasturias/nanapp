@@ -41,9 +41,12 @@ export const MilestonesDashboard: React.FC = () => {
     );
 };
 
+import { useLanguage } from '../../services/LanguageContext';
+
 export const MilestonesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { logs, addLog, removeLog } = useToolData<MilestoneLog>('milestones');
     const { activeBaby, babies, setActiveBabyId } = useBaby();
+    const { t } = useLanguage();
 
     const [viewBabyId, setViewBabyId] = useState<string | null>(activeBaby?.id || null);
     const [isAddingCustom, setIsAddingCustom] = useState(false);

@@ -11,6 +11,7 @@ const sortRoutines = (routines: RoutineLog[]) => {
 };
 
 export const RoutineDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<RoutineLog>('routines');
     const { activeBaby } = useBaby();
 
@@ -70,6 +71,7 @@ export const RoutineDashboard: React.FC = () => {
 };
 
 export const RoutineFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const { addLog, logs, removeLog } = useToolData<RoutineLog>('routines');
     const { activeBaby } = useBaby();
 
@@ -141,7 +143,7 @@ export const RoutineFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                 type="text"
                                 value={activity}
                                 onChange={e => setActivity(e.target.value)}
-                                placeholder="Ej: Baño, Siesta..."
+                                placeholder={t('routine_block_placeholder')}
                                 className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-indigo-500 outline-none"
                             />
                         </div>
@@ -168,7 +170,7 @@ export const RoutineFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         disabled={!activity || !time}
                         className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-sm disabled:opacity-50"
                     >
-                        Añadir Bloque
+                        {t('routine_add_block_btn')}
                     </button>
                 </div>
             )}
@@ -181,7 +183,7 @@ export const RoutineFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 {sortedLogs.length === 0 ? (
                     <div className="text-center py-20 opacity-30 flex flex-col items-center pl-8">
                         <Clock size={48} className="mb-4" />
-                        <p className="text-sm">Configura tu día ideal.</p>
+                        <p className="text-sm">{t('routine_welcome_desc')}</p>
                     </div>
                 ) : (
                     sortedLogs.map((log) => (

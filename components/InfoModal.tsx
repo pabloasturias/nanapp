@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, Brain, Ear, Shield, Moon, ShoppingBag, ExternalLink, ArrowRight, Package, HeartHandshake } from 'lucide-react';
+import { useLanguage } from '../services/LanguageContext';
 
 interface InfoModalProps {
   isOpen: boolean;
@@ -47,6 +48,7 @@ const PRODUCTS = [
 ];
 
 export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -68,8 +70,8 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
                         <Brain size={24} />
                     </div>
                     <div>
-                        <h2 className="text-xl font-bold text-white leading-tight">Ciencia del Sueño</h2>
-                        <p className="text-xs text-orange-200 font-medium uppercase tracking-wider mt-1">Métodos probados</p>
+                        <h2 className="text-xl font-bold text-white leading-tight">{t('sleep_science_title')}</h2>
+                        <p className="text-xs text-orange-200 font-medium uppercase tracking-wider mt-1">{t('sleep_science_subtitle')}</p>
                     </div>
                 </div>
                 <button 
@@ -91,7 +93,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
                     <div>
                         <h3 className="text-stone-200 font-bold mb-1">Efecto "Vientre Materno"</h3>
                         <p className="text-sm text-stone-400 leading-relaxed">
-                            El útero es ruidoso (aprox. 90dB). El silencio asusta a los recién nacidos. El ruido blanco imita ese confort sonoro familiar y enmascara ruidos bruscos.
+                            {t('sleep_science_womb_desc')}
                         </p>
                     </div>
                 </div>
@@ -99,7 +101,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
 
             {/* --- Educational Content: Técnicas Adicionales --- */}
             <div className="space-y-6 pt-4 border-t border-stone-800">
-                <h3 className="text-orange-300 text-xs font-bold uppercase tracking-wider mb-2">Otras Técnicas de Relajación</h3>
+                <h3 className="text-orange-300 text-xs font-bold uppercase tracking-wider mb-2">{t('other_relaxation_techniques')}</h3>
                 
                 {/* Swaddling */}
                 <div className="flex gap-4">
@@ -116,9 +118,9 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
                 <div className="flex gap-4">
                     <div className="mt-1 text-rose-400 shrink-0"><HeartHandshake size={20} /></div>
                     <div>
-                        <h3 className="text-stone-200 font-bold mb-1">Porteo Ergonómico</h3>
+                        <h3 className="text-stone-200 font-bold mb-1">{t('ergo_wearing_title')}</h3>
                         <p className="text-sm text-stone-400 leading-relaxed">
-                            El contacto piel con piel regula la temperatura y el ritmo cardíaco del bebé. El movimiento al caminar lo mece naturalmente, calmando el llanto en minutos.
+                            {t('skin_to_skin_desc')}
                         </p>
                     </div>
                 </div>

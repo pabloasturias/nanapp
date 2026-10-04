@@ -6,6 +6,7 @@ import { Settings, Info, RotateCcw, ArrowRight, ArrowLeft, ArrowUp, Sun, Moon } 
 import { useLanguage } from '../../services/LanguageContext';
 
 export const HeadPositionDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<HeadPositionLog>('head_position');
     const { activeBaby } = useBaby();
 
@@ -130,7 +131,7 @@ export const HeadPositionFull: React.FC<{ onClose: () => void; onOpenSettings: (
                 {/* Balance Visualization */}
                 <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5">
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center justify-between">
-                        <span>Balance ({periodFilter === 'day' ? 'Día' : periodFilter === 'night' ? 'Noche' : 'Total'})</span>
+                        <span>Balance ({periodFilter === 'day' ? t('day_label') : periodFilter === 'night' ? 'Noche' : 'Total'})</span>
                         <Info size={14} />
                     </h3>
 
@@ -229,7 +230,7 @@ export const HeadPositionFull: React.FC<{ onClose: () => void; onOpenSettings: (
                 {/* Main Action Area */}
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col items-center space-y-6">
                     <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest text-center">
-                        Registrar Posición Actual
+                        {t('log_current_position_btn')}
                     </h3>
 
                     <div className="grid grid-cols-3 gap-4 w-full">
@@ -260,7 +261,7 @@ export const HeadPositionFull: React.FC<{ onClose: () => void; onOpenSettings: (
 
                     {lastLog && (
                         <div className="text-center animate-in fade-in slide-in-from-bottom-2">
-                            <p className="text-xs text-slate-500 mb-1">Último registro:</p>
+                            <p className="text-xs text-slate-500 mb-1">{t('last_record_label')}</p>
                             <p className="text-lg font-bold text-white">
                                 {lastLog.side === 'left' ? 'Izquierda' : lastLog.side === 'right' ? 'Derecha' : 'Boca Arriba'}
                             </p>
@@ -275,7 +276,7 @@ export const HeadPositionFull: React.FC<{ onClose: () => void; onOpenSettings: (
                 <div className="space-y-4">
                     <div className="flex items-center gap-2 text-rose-400">
                         <Info size={18} />
-                        <h4 className="font-bold text-sm uppercase tracking-wider">Prevención: Plagiocefalia</h4>
+                        <h4 className="font-bold text-sm uppercase tracking-wider">{t('plagiocephaly_prevention_title')}</h4>
                     </div>
 
                     <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
@@ -289,15 +290,15 @@ export const HeadPositionFull: React.FC<{ onClose: () => void; onOpenSettings: (
                             </div>
                             <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs">
                                 <strong className="block text-white mb-1">Despierto</strong>
-                                ¡Tummy Time! El tiempo boca abajo fortalece el cuello y libera la presión de la parte posterior de la cabeza.
+                                {t('tummy_time_plagio_desc')}
                             </div>
                         </div>
                         <div className="bg-slate-950/50 rounded-lg p-3 border border-slate-800/50">
-                            <p className="font-bold text-slate-200 mb-2">Consejos de Prevención:</p>
+                            <p className="font-bold text-slate-200 mb-2">{t('prevention_tips_title')}</p>
                             <ul className="list-disc pl-4 space-y-1 marker:text-rose-500 text-xs">
-                                <li>Si notas que tu bebé tiene una preferencia fuerte por un lado, consulta con tu pediatra.</li>
-                                <li>Cambia la orientación del bebé en la cuna para que mire hacia estímulos diferentes y gire el cuello de forma natural.</li>
-                                <li>Evita que pase muchas horas en sillas de coche o hamacas cuando no está viajando.</li>
+                                <li>{t('plagiocephaly_tip_1')}</li>
+                                <li>{t('plagiocephaly_tip_2')}</li>
+                                <li>{t('plagiocephaly_tip_3')}</li>
                             </ul>
                         </div>
                     </div>

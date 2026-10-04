@@ -15,7 +15,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSettings, onOpenSupport, o
     const { t } = useLanguage();
 
     return (
-        <header className="shrink-0 w-full flex items-center justify-between mb-2 p-4 pt-safe bg-slate-900/60 backdrop-blur-md border-b border-white/5 rounded-b-[2.5rem] shadow-lg">
+        <header className="shrink-0 w-full flex items-center justify-between mb-0 p-4 pt-[max(1rem,env(safe-area-inset-top))] bg-slate-900/60 backdrop-blur-md border-b border-white/5 rounded-b-[2.5rem] shadow-lg">
             <button
                 onClick={onGoToStory}
                 className="flex items-center gap-3 group text-left"

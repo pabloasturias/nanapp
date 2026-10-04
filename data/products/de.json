@@ -1,1356 +1,2106 @@
 [
-    {
-        "id": 1,
-        "name": "Nanit Pro Camera",
-        "category": "safety",
-        "shortDesc": "Die beste intelligente Kamera.",
-        "longDesc": "Sie sieht alles. HD-Nachtsicht, Schlafanalyse und sogar Atemband. Eine Investition in Ihren Seelenfrieden.",
-        "features": [
-            "HD-Video 1080p",
-            "Schlaftracking",
-            "Zwei-Wege-Audio",
-            "App-Benachrichtigungen"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Nanit+Pro+Camera&tag=nanapp-21"
-    },
-    {
-        "id": 2,
-        "name": "Hatch Rest+",
-        "category": "sleep",
-        "shortDesc": "Nachtlicht und Soundmaschine.",
-        "longDesc": "Steuerbar per Handy. Sanftes Licht zum Stillen und weißes Rauschen zum Schlafen. Wächst mit dem Kind (wird zum Wecklicht für Kleinkinder).",
-        "features": [
-            "Weißes Rauschen",
-            "Steuerbare Farben",
-            "Zeit-zum-Aufstehen",
-            "Backup-Batterie"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Hatch+Rest+Plus&tag=nanapp-21"
-    },
-    {
-        "id": 3,
-        "name": "Marpac Dohm",
-        "category": "sleep",
-        "shortDesc": "Weißes Rauschen, das echte.",
-        "longDesc": "Kein Lautsprecher, sondern ein echter Ventilator im Inneren. Erzeugt das beruhigendste und natürlichste Rauschen, um Babys (und Eltern) schlafen zu lassen.",
-        "features": [
-            "Natürliches Rauschen",
-            "Robustes Design",
-            "Lautstärkeregelung",
-            "Einfache Bedienung"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Marpac+Dohm&tag=nanapp-21"
-    },
-    {
-        "id": 4,
-        "name": "Lovevery Play Gym",
-        "category": "toys",
-        "shortDesc": "Ästhetik und Entwicklung.",
-        "longDesc": "Entwickelt von Experten. Von 0 bis 12 Monaten. Enthält alles, was Sie brauchen: Kontrastkarten, Spiegel, Bälle... und ist wunderschön.",
-        "features": [
-            "Nachhaltiges Holz",
-            "Entwicklungsguide",
-            "Bio-Baumwolle",
-            "Fördert Motorik"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Lovevery+Play+Gym&tag=nanapp-21"
-    },
-    {
-        "id": 5,
-        "name": "Comotomo Baby Bottle",
-        "category": "hygiene",
-        "shortDesc": "Flaschen für Stillbabys.",
-        "longDesc": "Weiches Silikon, das sich wie Haut anfühlt. Breiter Sauger, der das Stillen imitiert. Leicht zu reinigen (keine Flaschenbürste nötig!).",
-        "features": [
-            "Hautähnliches Silikon",
-            "Anti-Kolik-System",
-            "Einfache Reinigung",
-            "BPA-frei"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Comotomo+Baby+Bottle&tag=nanapp-21"
-    },
-    {
-        "id": 6,
-        "name": "BabyBjörn Babywippe Bliss",
-        "category": "mom",
-        "shortDesc": "Der Thron. Unverzichtbar.",
-        "longDesc": "Keine Batterien, kein Lärm. Wippt durch die Bewegung des Babys. Ergonomisch, flach zusammenklappbar und rettet Eltern beim Duschen.",
-        "features": [
-            "Natürliches Wippen",
-            "Ergonomische Stütze",
-            "Flach faltbar",
-            "Waschbarer Bezug"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=BabyBjorn+Bliss&tag=nanapp-21"
-    },
-    {
-        "id": 7,
-        "name": "Stokke Tripp Trapp",
-        "category": "mom",
-        "shortDesc": "Der Stuhl fürs Leben.",
-        "longDesc": "Legendäres norwegisches Design. Wächst mit vom Neugeborenen bis zum Erwachsenen. Stabil, ergonomisch und fördert das gemeinsame Essen am Tisch.",
-        "features": [
-            "Höhenverstellbar",
-            "Massives Buchenholz",
-            "Langlebiges Design",
-            "Ergonomischer Sitz"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Stokke+Tripp+Trapp&tag=nanapp-21"
-    },
-    {
-        "id": 8,
-        "name": "Keekaroo Peanut Changer",
-        "category": "hygiene",
-        "shortDesc": "Wischen und fertig.",
-        "longDesc": "Vergessen Sie Stoffbezüge. Dieser Wickler ist weich, warm und wasserdicht. Ein Abwischen und er ist sauber. Ein Lebensretter bei 'Unfällen'.",
-        "features": [
-            "Wasserabweisend",
-            "Rutschfest",
-            "Ergonomisch",
-            "Kein Bezug nötig"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Keekaroo+Peanut+Changer&tag=nanapp-21"
-    },
-    {
-        "id": 9,
-        "name": "FridaBaby NoseFrida",
-        "category": "hygiene",
-        "shortDesc": "Eklig, aber es funktioniert.",
-        "longDesc": "Der 'Rotzsauger'. Hört sich seltsam an, ist aber das effektivste Mittel gegen verstopfte Nasen. Hygienischer Filter eingeschlossen.",
-        "features": [
-            "Effektive Saugkraft",
-            "Hygienefilter",
-            "Spülmaschinenfest",
-            "Ärztlich empfohlen"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=NoseFrida&tag=nanapp-21"
-    },
-    {
-        "id": 10,
-        "name": "The Ollie Swaddle",
-        "category": "sleep",
-        "shortDesc": "Der Ausbruchssichere.",
-        "longDesc": "Für Babys, die sich aus allem befreien. Elastischer Stoff, Klettverschluss und Feuchtigkeitsmanagement. Hilft Babys länger zu schlafen.",
-        "features": [
-            "Feuchtigkeitsregulierend",
-            "Einfaches Pucken",
-            "Wächst mit",
-            "Elastischer Stoff"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Ollie+Swaddle&tag=nanapp-21"
-    },
-    {
-        "id": 11,
-        "name": "VAVA Nachtlicht",
-        "category": "environment",
-        "shortDesc": "Der Liebling der Eltern.",
-        "longDesc": "Tragbar, wiederaufladbar und warmes Licht, das das Baby nicht weckt. Perfekt zum Stillen und Wickeln in der Nacht. SOS-Modus und sicher zum Spielen.",
-        "features": [
-            "Touch-Steuerung",
-            "Lange Akkulaufzeit",
-            "Warm/Kaltweißes Licht",
-            "Sicher (ABS+PP)"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=VAVA+Nachtlicht+Baby&tag=nanapp-21"
-    },
-    {
-        "id": 12,
-        "name": "Bibs De Lux Schnuller",
-        "category": "sleep",
-        "shortDesc": "Der dänische Klassiker neu aufgelegt.",
-        "longDesc": "Kirschförmiger Sauger, der die Brustwarze imitiert. Ikonische Vintage-Ästhetik und Premium-Matt-Finish. Schild gewölbt, um Reizungen zu vermeiden.",
-        "features": [
-            "Kirsch-Sauger Latex/Silikon",
-            "Ikonisches Design",
-            "Belüftetes Schild",
-            "BPA/PVC-frei"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Bibs+De+Lux+Schnuller&tag=nanapp-21"
-    },
-    {
-        "id": 13,
-        "name": "Jané Stillkissen",
-        "category": "mom",
-        "shortDesc": "4-in-1 Vielseitigkeit.",
-        "longDesc": "Ein Klassiker. Gefüllt mit Mikroperlen, die sich an Körper und Baby anpassen. Nutzbar für Schwangerschaft, Stillen und als Babynest.",
-        "features": [
-            "Mikroperlen-Füllung",
-            "Waschbarer Bezug",
-            "Vielseitig nutzbar",
-            "Sicherheitsgurt"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Jane+Stillkissen&tag=nanapp-21"
-    },
-    {
-        "id": 14,
-        "name": "Songmics Schaukelstuhl",
-        "category": "mom",
-        "shortDesc": "Bestseller für Komfort und Preis.",
-        "longDesc": "Man muss keine 600€ ausgeben. Dieser Schaukelstuhl aus Birkenholz bietet das perfekte Wippen und eine verstellbare Fußstütze. Tausende Mütter empfehlen ihn.",
-        "features": [
-            "Birkenholz-Gestell",
-            "5-fach verstellbar",
-            "Bezug 100% Baumwolle",
-            "Seitentasche"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Songmics+Schaukelstuhl&tag=nanapp-21"
-    },
-    {
-        "id": 15,
-        "name": "BabyBjörn Harmony",
-        "category": "travel",
-        "shortDesc": "Die Luxus-Babytrage. Superweiches 3D-Mesh.",
-        "longDesc": "Die ultimative Trage von Neugeborenen bis 3 Jahre. High-Tech 3D-Mesh verhindert Überhitzung. Überlegene Lendenwirbelstütze und ergonomisches Design.",
-        "features": [
-            "Atmungsaktives 3D-Mesh",
-            "Premium-Lendenstütze",
-            "Ab Geburt (ohne Einsatz)",
-            "Skandinavisches Design"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=BabyBjorn+Harmony&tag=nanapp-21"
-    },
-    {
-        "id": 16,
-        "name": "BabyBjörn Reisebett Light",
-        "category": "travel",
-        "shortDesc": "Aufbau in 1 Bewegung. Maximale Leichtigkeit.",
-        "longDesc": "Das beste Reisebett auf dem Markt. Wiegt nur 6kg und entfaltet sich magisch in einer Sekunde. Inklusive bequemer Matratze und Tragetasche.",
-        "features": [
-            "Blitzschneller Aufbau",
-            "Federleicht (6kg)",
-            "Bequeme Matratze inkl.",
-            "Atmungsaktives Netz"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=BabyBjorn+Reisebett+Light&tag=nanapp-21"
-    },
-    {
-        "id": 17,
-        "name": "Munchkin Mobiler Wickeltisch",
-        "category": "hygiene",
-        "shortDesc": "Überlebenskit für schnelle Windelwechsel.",
-        "longDesc": "Kompakt und stilvoll. Inklusive Kopfpolster, Netzfach für Windeln und Feuchttücherbox. Alles, was Sie brauchen, in einer kleinen Tasche.",
-        "features": [
-            "Extra Kopfpolster",
-            "Tücherbox inklusive",
-            "Ordnungstaschen",
-            "Leicht zu reinigen"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Munchkin+Wickelunterlage&tag=nanapp-21"
-    },
-    {
-        "id": 18,
-        "name": "Carter's Schlafanzüge",
-        "category": "sleep",
-        "shortDesc": "Die US #1 für Qualität und Passform.",
-        "longDesc": "Berühmt für ihre Designs und Haltbarkeit. Der 2-Wege-Reißverschluss erleichtert das Wickeln enorm - ein Segen für Eltern.",
-        "features": [
-            "2-Wege-Reißverschluss",
-            "Robuste Baumwolle",
-            "Sicherer 'Snug Fit'",
-            "Lustige Designs"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Carter's+Baby+Schlafanzug&tag=nanapp-21"
-    },
-    {
-        "id": 19,
-        "name": "Gute Nacht, Mond",
-        "category": "sleep",
-        "shortDesc": "Der Klassiker zum Schlafengehen.",
-        "longDesc": "In einem großen grünen Zimmer... Die sanften Reime und ruhigen Bilder machen es zum perfekten Buch, um den Tag zu verabschieden.",
-        "features": [
-            "Beruhigender Rhythmus",
-            "Klassische Illustrationen",
-            "Einschlafritual",
-            "Pappbilderbuch"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Gute+Nacht+Mond&tag=nanapp-21"
-    },
-    {
-        "id": 20,
-        "name": "Stokke Flexi Bath",
-        "category": "hygiene",
-        "shortDesc": "Die norwegische Faltwanne.",
-        "longDesc": "Spart Platz und faltet sich komplett flach. Mit dem optionalen Neugeborenen-Einsatz die perfekte Lösung für sicheres Baden ohne Platzverlust.",
-        "features": [
-            "Ultra-kompakt faltbar",
-            "Ergonomischer Einsatz",
-            "Wärmeempfindlicher Stöpsel",
-            "Langlebiges Design"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Stokke+Flexi+Bath&tag=nanapp-21"
-    },
-    {
-        "id": 21,
-        "name": "Weleda Calendula Öl",
-        "category": "hygiene",
-        "shortDesc": "Das flüssige Gold für Babyhaut.",
-        "longDesc": "Zertifizierte Naturkosmetik. Beruhigt die Haut und bildet eine wärmende Hülle. Der Duft ist entspannend und perfekt für die Massage.",
-        "features": [
-            "100% Bio & Natürlich",
-            "Keine Mineralöle",
-            "Mit Calendula-Extrakt",
-            "Schützt sensible Haut"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Weleda+Baby+Öl&tag=nanapp-21"
-    },
-    {
-        "id": 22,
-        "name": "Sophie la Girafe",
-        "category": "health",
-        "shortDesc": "Der berühmteste Beißring der Welt.",
-        "longDesc": "Aus 100% Naturkautschuk und Lebensmittelfarbe. Stimuliert alle 5 Sinne. Ihre Beine und Ohren lindern Zahnungsschmerzen. Ein Kult-Geschenk.",
-        "features": [
-            "Naturkautschuk Hevea",
-            "Stimuliert 5 Sinne",
-            "Leicht zu greifen",
-            "Kultstatus"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Sophie+la+Girafe&tag=nanapp-21"
-    },
-    {
-        "id": 23,
-        "name": "Aden+Anais Spannbettlaken",
-        "category": "sleep",
-        "shortDesc": "Luxus-Musselin, der weicher wird.",
-        "longDesc": "Baumwoll-Musselin ist extrem atmungsaktiv. Diese Laken regulieren die Temperatur besser als normale Baumwolle und verhindern Überhitzung.",
-        "features": [
-            "100% Baumwoll-Musselin",
-            "Thermoregulierend",
-            "Designer-Prints",
-            "Extra weich"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Aden+Anais+Spannbettlaken&tag=nanapp-21"
-    },
-    {
-        "id": 24,
-        "name": "Gymnastikball",
-        "category": "mom",
-        "shortDesc": "Robust und sicher zum Wippen.",
-        "longDesc": "Anti-Burst-Material. Essenziell, um Schreibabys oder bei Koliken durch sanftes Wippen zu beruhigen. Ein Lebensretter für den Rücken.",
-        "features": [
-            "Anti-Burst-System",
-            "Rutschfeste Oberfläche",
-            "Pumpe inklusive",
-            "Belastbar +300kg"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Gymnastikball+Schwangerschaft&tag=nanapp-21"
-    },
-    {
-        "id": 25,
-        "name": "Munchkin Windel-Organizer",
-        "category": "mom",
-        "shortDesc": "Robuster und geräumiger Organizer.",
-        "longDesc": "Chaos unter Kontrolle. Platz für Dutzende Windeln, Tücher und Cremes. Stabiler Griff, um die 'Wickelstation' durchs Haus zu tragen.",
-        "features": [
-            "Feste Fächer",
-            "Seitliche Netztaschen",
-            "Verstärkter Griff",
-            "Perfektes Geschenk"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Munchkin+Windelorganizer&tag=nanapp-21"
-    },
-    {
-        "id": 26,
-        "name": "Owlet Dream Sock",
-        "category": "health",
-        "shortDesc": "Ruhiges Gewissen durch Vitalwerte-Monitoring.",
-        "longDesc": "Krankenhaus-Technologie für zu Hause. Misst Sauerstoff und Puls während des Schlafs. Warnt über Basisstation und Smartphone bei Abweichungen. Für echten, ruhigen Schlaf.",
-        "features": [
-            "Pulsoximetrie",
-            "Schlafverlauf",
-            "Kabelloses Laden",
-            "Echtzeit-Benachrichtigungen"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Owlet+Dream+Sock&tag=nanapp-21"
-    },
-    {
-        "id": 27,
-        "name": "Nanny Atmungsmonitor",
-        "category": "health",
-        "shortDesc": "Der zertifizierte und zuverlässigste Monitor.",
-        "longDesc": "Wird in Geburtsstationen europaweit eingesetzt. Eine große Sensormatte erkennt jede Mikrobewegung der Atmung. Alarm bei 20s Stillstand. Laut und sicher.",
-        "features": [
-            "Zertifiziertes Medizinprodukt",
-            "Große Sensorfläche",
-            "Lauter akustischer Alarm",
-            "Keine Fehlalarme"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Nanny+Reanimator&tag=nanapp-21"
-    },
-    {
-        "id": 28,
-        "name": "Philips Serie 800 Luftreiniger",
-        "category": "environment",
-        "shortDesc": "Reine Luft und absolute Stille.",
-        "longDesc": "Kompakt, ideal für Schlafzimmer. Der Schlafmodus ist flüsterleise und dunkel. Entfernt Viren, Allergene und Staub in Minuten dank HEPA-Filter.",
-        "features": [
-            "NanoProtect HEPA-Filter",
-            "Ultra-leiser Schlafmodus",
-            "Luftqualitätsanzeige",
-            "Geringer Stromverbrauch"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Philips+Luftreiniger+800&tag=nanapp-21"
-    },
-    {
-        "id": 29,
-        "name": "Dyson Purifier Cool Autoreact",
-        "category": "environment",
-        "shortDesc": "Das Juwel der Luftreinigung.",
-        "longDesc": "Fängt Staub, Allergene und Viren. Ventiliert ohne Rotorblätter (100% sicher für kleine Finger) und überwacht die Luftqualität in Echtzeit. Ein Luxus für die Gesundheit.",
-        "features": [
-            "Rotorlos (Sicher)",
-            "HEPA-13 Glasfilter",
-            "350° Drehung",
-            "LCD-Überwachung"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Dyson+Purifier+Cool&tag=nanapp-21"
-    },
-    {
-        "id": 30,
-        "name": "GroClock Schlaftrainer",
-        "category": "sleep",
-        "shortDesc": "Zeigt visuell, wann Aufstehzeit ist.",
-        "longDesc": "Die Sonne geht auf dem Bildschirm erst auf, wenn es Zeit ist. Kinder verstehen das Konzept visuell und bleiben länger liegen, was Eltern mehr Schlaf schenkt.",
-        "features": [
-            "Lern-Bildschirm",
-            "Helligkeit verstellbar",
-            "Gute-Nacht-Geschichte inkl.",
-            "Optional Digitaluhr"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=GroClock&tag=nanapp-21"
-    },
-    {
-        "id": 31,
-        "name": "Tommee Tippee Twist & Click",
-        "category": "hygiene",
-        "shortDesc": "Der einzige Eimer, der jede Windel einzeln eindreht.",
-        "longDesc": "Garantierter Geruchsschutz. Das System versiegelt jede Windel einzeln in antibakterieller Folie. Ein Muss, wenn im Schlafzimmer gewickelt wird.",
-        "features": [
-            "Garantiert geruchsfrei",
-            "Antibakterielle Folie",
-            "Kapazität ~28 Windeln",
-            "Einfaches Nachfüllen"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Tommee+Tippee+Twist+Click&tag=nanapp-21"
-    },
-    {
-        "id": 32,
-        "name": "Prince Lionheart Feuchttuchwärmer",
-        "category": "hygiene",
-        "shortDesc": "Immer warme Tücher, niemals ausgetrocknet.",
-        "longDesc": "Patentiertes System gegen Austrocknen und Bräunung. Hält die perfekte Temperatur, um den Po ohne nachtlliche Kälteschocks zu reinigen.",
-        "features": [
-            "Ever-Fresh System",
-            "Sanftes Nachtlicht",
-            "Große Kapazität",
-            "Sichere Temperatur"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Prince+Lionheart+Wipes+Warmer&tag=nanapp-21"
-    },
-    {
-        "id": 33,
-        "name": "Philips Avent Flaschenwärmer",
-        "category": "mom",
-        "shortDesc": "Intelligentes Erwärmen ohne Verbrennungsgefahr.",
-        "longDesc": "Berechnet die Zeit exakt nach Menge und Starttemperatur. Erwärmt gleichmäßig ohne heiße Stellen (Hotspots) und hält die Milch bis zu 60 Min. warm.",
-        "features": [
-            "Intelligente Temp-Kontrolle",
-            "Auftaufunktion",
-            "60min Warmhaltefunktion",
-            "Auch für Gläschen"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Philips+Avent+Flaschenwaermer&tag=nanapp-21"
-    },
-    {
-        "id": 34,
-        "name": "Stokke Clikk",
-        "category": "mom",
-        "shortDesc": "Der Unkomplizierte.",
-        "longDesc": "Alles in einer Box, werkzeugloser Aufbau in 1 Minute. Leicht zu reinigen, spülmaschinenfestes Tablett und sieht skandinavisch schick aus.",
-        "features": [
-            "All-in-One Box",
-            "Werkzeugloser Aufbau",
-            "Spülmaschinenfestes Tablett",
-            "FSC-zertifiziertes Holz"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Stokke+Clikk&tag=nanapp-21"
-    },
-    {
-        "id": 35,
-        "name": "IKEA Antilop",
-        "category": "mom",
-        "shortDesc": "Der Preis-Leistungssieger.",
-        "longDesc": "Kostet fast nichts, ist unzerstörbar und super leicht abzuwischen. Das Standardmodell in jedem Restaurant, und das zu Recht.",
-        "features": [
-            "Unschlagbarer Preis",
-            "Einfachste Reinigung",
-            "Stapelbar",
-            "Sicherer Gurt"
-        ],
-        "affiliateLink": "https://www.ikea.com/de"
-    },
-    {
-        "id": 36,
-        "name": "EZPZ Mini Mat",
-        "category": "mom",
-        "shortDesc": "Teller und Platzdeckchen in einem.",
-        "longDesc": "Saugt sich am Tisch fest (wirklich!). Fängt Kleckereien auf und passt auf die meisten Hochstuhl-Tabletts. Spülmaschinenfest.",
-        "features": [
-            "Rutschfest (Saugnapf)",
-            "100% Silikon",
-            "Fängt Krümel auf",
-            "Mikrowellenfest"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=EZPZ+Mini+Mat&tag=nanapp-21"
-    },
-    {
-        "id": 37,
-        "name": "Bumkins SuperBib",
-        "category": "mom",
-        "shortDesc": "Die Lätzchen, die wirklich abwaschbar sind.",
-        "longDesc": "Schnelltrocknend, wasserdicht und riechen nicht wie Stofflätzchen. Einfach unter den Wasserhahn halten und fertig für die nächste Mahlzeit.",
-        "features": [
-            "Wasserdicht",
-            "Schnelltrocknend",
-            "Auffangtasche",
-            "Maschinenwaschbar"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Bumkins+SuperBib&tag=nanapp-21"
-    },
-    {
-        "id": 38,
-        "name": "Beaba Babycook Neo",
-        "category": "mom",
-        "shortDesc": "Dampfgaren und Pürieren mit Stil.",
-        "longDesc": "Gesunde Breie in 15 Minuten. Glasbehälter und Edelstahleinsatz. Stylisch genug, um dauerhaft auf der Küchentheke zu stehen.",
-        "features": [
-            "Dampfgaren & Mixen",
-            "Glas & Edelstahl",
-            "Großes Fassungsvermögen",
-            "Einhändige Bedienung"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Beaba+Babycook+Neo&tag=nanapp-21"
-    },
-    {
-        "id": 39,
-        "name": "Nuna Leaf Grow",
-        "category": "mom",
-        "shortDesc": "Schwingt wie ein Blatt im Wind.",
-        "longDesc": "Keine Batterien, kein Summen. Ein sanfter Stubs hält die Bewegung für 2 Minuten. Wächst mit vom Baby bis zum Kind (60kg).",
-        "features": [
-            "Keine Batterien/Kabel",
-            "Organische Bewegung",
-            "Bis 60kg belastbar",
-            "Mesh-Rückenlehne"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Nuna+Leaf+Grow&tag=nanapp-21"
-    },
-    {
-        "id": 40,
-        "name": "Slumberpod",
-        "category": "travel",
-        "shortDesc": "Die Blackout-Höhle fürs Reisebett.",
-        "longDesc": "Ermöglicht Dunkelheit überall. Rettet den Urlaub, wenn man das Zimmer mit dem Baby teilt. Atmungsaktiv und sicher.",
-        "features": [
-            "Totale Dunkelheit",
-            "Atmungsaktiv",
-            "Passt über Reisebetten",
-            "Ventilationsfenster"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Slumberpod&tag=nanapp-21"
-    },
-    {
-        "id": 41,
-        "name": "BSensible Schutzlaken",
-        "category": "hygiene",
-        "shortDesc": "2-in-1: Tencel-Spannbettlaken und wasserdichter Schutz.",
-        "longDesc": "Natürliches dermoprotektives Gewebe (Tencel/Zink), das wasserdicht ist, aber atmet wie eine zweite Haut. Schluss mit raschelndem Plastik. Qualität aus Spanien.",
-        "features": [
-            "Tencel + Zinkoxid",
-            "Unsichtbar wasserdicht",
-            "Natürlich gegen Milben",
-            "Hergestellt in Spanien"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=BSensible+Spannbettlaken+Baby&tag=nanapp-21"
-    },
-    {
-        "id": 42,
-        "name": "Norit Baby",
-        "category": "hygiene",
-        "shortDesc": "Der Duft von Kindheit. Hypoallergen.",
-        "longDesc": "Empfohlen von Hautärzten. Formel ohne sensibilisierende Konservierungsstoffe. Hält Kleidung weich ohne Weichspüler (der nichts für Babys ist).",
-        "features": [
-            "Hypoallergen",
-            "Ohne optische Aufheller",
-            "Sanfter Duft",
-            "Schont Fasern"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Norit+Baby+Waschmittel&tag=nanapp-21"
-    },
-    {
-        "id": 43,
-        "name": "MAM Clip It!",
-        "category": "sleep",
-        "shortDesc": "Längenverstellbar und waschbar.",
-        "longDesc": "Einer der wenigen Schnullerhalter mit Längenverstellung für Sicherheit beim Schlafen. Passt auf Knopfschnuller, Ringe und Beißringe. Robustes Design.",
-        "features": [
-            "Verstellbare Länge",
-            "Universal passend",
-            "Waschbar",
-            "Sicherer Mechanismus"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=MAM+Clip+It&tag=nanapp-21"
-    },
-    {
-        "id": 44,
-        "name": "Lorena Canals Teppich",
-        "category": "environment",
-        "shortDesc": "Waschbar in der Waschmaschine!",
-        "longDesc": "Ein Traum für Kinderzimmer. Erbrochenes oder Flecken? Ab in die Waschmaschine. 100% Baumwolle, natürliche Farben und super weich.",
-        "features": [
-            "Haushaltswaschbar",
-            "100% Naturbaumwolle",
-            "Handgefertigt",
-            "Ungiftige Farben"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Lorena+Canals+Teppich&tag=nanapp-21"
-    },
-    {
-        "id": 45,
-        "name": "Loop Quiet Ohrstöpsel",
-        "category": "mom",
-        "shortDesc": "Design-Lärmschutz für Schlaf.",
-        "longDesc": "Superweiches Silikon, stört nicht beim Schlafen auf der Seite. Dämpft Schnarchen (-26dB), aber man hört das Baby schreien oder den Wecker.",
-        "features": [
-            "Ultra-softes Silikon",
-            "-26dB Dämpfung",
-            "Bleibt im Ohr",
-            "Transportbox"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Loop+Quiet+Earplugs&tag=nanapp-21"
-    },
-    {
-        "id": 46,
-        "name": "MantaSilk Schlafmaske",
-        "category": "mom",
-        "shortDesc": "100% Maulbeerseide schützt Haut und Schlaf.",
-        "longDesc": "Seide der Klasse 6A. Blockiert Licht komplett und ist anti-Aging. Das wohlwollende Gummiband drückt nicht. Ein kleiner Luxus für die Naps.",
-        "features": [
-            "100% Maulbeerseide",
-            "Atmungsaktiv",
-            "Hypoallergen",
-            "Oeko-Tex zertifiziert"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Seiden+Schlafmaske&tag=nanapp-21"
-    },
-    {
-        "id": 47,
-        "name": "Banbaloo Rausfallschutz",
-        "category": "sleep",
-        "shortDesc": "Die sichere Schaumstoffrolle.",
-        "longDesc": "Besser als hässliche Gitter. Ein Zylinder aus Memory Foam unter dem Laken. Stoppt das Kind sanft ohne 'Käfig'-Gefühl.",
-        "features": [
-            "Memory Foam",
-            "Unsichtbar unter Laken",
-            "Tragbar",
-            "Keine Montage"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Banbaloo+Bettumrandung&tag=nanapp-21"
-    },
-    {
-        "id": 48,
-        "name": "Baby Shusher",
-        "category": "sleep",
-        "shortDesc": "Die virale Einschlafhilfe.",
-        "longDesc": "Macht rhythmisch 'SHHHHH'. Aktiviert den angeborenen Beruhigungsreflex. Timer für 15/30min und hohe Lautstärke (nötig für Effekt).",
-        "features": [
-            "Echtes Shhh-Geräusch",
-            "Robust & portabel",
-            "Lautstärke regelbar",
-            "Handschlaufe"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Baby+Shusher&tag=nanapp-21"
-    },
-    {
-        "id": 49,
-        "name": "Jellycat Hase",
-        "category": "sleep",
-        "shortDesc": "Der weichste Plüschhase der Welt.",
-        "longDesc": "Ein moderner Klassiker aus London. So kuschelig, dass man ihn nicht mehr loslassen will. Sicher ab Geburt und extrem langlebig.",
-        "features": [
-            "Unfassbar weich",
-            "Bashful Bunny Design",
-            "Sicher ab Geburt",
-            "Handwäsche"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Jellycat+Bunny+Beige&tag=nanapp-21"
-    },
-    {
-        "id": 50,
-        "name": "Beaba Edelstahl-Behälter",
-        "category": "travel",
-        "shortDesc": "Thermobehälter mit französischem Chic.",
-        "longDesc": "Doppelwandiger Edelstahl. Hält Brei 5h warm oder 7h kalt. Weite Öffnung zum direkten Essen und 100% dichter Deckel mit Griff.",
-        "features": [
-            "Edelstahl 304",
-            "100% Dicht",
-            "Geschmacksneutral",
-            "Ergonomisch"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Beaba+Isolierbehälter&tag=nanapp-21"
-    },
-    {
-        "id": 51,
-        "name": "Rockit Rocker",
-        "category": "travel",
-        "shortDesc": "Die Rakete, die den Kinderwagen schaukelt.",
-        "longDesc": "Ein Segen an der Ampel oder im Café. Lässt sich an jeden Wagen klemmen und wiegt das Baby sanft. Lautlos, regelbar, USB-aufladbar.",
-        "features": [
-            "Universal passend",
-            "Sanftes Schaukeln",
-            "USB Aufladbar",
-            "Wasserabweisend"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Rockit+Rocker+Wiederaufladbar&tag=nanapp-21"
-    },
-    {
-        "id": 101,
-        "name": "Lamaze Freddie das Glühwürmchen",
-        "category": "toys",
-        "subcategory": "0-6m",
-        "shortDesc": "Komplettes Sensorik-Spielzeug.",
-        "longDesc": "Stimuliert Sehen, Hören und Tasten. Flügel mit Texturen, Spiegel, Rasseln und Beißring. Perfekt für den Kinderwagen.",
-        "features": [
-            "Visuelle Stimulation",
-            "Inkl. Beißring",
-            "Universal-Clip",
-            "Verschiedene Texturen"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Lamaze+Freddie+Luciérnaga&tag=nanapp-21"
-    },
-    {
-        "id": 102,
-        "name": "Manhattan Toy Winkel",
-        "category": "toys",
-        "subcategory": "0-6m",
-        "shortDesc": "Rassel und Beißring in einem.",
-        "longDesc": "Leicht zu greifen für kleinste Hände. Die weichen Loops kann man im Kühlschrank kühlen, um Zahnungsschmerzen zu lindern.",
-        "features": [
-            "Einfacher Griff",
-            "Kühlbar (Zahnen)",
-            "Motorische Entwicklung",
-            "BPA frei"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Manhattan+Toy+Winkel&tag=nanapp-21"
-    },
-    {
-        "id": 103,
-        "name": "VTech Kugelspaß",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Animiert zum Hinterherkrabbeln.",
-        "longDesc": "Bewegt sich von selbst. Mit Musik, Tiergeräuschen und Lichtern. Fördert Wortschatz und Grobmotorik.",
-        "features": [
-            "Automatische Bewegung",
-            "Licht und Sound",
-            "Fördert Krabbeln",
-            "Interaktiv"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=VTech+Bola+Cantarina&tag=nanapp-21"
-    },
-    {
-        "id": 104,
-        "name": "Mushie Stapelbecher",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Dänisches Design für Feinmotorik.",
-        "longDesc": "Stapelbecher in sanften Farben. Ideal für Türme, Badewanne oder Strand. Fördert Hand-Auge-Koordination.",
-        "features": [
-            "Nordisches Design",
-            "BPA/PVC frei",
-            "Offenes Spiel",
-            "Vielseitig (Bad/Sand)"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Mushie+Stacking+Cups&tag=nanapp-21"
-    },
-    {
-        "id": 105,
-        "name": "Mega Bloks Bausteinebeutel",
-        "category": "toys",
-        "subcategory": "1-2y",
-        "shortDesc": "Riesige Bausteine für kleine Baumeister.",
-        "longDesc": "Das ideale erste Bauset. Große Steine, unmöglich zu verschlucken und leicht zu stecken. Fördert Kreativität.",
-        "features": [
-            "Sichere Größe",
-            "Leichtes Stecken",
-            "Aufbewahrungsbeutel",
-            "Endlose Kreativität"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Mega+Bloks+Bolsa&tag=nanapp-21"
-    },
-    {
-        "id": 106,
-        "name": "VTech Laufwagen",
-        "category": "toys",
-        "subcategory": "1-2y",
-        "shortDesc": "Spielcenter und Laufhilfe.",
-        "longDesc": "Abnehmbares Spielboard für den Boden. Stabiler Wagen gibt Sicherheit bei den ersten Schritten. Räder bremsbar.",
-        "features": [
-            "Abnehmbares Board",
-            "Bremsfunktion",
-            "Musik & Tasten",
-            "Robust"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=VTech+Laufwagen&tag=nanapp-21"
-    },
-    {
-        "id": 107,
-        "name": "Magna-Tiles 32 Teile",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Magnetische 3D-Konstruktion.",
-        "longDesc": "Das ultimative Spielzeug-Investment. Transluzente Teile haften magnetisch. Mathe, Geometrie und Kreativität in einem.",
-        "features": [
-            "Sichere Magnete",
-            "MINT Spielzeug",
-            "Extrem haltbar",
-            "Kompatibel"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Magna+Tiles&tag=nanapp-21"
-    },
-    {
-        "id": 108,
-        "name": "Melissa & Doug Soundpuzzle",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Holzpuzzle mit Geräuscheffekt.",
-        "longDesc": "Setze das Tier richtig ein und höre seinen Laut. Verstärkt Ursache-Wirkung, Wortschatz und Feinmotorik.",
-        "features": [
-            "Echtes Holz",
-            "Realistische Sounds",
-            "Griffknöpfe",
-            "Pädagogisch wertvoll"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Puzzle+Sonidos&tag=nanapp-21"
-    },
-    {
-        "id": 136,
-        "name": "Montessori Munari Mobile",
-        "category": "toys",
-        "subcategory": "0-6m",
-        "shortDesc": "Visuelles Tracking für Neugeborene.",
-        "longDesc": "Das erste Montessori-Mobile. Schwarz-Weiß-Formen und Glaskugel reflektieren Licht. Fördert Fokus und Tracking.",
-        "features": [
-            "Hoher Kontrast",
-            "Visuelles Tracking",
-            "Beruhigende Bewegung",
-            "Klassisch Montessori"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Montessori+Munari+Mobile&tag=nanapp-21"
-    },
-    {
-        "id": 137,
-        "name": "Kontrastkarten",
-        "category": "toys",
-        "subcategory": "0-6m",
-        "shortDesc": "Visuelle Stimulation 0-3 Monate.",
-        "longDesc": "Schwarz-Weiß-Muster für die Entwicklung des Sehsinns. Stimuliert das Gehirn und hilft bei der Bauchlage.",
-        "features": [
-            "Visuelle Stimulation",
-            "Für Bauchlage",
-            "Robuster Karton",
-            "Gehirnentwicklung"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=High+Contrast+Baby+Cards&tag=nanapp-21"
-    },
-    {
-        "id": 138,
-        "name": "Holz-Spielbogen",
-        "category": "toys",
-        "subcategory": "0-6m",
-        "shortDesc": "Fördert Greifen und Tasten.",
-        "longDesc": "Einfaches Holzgestell um Mobiles aufzuhängen. Erlaubt Bewegungsfreiheit und Konzentration ohne Reizüberflutung.",
-        "features": [
-            "Naturholz",
-            "Stabiler Stand",
-            "Fördert Greifen",
-            "Minimalistisch"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Wooden+Baby+Play+Gym&tag=nanapp-21"
-    },
-    {
-        "id": 109,
-        "name": "Doppelscheiben",
-        "category": "toys",
-        "subcategory": "0-6m",
-        "shortDesc": "Erstes Übergabe-Spielzeug.",
-        "longDesc": "Zwei verbundene Scheiben. Die einzigartige Form animiert das Baby, das Objekt von einer Hand in die andere zu geben.",
-        "features": [
-            "Handgelenk-Rotation",
-            "Hand-zu-Hand Transfer",
-            "Griff-Geschick",
-            "Naturholz"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Montessori+Interlocking+Discs&tag=nanapp-21"
-    },
-    {
-        "id": 110,
-        "name": "Rasselrolle",
-        "category": "toys",
-        "subcategory": "0-6m",
-        "shortDesc": "Motiviert zum Hinterherrobben.",
-        "longDesc": "Ein Zylinder mit Glöckchen im Inneren. Beim Rollen entsteht ein angenehmes Geräusch, das zur Bewegung anregt.",
-        "features": [
-            "Auditives Tracking",
-            "Bewegungsanreiz",
-            "Holzstäbe",
-            "Angenehmer Klang"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Montessori+Rolling+Bell+Rattle&tag=nanapp-21"
-    },
-    {
-        "id": 111,
-        "name": "Sensorik-Bälle Set",
-        "category": "toys",
-        "subcategory": "0-6m",
-        "shortDesc": "Taktile Entdeckungsreise.",
-        "longDesc": "Bälle mit verschiedenen Texturen, Größen und Härten. Perfekt für sensorische Erkundung und Kraftdosierung.",
-        "features": [
-            "Verschiedene Texturen",
-            "BPA frei",
-            "Sensorisches Spiel",
-            "Leichter Griff"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Baby+Sensory+Balls+Textured&tag=nanapp-21"
-    },
-    {
-        "id": 112,
-        "name": "Armband-Rasseln",
-        "category": "toys",
-        "subcategory": "0-6m",
-        "shortDesc": "Entdeckung der eigenen Gliedmaßen.",
-        "longDesc": "Weiche Rasseln für Handgelenke oder Knöchel. Hilft dem Baby zu verstehen, dass es die Geräusche durch Bewegung selbst erzeugt.",
-        "features": [
-            "Körperwahrnehmung",
-            "Weicher Stoff",
-            "Ursache-Wirkung",
-            "Auditives Feedback"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Lamaze+Wrist+Rattles&tag=nanapp-21"
-    },
-    {
-        "id": 113,
-        "name": "Objektpermanenz-Box",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Klassisches Montessori-Material.",
-        "longDesc": "Holzbox mit Loch und Tablett. Baby wirft den Ball ein und er kommt wieder. Lehrt, dass Dinge existieren, auch wenn man sie nicht sieht.",
-        "features": [
-            "Objektpermanenz",
-            "Hand-Auge-Koord.",
-            "Logik",
-            "Zufriedenheit"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Montessori+Object+Permanence+Box&tag=nanapp-21"
-    },
-    {
-        "id": 114,
-        "name": "Drehtrommel",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Stärkt Handgelenk und Fokus.",
-        "longDesc": "Eine rotierende Trommel mit Farben und Spiegel. Das Drehen erfordert eine spezifische Handgelenkbewegung.",
-        "features": [
-            "Handmuskulatur",
-            "Visuelles Tracking",
-            "Ursache-Wirkung",
-            "Interaktiv"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Montessori+Spinning+Drum&tag=nanapp-21"
-    },
-    {
-        "id": 115,
-        "name": "Ei im Becher",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Präzise Handbewegungen.",
-        "longDesc": "Ein Holzei und ein passender Becher. Das Einsetzen und Herausnehmen verfeinert die Greif- und Loslass-Fähigkeit.",
-        "features": [
-            "Greifen & Loslassen",
-            "Feinmotorik",
-            "Naturholz",
-            "Fokus"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Montessori+Egg+Cup&tag=nanapp-21"
-    },
-    {
-        "id": 116,
-        "name": "Schatzkorb",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Heuristisches Spiel mit realen Objekten.",
-        "longDesc": "Ein Korb gefüllt mit sicheren Alltagsgegenständen aus Holz, Metall, Leder etc. Fördert die unabhängige Erkundung.",
-        "features": [
-            "Sensorische Vielfalt",
-            "Neugierde",
-            "Echte Objekte",
-            "Offenes Spiel"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Heuristic+Play+Treasure+Basket&tag=nanapp-21"
-    },
-    {
-        "id": 117,
-        "name": "Kugelbahn Turm",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Tracking bewegter Objekte.",
-        "longDesc": "Holzturm, in dem Kugeln im Zickzack fallen. Hypnotisch für Babys, lehrt Schwerkraft und visuelles Verfolgen.",
-        "features": [
-            "Visuelles Tracking",
-            "Vorhersagbarkeit",
-            "Fokus",
-            "Schwerkraft"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Wooden+Ball+Tracker+Run&tag=nanapp-21"
-    },
-    {
-        "id": 118,
-        "name": "Pop-Up Spielzeug",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Drücken, Drehen, Schieben.",
-        "longDesc": "Klassisches Ursache-Wirkungs-Spiel. Verschiedene Schalter lassen Tiere herausspringen. Gut für Fingerkraft und Problemlösung.",
-        "features": [
-            "Fingerkraft",
-            "Mechanik-Logik",
-            "Überraschungseffekt",
-            "Farben"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Galt+Toys+Pop+Up&tag=nanapp-21"
-    },
-    {
-        "id": 119,
-        "name": "Puzzle 1 Teil",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Der erste Schritt zum Puzzle.",
-        "longDesc": "Ein Einlegepuzzle mit einem großen Griffknopf. Konzentriert sich auf das Konzept, eine Form in eine passende Lücke zu stecken.",
-        "features": [
-            "Großer Griffknopf",
-            "Erfolgserlebnis",
-            "Geometrische Form",
-            "Holz"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Montessori+Single+Shape+Puzzle&tag=nanapp-21"
-    },
-    {
-        "id": 120,
-        "name": "Puzzle 3 Formen",
-        "category": "toys",
-        "subcategory": "1-2y",
-        "shortDesc": "Geometrie für Anfänger.",
-        "longDesc": "Drei Grundformen (Kreis, Quadrat, Dreieck). Lehrt Unterscheidung von Formen und präzises Einsetzen mit kleineren Knöpfen.",
-        "features": [
-            "Grundformen",
-            "Farberkennung",
-            "Feinmotorik",
-            "Robust"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Montessori+Multiple+Shape+Puzzle&tag=nanapp-21"
-    },
-    {
-        "id": 121,
-        "name": "Bauernhof Puzzle",
-        "category": "toys",
-        "subcategory": "1-2y",
-        "shortDesc": "Tiere erkennen und zuordnen.",
-        "longDesc": "Realistische Tiere mit Griffknöpfen. Fördert Wortschatz (Tiernamen) und visuelle Zuordnung von Bildern.",
-        "features": [
-            "Realistische Tiere",
-            "Griffknöpfe",
-            "Sprachförderung",
-            "Klassiker"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Farm+Puzzle&tag=nanapp-21"
-    },
-    {
-        "id": 122,
-        "name": "Fädelperlen",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Fädeln für Konzentration.",
-        "longDesc": "Große Holzperlen und eine Schnur mit fester Spitze. Trainiert beidhändige Koordination, Geduld und Musterbildung.",
-        "features": [
-            "Große Perlen",
-            "Feste Fädelspitze",
-            "Feinmotorik",
-            "Musterbildung"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Lacing+Beads&tag=nanapp-21"
-    },
-    {
-        "id": 123,
-        "name": "Hammerspiel",
-        "category": "toys",
-        "subcategory": "1-2y",
-        "shortDesc": "Energie rauslassen!",
-        "longDesc": "Klassisches Klopfspiel. Holzzylinder durch Löcher hämmern. Befriedigend und gut für Handfeste und Hand-Auge-Koordination.",
-        "features": [
-            "Robuster Hammer",
-            "Wiederholbar",
-            "Kraftdosierung",
-            "Naturholz"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Pounding+Bench&tag=nanapp-21"
-    },
-    {
-        "id": 124,
-        "name": "Xylophon",
-        "category": "toys",
-        "subcategory": "1-2y",
-        "shortDesc": "Erste Musikinstrumente.",
-        "longDesc": "Ein Xylophon, das tatsächlich gestimmt ist (oder fast). Erlaubt Experimente mit Tönen, Rhythmus und Melodie.",
-        "features": [
-            "Angenehmer Klang",
-            "Musikalische Früherziehung",
-            "Farbenfroh",
-            "Inkl. Schlägel"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Hape+Xylophone&tag=nanapp-21"
-    },
-    {
-        "id": 125,
-        "name": "Stapelzug",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Bauen und Fahren.",
-        "longDesc": "Zug zum Ziehen, der auch ein Steckspiel ist. Kombiniert Bewegung mit Konstruktion und Feinmotorik.",
-        "features": [
-            "2-in-1 Spielzeug",
-            "Bewegungsanreiz",
-            "Feinmotorik",
-            "Kreatives Bauen"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Wooden+Stacking+Train&tag=nanapp-21"
-    },
-    {
-        "id": 126,
-        "name": "Formensortierer",
-        "category": "toys",
-        "subcategory": "1-2y",
-        "shortDesc": "Der Klassiker der Problemlösung.",
-        "longDesc": "Holzkiste mit verschiedenen Öffnungen. Welche Form passt wo rein? Trainiert räumliches Denken und Frustrationstoleranz.",
-        "features": [
-            "Klassische Formen",
-            "Räumliches Denken",
-            "Robustes Holz",
-            "Deckel zum Öffnen"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Shape+Sorting+Cube&tag=nanapp-21"
-    },
-    {
-        "id": 127,
-        "name": "Nachzieh-Hund",
-        "category": "toys",
-        "subcategory": "1-2y",
-        "shortDesc": "Der treue Begleiter.",
-        "longDesc": "Animiert zum Laufen. Der Hund wackelt oder macht Geräusche beim Ziehen. Ein Freund für erste Spaziergänge im Haus.",
-        "features": [
-            "Animation beim Ziehen",
-            "Fördert Laufen",
-            "Retro-Design",
-            "Holz"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Hape+Pull+Along+Puppy&tag=nanapp-21"
-    },
-    {
-        "id": 128,
-        "name": "Motorikwürfel",
-        "category": "toys",
-        "subcategory": "1-2y",
-        "shortDesc": "5 Seiten voller Aktivitäten.",
-        "longDesc": "Kompaktes Activity Center. Motorikschleife, Zahnräder, Formen... Stundenlange Beschäftigung auf kleinem Raum.",
-        "features": [
-            "5 Spielseiten",
-            "Spart Platz",
-            "Vielseitig",
-            "Motorikschleife"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Hape+Country+Critters+Cube&tag=nanapp-21"
-    },
-    {
-        "id": 129,
-        "name": "Putz-Set",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Helfen wie die Großen.",
-        "longDesc": "Kinder lieben es, Eltern nachzuahmen. Besen, Mopp und Kehrblech in Kindergröße. Fördert Selbstständigkeit und Motorik.",
-        "features": [
-            "Echte Funktion",
-            "Kindergröße",
-            "Rollenspiel",
-            "Hochwertig"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Cleaning+Set&tag=nanapp-21"
-    },
-    {
-        "id": 130,
-        "name": "Holzküche Zubehör",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Für kleine Chefköche.",
-        "longDesc": "Töpfe, Pfannen und Kochlöffel aus Holz/Metall. Realistisches Rollenspiel für die Puppenküche. Fördert Fantasie.",
-        "features": [
-            "Realistisches Material",
-            "Rollenspiel",
-            "Teilen lernen",
-            "Langlebig"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Pots+Pans&tag=nanapp-21"
-    },
-    {
-        "id": 131,
-        "name": "Schneide-Obst",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Obst schneiden lernen.",
-        "longDesc": "Holzfrüchte mit Klettverschluss. Das 'Schneiden' mit dem Holzmesser macht ein befriedigendes Geräusch (Krtsch!). Gesundes Essen spielerisch lernen.",
-        "features": [
-            "Klettverbindung",
-            "Sicheres Messer",
-            "Gesunde Ernährung",
-            "Feinmotorik"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Cutting+Fruit&tag=nanapp-21"
-    },
-    {
-        "id": 132,
-        "name": "Arztkoffer",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Angst vor dem Arzt nehmen.",
-        "longDesc": "Stethoskop, Spritze und mehr aus Holz/Stoff. Rollenspiel, das Empathie und Verständnis für Arztbesuche fördert.",
-        "features": [
-            "Hochwertige Teile",
-            "Stofftasche",
-            "Rollenspiel",
-            "Soziale Skills"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Doctor+Kit&tag=nanapp-21"
-    },
-    {
-        "id": 133,
-        "name": "Laufrad",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Vorbereitung aufs Fahrrad.",
-        "longDesc": "Ohne Pedale lernen Kinder das Gleichgewicht viel schneller. Der beste Weg zum späteren Fahrradfahren.",
-        "features": [
-            "Fördert Balance",
-            "Verstellbar",
-            "Leichtlaufend",
-            "Sicher"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Banana+Bike+LT&tag=nanapp-21"
-    },
-    {
-        "id": 134,
-        "name": "Roller",
-        "category": "toys",
-        "subcategory": "2y+",
-        "shortDesc": "Mobilität für Kleinkinder.",
-        "longDesc": "Drei Räder für Stabilität. Lenken durch Gewichtsverlagerung. Macht Spaß und trainiert Grobmotorik und Koordination.",
-        "features": [
-            "Stabil (3 Räder)",
-            "Lenkung durch Neigen",
-            "Höhenverstellbar",
-            "Langlebig"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Micro+Mini+Deluxe&tag=nanapp-21"
-    },
-    {
-        "id": 135,
-        "name": "Pikler Dreieck",
-        "category": "toys",
-        "subcategory": "6-12m",
-        "shortDesc": "Klettern im Wohnzimmer.",
-        "longDesc": "Klettergerüst nach Emmi Pikler. Fördert Motorik, Kraft und Risikoeinschätzung in sicherer Umgebung. Zusammenklappbar.",
-        "features": [
-            "Kletterspaß",
-            "Zusammenklappbar",
-            "Massivholz",
-            "Pädagogisch wertvoll"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Pikler+Triangle&tag=nanapp-21"
-    },
-    {
-        "id": 200,
-        "name": "Babyjahre",
-        "category": "books",
-        "shortDesc": "Die frühkindliche Entwicklung aus biologischer Sicht.",
-        "longDesc": "Der Klassiker von Remo H. Largo. Es erklärt die Einzigartigkeit jedes Kindes und nimmt Eltern den Druck, 'Normen' erfüllen zu müssen.",
-        "features": [
-            "Entwicklung",
-            "Biologie",
-            "Individualität",
-            "Klassiker"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Babyjahre+Remo+Largo&tag=nanapp-21"
-    },
-    {
-        "id": 201,
-        "name": "Oje, ich wachse!",
-        "category": "books",
-        "shortDesc": "Die 8 mentalen Sprünge (Wonder Weeks).",
-        "longDesc": "Verstehen Sie die schwierigen Phasen Ihres Babys. Dieses Buch erklärt die Entwicklungsschübe, die oft mit Weinen und Anhänglichkeit einhergehen.",
-        "features": [
-            "Entwicklungsschübe",
-            "Verständnis",
-            "Mental-Sprünge",
-            "Bestseller"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Oje+ich+wachse&tag=nanapp-21"
-    },
-    {
-        "id": 202,
-        "name": "Das gewünschteste Wunschkind",
-        "category": "books",
-        "shortDesc": "Der entspannte Weg durch Trotzphasen.",
-        "longDesc": "Danielle Graf und Katja Seide erklären die Wutanfälle von Kleinkindern neurobiologisch und zeigen liebevolle Wege aus dem Drama.",
-        "features": [
-            "Trotzphase",
-            "Neurobiologie",
-            "Bindung",
-            "Praxisnah"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Das+gewünschteste+Wunschkind&tag=nanapp-21"
-    },
-    {
-        "id": 203,
-        "name": "Artgerecht - Das andere Babybuch",
-        "category": "books",
-        "shortDesc": "Natürlich und bedürfnisorientiert.",
-        "longDesc": "Nicola Schmidt zeigt, was 'artgerechte' Haltung für Menschenbabies bedeutet: Viel Nähe, Tragen, Stillen und Co-Sleeping.",
-        "features": [
-            "Bedürfnisorientiert",
-            "Naturnah",
-            "Stillen & Tragen",
-            "Modern"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Artgerecht+Babybuch&tag=nanapp-21"
-    },
-    {
-        "id": 204,
-        "name": "Die kompetente Familie",
-        "category": "books",
-        "shortDesc": "Neue Wege in der Erziehung.",
-        "longDesc": "Jesper Juul plädiert für Gleichwürdigkeit und Authentizität statt Gehorsam. Ein Buch für starke Beziehungen in der Familie.",
-        "features": [
-            "Beziehung",
-            "Gleichwürdigkeit",
-            "Authentizität",
-            "Jesper Juul"
-        ],
-        "affiliateLink": "https://www.amazon.de/s?k=Die+kompetente+Familie&tag=nanapp-21"
-    }
+  {
+    "id": 1,
+    "name": "Nanit Pro Camera",
+    "category": "safety",
+    "shortDesc": "Die beste intelligente Kamera.",
+    "longDesc": "Sie sieht alles. HD-Nachtsicht, Schlafanalyse und sogar Atemband. Eine Investition in Ihren Seelenfrieden.",
+    "features": [
+      "HD-Video 1080p",
+      "Schlaftracking",
+      "Zwei-Wege-Audio",
+      "App-Benachrichtigungen"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Nanit+Pro+Camera&tag=nanapp-21"
+  },
+  {
+    "id": 2,
+    "name": "Hatch Rest+",
+    "category": "sleep",
+    "shortDesc": "Nachtlicht und Soundmaschine.",
+    "longDesc": "Steuerbar per Handy. Sanftes Licht zum Stillen und weißes Rauschen zum Schlafen. Wächst mit dem Kind (wird zum Wecklicht für Kleinkinder).",
+    "features": [
+      "Weißes Rauschen",
+      "Steuerbare Farben",
+      "Zeit-zum-Aufstehen",
+      "Backup-Batterie"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Hatch+Rest+Plus&tag=nanapp-21"
+  },
+  {
+    "id": 3,
+    "name": "Marpac Dohm",
+    "category": "sleep",
+    "shortDesc": "Weißes Rauschen, das echte.",
+    "longDesc": "Kein Lautsprecher, sondern ein echter Ventilator im Inneren. Erzeugt das beruhigendste und natürlichste Rauschen, um Babys (und Eltern) schlafen zu lassen.",
+    "features": [
+      "Natürliches Rauschen",
+      "Robustes Design",
+      "Lautstärkeregelung",
+      "Einfache Bedienung"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Marpac+Dohm&tag=nanapp-21"
+  },
+  {
+    "id": 4,
+    "name": "Lovevery Play Gym",
+    "category": "toys",
+    "shortDesc": "Ästhetik und Entwicklung.",
+    "longDesc": "Entwickelt von Experten. Von 0 bis 12 Monaten. Enthält alles, was Sie brauchen: Kontrastkarten, Spiegel, Bälle... und ist wunderschön.",
+    "features": [
+      "Nachhaltiges Holz",
+      "Entwicklungsguide",
+      "Bio-Baumwolle",
+      "Fördert Motorik"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Lovevery+Play+Gym&tag=nanapp-21"
+  },
+  {
+    "id": 5,
+    "name": "Comotomo Baby Bottle",
+    "category": "hygiene",
+    "shortDesc": "Flaschen für Stillbabys.",
+    "longDesc": "Weiches Silikon, das sich wie Haut anfühlt. Breiter Sauger, der das Stillen imitiert. Leicht zu reinigen (keine Flaschenbürste nötig!).",
+    "features": [
+      "Hautähnliches Silikon",
+      "Anti-Kolik-System",
+      "Einfache Reinigung",
+      "BPA-frei"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Comotomo+Baby+Bottle&tag=nanapp-21"
+  },
+  {
+    "id": 6,
+    "name": "BabyBjörn Babywippe Bliss",
+    "category": "mom",
+    "shortDesc": "Der Thron. Unverzichtbar.",
+    "longDesc": "Keine Batterien, kein Lärm. Wippt durch die Bewegung des Babys. Ergonomisch, flach zusammenklappbar und rettet Eltern beim Duschen.",
+    "features": [
+      "Natürliches Wippen",
+      "Ergonomische Stütze",
+      "Flach faltbar",
+      "Waschbarer Bezug"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=BabyBjorn+Bliss&tag=nanapp-21"
+  },
+  {
+    "id": 7,
+    "name": "Stokke Tripp Trapp",
+    "category": "mom",
+    "shortDesc": "Der Stuhl fürs Leben.",
+    "longDesc": "Legendäres norwegisches Design. Wächst mit vom Neugeborenen bis zum Erwachsenen. Stabil, ergonomisch und fördert das gemeinsame Essen am Tisch.",
+    "features": [
+      "Höhenverstellbar",
+      "Massives Buchenholz",
+      "Langlebiges Design",
+      "Ergonomischer Sitz"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Stokke+Tripp+Trapp&tag=nanapp-21"
+  },
+  {
+    "id": 8,
+    "name": "Keekaroo Peanut Changer",
+    "category": "hygiene",
+    "shortDesc": "Wischen und fertig.",
+    "longDesc": "Vergessen Sie Stoffbezüge. Dieser Wickler ist weich, warm und wasserdicht. Ein Abwischen und er ist sauber. Ein Lebensretter bei 'Unfällen'.",
+    "features": [
+      "Wasserabweisend",
+      "Rutschfest",
+      "Ergonomisch",
+      "Kein Bezug nötig"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Keekaroo+Peanut+Changer&tag=nanapp-21"
+  },
+  {
+    "id": 9,
+    "name": "FridaBaby NoseFrida",
+    "category": "hygiene",
+    "shortDesc": "Eklig, aber es funktioniert.",
+    "longDesc": "Der 'Rotzsauger'. Hört sich seltsam an, ist aber das effektivste Mittel gegen verstopfte Nasen. Hygienischer Filter eingeschlossen.",
+    "features": [
+      "Effektive Saugkraft",
+      "Hygienefilter",
+      "Spülmaschinenfest",
+      "Ärztlich empfohlen"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=NoseFrida&tag=nanapp-21"
+  },
+  {
+    "id": 10,
+    "name": "The Ollie Swaddle",
+    "category": "sleep",
+    "shortDesc": "Der Ausbruchssichere.",
+    "longDesc": "Für Babys, die sich aus allem befreien. Elastischer Stoff, Klettverschluss und Feuchtigkeitsmanagement. Hilft Babys länger zu schlafen.",
+    "features": [
+      "Feuchtigkeitsregulierend",
+      "Einfaches Pucken",
+      "Wächst mit",
+      "Elastischer Stoff"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Ollie+Swaddle&tag=nanapp-21"
+  },
+  {
+    "id": 11,
+    "name": "VAVA Nachtlicht",
+    "category": "environment",
+    "shortDesc": "Der Liebling der Eltern.",
+    "longDesc": "Tragbar, wiederaufladbar und warmes Licht, das das Baby nicht weckt. Perfekt zum Stillen und Wickeln in der Nacht. SOS-Modus und sicher zum Spielen.",
+    "features": [
+      "Touch-Steuerung",
+      "Lange Akkulaufzeit",
+      "Warm/Kaltweißes Licht",
+      "Sicher (ABS+PP)"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=VAVA+Nachtlicht+Baby&tag=nanapp-21"
+  },
+  {
+    "id": 12,
+    "name": "Bibs De Lux Schnuller",
+    "category": "sleep",
+    "shortDesc": "Der dänische Klassiker neu aufgelegt.",
+    "longDesc": "Kirschförmiger Sauger, der die Brustwarze imitiert. Ikonische Vintage-Ästhetik und Premium-Matt-Finish. Schild gewölbt, um Reizungen zu vermeiden.",
+    "features": [
+      "Kirsch-Sauger Latex/Silikon",
+      "Ikonisches Design",
+      "Belüftetes Schild",
+      "BPA/PVC-frei"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Bibs+De+Lux+Schnuller&tag=nanapp-21"
+  },
+  {
+    "id": 13,
+    "name": "Jané Stillkissen",
+    "category": "mom",
+    "shortDesc": "4-in-1 Vielseitigkeit.",
+    "longDesc": "Ein Klassiker. Gefüllt mit Mikroperlen, die sich an Körper und Baby anpassen. Nutzbar für Schwangerschaft, Stillen und als Babynest.",
+    "features": [
+      "Mikroperlen-Füllung",
+      "Waschbarer Bezug",
+      "Vielseitig nutzbar",
+      "Sicherheitsgurt"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Jane+Stillkissen&tag=nanapp-21"
+  },
+  {
+    "id": 14,
+    "name": "Songmics Schaukelstuhl",
+    "category": "mom",
+    "shortDesc": "Bestseller für Komfort und Preis.",
+    "longDesc": "Man muss keine 600€ ausgeben. Dieser Schaukelstuhl aus Birkenholz bietet das perfekte Wippen und eine verstellbare Fußstütze. Tausende Mütter empfehlen ihn.",
+    "features": [
+      "Birkenholz-Gestell",
+      "5-fach verstellbar",
+      "Bezug 100% Baumwolle",
+      "Seitentasche"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Songmics+Schaukelstuhl&tag=nanapp-21"
+  },
+  {
+    "id": 15,
+    "name": "BabyBjörn Harmony",
+    "category": "travel",
+    "shortDesc": "Die Luxus-Babytrage. Superweiches 3D-Mesh.",
+    "longDesc": "Die ultimative Trage von Neugeborenen bis 3 Jahre. High-Tech 3D-Mesh verhindert Überhitzung. Überlegene Lendenwirbelstütze und ergonomisches Design.",
+    "features": [
+      "Atmungsaktives 3D-Mesh",
+      "Premium-Lendenstütze",
+      "Ab Geburt (ohne Einsatz)",
+      "Skandinavisches Design"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=BabyBjorn+Harmony&tag=nanapp-21"
+  },
+  {
+    "id": 16,
+    "name": "BabyBjörn Reisebett Light",
+    "category": "travel",
+    "shortDesc": "Aufbau in 1 Bewegung. Maximale Leichtigkeit.",
+    "longDesc": "Das beste Reisebett auf dem Markt. Wiegt nur 6kg und entfaltet sich magisch in einer Sekunde. Inklusive bequemer Matratze und Tragetasche.",
+    "features": [
+      "Blitzschneller Aufbau",
+      "Federleicht (6kg)",
+      "Bequeme Matratze inkl.",
+      "Atmungsaktives Netz"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=BabyBjorn+Reisebett+Light&tag=nanapp-21"
+  },
+  {
+    "id": 17,
+    "name": "Munchkin Mobiler Wickeltisch",
+    "category": "hygiene",
+    "shortDesc": "Überlebenskit für schnelle Windelwechsel.",
+    "longDesc": "Kompakt und stilvoll. Inklusive Kopfpolster, Netzfach für Windeln und Feuchttücherbox. Alles, was Sie brauchen, in einer kleinen Tasche.",
+    "features": [
+      "Extra Kopfpolster",
+      "Tücherbox inklusive",
+      "Ordnungstaschen",
+      "Leicht zu reinigen"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Munchkin+Wickelunterlage&tag=nanapp-21"
+  },
+  {
+    "id": 18,
+    "name": "Carter's Schlafanzüge",
+    "category": "sleep",
+    "shortDesc": "Die US #1 für Qualität und Passform.",
+    "longDesc": "Berühmt für ihre Designs und Haltbarkeit. Der 2-Wege-Reißverschluss erleichtert das Wickeln enorm - ein Segen für Eltern.",
+    "features": [
+      "2-Wege-Reißverschluss",
+      "Robuste Baumwolle",
+      "Sicherer 'Snug Fit'",
+      "Lustige Designs"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Carter's+Baby+Schlafanzug&tag=nanapp-21"
+  },
+  {
+    "id": 19,
+    "name": "Gute Nacht, Mond",
+    "category": "sleep",
+    "shortDesc": "Der Klassiker zum Schlafengehen.",
+    "longDesc": "In einem großen grünen Zimmer... Die sanften Reime und ruhigen Bilder machen es zum perfekten Buch, um den Tag zu verabschieden.",
+    "features": [
+      "Beruhigender Rhythmus",
+      "Klassische Illustrationen",
+      "Einschlafritual",
+      "Pappbilderbuch"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Gute+Nacht+Mond&tag=nanapp-21"
+  },
+  {
+    "id": 20,
+    "name": "Stokke Flexi Bath",
+    "category": "hygiene",
+    "shortDesc": "Die norwegische Faltwanne.",
+    "longDesc": "Spart Platz und faltet sich komplett flach. Mit dem optionalen Neugeborenen-Einsatz die perfekte Lösung für sicheres Baden ohne Platzverlust.",
+    "features": [
+      "Ultra-kompakt faltbar",
+      "Ergonomischer Einsatz",
+      "Wärmeempfindlicher Stöpsel",
+      "Langlebiges Design"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Stokke+Flexi+Bath&tag=nanapp-21"
+  },
+  {
+    "id": 21,
+    "name": "Weleda Calendula Öl",
+    "category": "hygiene",
+    "shortDesc": "Das flüssige Gold für Babyhaut.",
+    "longDesc": "Zertifizierte Naturkosmetik. Beruhigt die Haut und bildet eine wärmende Hülle. Der Duft ist entspannend und perfekt für die Massage.",
+    "features": [
+      "100% Bio & Natürlich",
+      "Keine Mineralöle",
+      "Mit Calendula-Extrakt",
+      "Schützt sensible Haut"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Weleda+Baby+Öl&tag=nanapp-21"
+  },
+  {
+    "id": 22,
+    "name": "Sophie la Girafe",
+    "category": "health",
+    "shortDesc": "Der berühmteste Beißring der Welt.",
+    "longDesc": "Aus 100% Naturkautschuk und Lebensmittelfarbe. Stimuliert alle 5 Sinne. Ihre Beine und Ohren lindern Zahnungsschmerzen. Ein Kult-Geschenk.",
+    "features": [
+      "Naturkautschuk Hevea",
+      "Stimuliert 5 Sinne",
+      "Leicht zu greifen",
+      "Kultstatus"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Sophie+la+Girafe&tag=nanapp-21"
+  },
+  {
+    "id": 23,
+    "name": "Aden+Anais Spannbettlaken",
+    "category": "sleep",
+    "shortDesc": "Luxus-Musselin, der weicher wird.",
+    "longDesc": "Baumwoll-Musselin ist extrem atmungsaktiv. Diese Laken regulieren die Temperatur besser als normale Baumwolle und verhindern Überhitzung.",
+    "features": [
+      "100% Baumwoll-Musselin",
+      "Thermoregulierend",
+      "Designer-Prints",
+      "Extra weich"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Aden+Anais+Spannbettlaken&tag=nanapp-21"
+  },
+  {
+    "id": 24,
+    "name": "Gymnastikball",
+    "category": "mom",
+    "shortDesc": "Robust und sicher zum Wippen.",
+    "longDesc": "Anti-Burst-Material. Essenziell, um Schreibabys oder bei Koliken durch sanftes Wippen zu beruhigen. Ein Lebensretter für den Rücken.",
+    "features": [
+      "Anti-Burst-System",
+      "Rutschfeste Oberfläche",
+      "Pumpe inklusive",
+      "Belastbar +300kg"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Gymnastikball+Schwangerschaft&tag=nanapp-21"
+  },
+  {
+    "id": 25,
+    "name": "Munchkin Windel-Organizer",
+    "category": "mom",
+    "shortDesc": "Robuster und geräumiger Organizer.",
+    "longDesc": "Chaos unter Kontrolle. Platz für Dutzende Windeln, Tücher und Cremes. Stabiler Griff, um die 'Wickelstation' durchs Haus zu tragen.",
+    "features": [
+      "Feste Fächer",
+      "Seitliche Netztaschen",
+      "Verstärkter Griff",
+      "Perfektes Geschenk"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Munchkin+Windelorganizer&tag=nanapp-21"
+  },
+  {
+    "id": 26,
+    "name": "Owlet Dream Sock",
+    "category": "health",
+    "shortDesc": "Ruhiges Gewissen durch Vitalwerte-Monitoring.",
+    "longDesc": "Krankenhaus-Technologie für zu Hause. Misst Sauerstoff und Puls während des Schlafs. Warnt über Basisstation und Smartphone bei Abweichungen. Für echten, ruhigen Schlaf.",
+    "features": [
+      "Pulsoximetrie",
+      "Schlafverlauf",
+      "Kabelloses Laden",
+      "Echtzeit-Benachrichtigungen"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Owlet+Dream+Sock&tag=nanapp-21"
+  },
+  {
+    "id": 27,
+    "name": "Nanny Atmungsmonitor",
+    "category": "health",
+    "shortDesc": "Der zertifizierte und zuverlässigste Monitor.",
+    "longDesc": "Wird in Geburtsstationen europaweit eingesetzt. Eine große Sensormatte erkennt jede Mikrobewegung der Atmung. Alarm bei 20s Stillstand. Laut und sicher.",
+    "features": [
+      "Zertifiziertes Medizinprodukt",
+      "Große Sensorfläche",
+      "Lauter akustischer Alarm",
+      "Keine Fehlalarme"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Nanny+Reanimator&tag=nanapp-21"
+  },
+  {
+    "id": 28,
+    "name": "Philips Serie 800 Luftreiniger",
+    "category": "environment",
+    "shortDesc": "Reine Luft und absolute Stille.",
+    "longDesc": "Kompakt, ideal für Schlafzimmer. Der Schlafmodus ist flüsterleise und dunkel. Entfernt Viren, Allergene und Staub in Minuten dank HEPA-Filter.",
+    "features": [
+      "NanoProtect HEPA-Filter",
+      "Ultra-leiser Schlafmodus",
+      "Luftqualitätsanzeige",
+      "Geringer Stromverbrauch"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Philips+Luftreiniger+800&tag=nanapp-21"
+  },
+  {
+    "id": 29,
+    "name": "Dyson Purifier Cool Autoreact",
+    "category": "environment",
+    "shortDesc": "Das Juwel der Luftreinigung.",
+    "longDesc": "Fängt Staub, Allergene und Viren. Ventiliert ohne Rotorblätter (100% sicher für kleine Finger) und überwacht die Luftqualität in Echtzeit. Ein Luxus für die Gesundheit.",
+    "features": [
+      "Rotorlos (Sicher)",
+      "HEPA-13 Glasfilter",
+      "350° Drehung",
+      "LCD-Überwachung"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Dyson+Purifier+Cool&tag=nanapp-21"
+  },
+  {
+    "id": 30,
+    "name": "GroClock Schlaftrainer",
+    "category": "sleep",
+    "shortDesc": "Zeigt visuell, wann Aufstehzeit ist.",
+    "longDesc": "Die Sonne geht auf dem Bildschirm erst auf, wenn es Zeit ist. Kinder verstehen das Konzept visuell und bleiben länger liegen, was Eltern mehr Schlaf schenkt.",
+    "features": [
+      "Lern-Bildschirm",
+      "Helligkeit verstellbar",
+      "Gute-Nacht-Geschichte inkl.",
+      "Optional Digitaluhr"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=GroClock&tag=nanapp-21"
+  },
+  {
+    "id": 31,
+    "name": "Tommee Tippee Twist & Click",
+    "category": "hygiene",
+    "shortDesc": "Der einzige Eimer, der jede Windel einzeln eindreht.",
+    "longDesc": "Garantierter Geruchsschutz. Das System versiegelt jede Windel einzeln in antibakterieller Folie. Ein Muss, wenn im Schlafzimmer gewickelt wird.",
+    "features": [
+      "Garantiert geruchsfrei",
+      "Antibakterielle Folie",
+      "Kapazität ~28 Windeln",
+      "Einfaches Nachfüllen"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Tommee+Tippee+Twist+Click&tag=nanapp-21"
+  },
+  {
+    "id": 32,
+    "name": "Prince Lionheart Feuchttuchwärmer",
+    "category": "hygiene",
+    "shortDesc": "Immer warme Tücher, niemals ausgetrocknet.",
+    "longDesc": "Patentiertes System gegen Austrocknen und Bräunung. Hält die perfekte Temperatur, um den Po ohne nachtlliche Kälteschocks zu reinigen.",
+    "features": [
+      "Ever-Fresh System",
+      "Sanftes Nachtlicht",
+      "Große Kapazität",
+      "Sichere Temperatur"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Prince+Lionheart+Wipes+Warmer&tag=nanapp-21"
+  },
+  {
+    "id": 33,
+    "name": "Philips Avent Flaschenwärmer",
+    "category": "mom",
+    "shortDesc": "Intelligentes Erwärmen ohne Verbrennungsgefahr.",
+    "longDesc": "Berechnet die Zeit exakt nach Menge und Starttemperatur. Erwärmt gleichmäßig ohne heiße Stellen (Hotspots) und hält die Milch bis zu 60 Min. warm.",
+    "features": [
+      "Intelligente Temp-Kontrolle",
+      "Auftaufunktion",
+      "60min Warmhaltefunktion",
+      "Auch für Gläschen"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Philips+Avent+Flaschenwaermer&tag=nanapp-21"
+  },
+  {
+    "id": 34,
+    "name": "Stokke Clikk",
+    "category": "mom",
+    "shortDesc": "Der Unkomplizierte.",
+    "longDesc": "Alles in einer Box, werkzeugloser Aufbau in 1 Minute. Leicht zu reinigen, spülmaschinenfestes Tablett und sieht skandinavisch schick aus.",
+    "features": [
+      "All-in-One Box",
+      "Werkzeugloser Aufbau",
+      "Spülmaschinenfestes Tablett",
+      "FSC-zertifiziertes Holz"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Stokke+Clikk&tag=nanapp-21"
+  },
+  {
+    "id": 35,
+    "name": "IKEA Antilop",
+    "category": "mom",
+    "shortDesc": "Der Preis-Leistungssieger.",
+    "longDesc": "Kostet fast nichts, ist unzerstörbar und super leicht abzuwischen. Das Standardmodell in jedem Restaurant, und das zu Recht.",
+    "features": [
+      "Unschlagbarer Preis",
+      "Einfachste Reinigung",
+      "Stapelbar",
+      "Sicherer Gurt"
+    ],
+    "affiliateLink": "https://www.ikea.com/de"
+  },
+  {
+    "id": 36,
+    "name": "EZPZ Mini Mat",
+    "category": "mom",
+    "shortDesc": "Teller und Platzdeckchen in einem.",
+    "longDesc": "Saugt sich am Tisch fest (wirklich!). Fängt Kleckereien auf und passt auf die meisten Hochstuhl-Tabletts. Spülmaschinenfest.",
+    "features": [
+      "Rutschfest (Saugnapf)",
+      "100% Silikon",
+      "Fängt Krümel auf",
+      "Mikrowellenfest"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=EZPZ+Mini+Mat&tag=nanapp-21"
+  },
+  {
+    "id": 37,
+    "name": "Bumkins SuperBib",
+    "category": "mom",
+    "shortDesc": "Die Lätzchen, die wirklich abwaschbar sind.",
+    "longDesc": "Schnelltrocknend, wasserdicht und riechen nicht wie Stofflätzchen. Einfach unter den Wasserhahn halten und fertig für die nächste Mahlzeit.",
+    "features": [
+      "Wasserdicht",
+      "Schnelltrocknend",
+      "Auffangtasche",
+      "Maschinenwaschbar"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Bumkins+SuperBib&tag=nanapp-21"
+  },
+  {
+    "id": 38,
+    "name": "Beaba Babycook Neo",
+    "category": "mom",
+    "shortDesc": "Dampfgaren und Pürieren mit Stil.",
+    "longDesc": "Gesunde Breie in 15 Minuten. Glasbehälter und Edelstahleinsatz. Stylisch genug, um dauerhaft auf der Küchentheke zu stehen.",
+    "features": [
+      "Dampfgaren & Mixen",
+      "Glas & Edelstahl",
+      "Großes Fassungsvermögen",
+      "Einhändige Bedienung"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Beaba+Babycook+Neo&tag=nanapp-21"
+  },
+  {
+    "id": 39,
+    "name": "Nuna Leaf Grow",
+    "category": "mom",
+    "shortDesc": "Schwingt wie ein Blatt im Wind.",
+    "longDesc": "Keine Batterien, kein Summen. Ein sanfter Stubs hält die Bewegung für 2 Minuten. Wächst mit vom Baby bis zum Kind (60kg).",
+    "features": [
+      "Keine Batterien/Kabel",
+      "Organische Bewegung",
+      "Bis 60kg belastbar",
+      "Mesh-Rückenlehne"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Nuna+Leaf+Grow&tag=nanapp-21"
+  },
+  {
+    "id": 40,
+    "name": "Slumberpod",
+    "category": "travel",
+    "shortDesc": "Die Blackout-Höhle fürs Reisebett.",
+    "longDesc": "Ermöglicht Dunkelheit überall. Rettet den Urlaub, wenn man das Zimmer mit dem Baby teilt. Atmungsaktiv und sicher.",
+    "features": [
+      "Totale Dunkelheit",
+      "Atmungsaktiv",
+      "Passt über Reisebetten",
+      "Ventilationsfenster"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Slumberpod&tag=nanapp-21"
+  },
+  {
+    "id": 41,
+    "name": "BSensible Schutzlaken",
+    "category": "hygiene",
+    "shortDesc": "2-in-1: Tencel-Spannbettlaken und wasserdichter Schutz.",
+    "longDesc": "Natürliches dermoprotektives Gewebe (Tencel/Zink), das wasserdicht ist, aber atmet wie eine zweite Haut. Schluss mit raschelndem Plastik. Qualität aus Spanien.",
+    "features": [
+      "Tencel + Zinkoxid",
+      "Unsichtbar wasserdicht",
+      "Natürlich gegen Milben",
+      "Hergestellt in Spanien"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=BSensible+Spannbettlaken+Baby&tag=nanapp-21"
+  },
+  {
+    "id": 42,
+    "name": "Norit Baby",
+    "category": "hygiene",
+    "shortDesc": "Der Duft von Kindheit. Hypoallergen.",
+    "longDesc": "Empfohlen von Hautärzten. Formel ohne sensibilisierende Konservierungsstoffe. Hält Kleidung weich ohne Weichspüler (der nichts für Babys ist).",
+    "features": [
+      "Hypoallergen",
+      "Ohne optische Aufheller",
+      "Sanfter Duft",
+      "Schont Fasern"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Norit+Baby+Waschmittel&tag=nanapp-21"
+  },
+  {
+    "id": 43,
+    "name": "MAM Clip It!",
+    "category": "sleep",
+    "shortDesc": "Längenverstellbar und waschbar.",
+    "longDesc": "Einer der wenigen Schnullerhalter mit Längenverstellung für Sicherheit beim Schlafen. Passt auf Knopfschnuller, Ringe und Beißringe. Robustes Design.",
+    "features": [
+      "Verstellbare Länge",
+      "Universal passend",
+      "Waschbar",
+      "Sicherer Mechanismus"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=MAM+Clip+It&tag=nanapp-21"
+  },
+  {
+    "id": 44,
+    "name": "Lorena Canals Teppich",
+    "category": "environment",
+    "shortDesc": "Waschbar in der Waschmaschine!",
+    "longDesc": "Ein Traum für Kinderzimmer. Erbrochenes oder Flecken? Ab in die Waschmaschine. 100% Baumwolle, natürliche Farben und super weich.",
+    "features": [
+      "Haushaltswaschbar",
+      "100% Naturbaumwolle",
+      "Handgefertigt",
+      "Ungiftige Farben"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Lorena+Canals+Teppich&tag=nanapp-21"
+  },
+  {
+    "id": 45,
+    "name": "Loop Quiet Ohrstöpsel",
+    "category": "mom",
+    "shortDesc": "Design-Lärmschutz für Schlaf.",
+    "longDesc": "Superweiches Silikon, stört nicht beim Schlafen auf der Seite. Dämpft Schnarchen (-26dB), aber man hört das Baby schreien oder den Wecker.",
+    "features": [
+      "Ultra-softes Silikon",
+      "-26dB Dämpfung",
+      "Bleibt im Ohr",
+      "Transportbox"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Loop+Quiet+Earplugs&tag=nanapp-21"
+  },
+  {
+    "id": 46,
+    "name": "MantaSilk Schlafmaske",
+    "category": "mom",
+    "shortDesc": "100% Maulbeerseide schützt Haut und Schlaf.",
+    "longDesc": "Seide der Klasse 6A. Blockiert Licht komplett und ist anti-Aging. Das wohlwollende Gummiband drückt nicht. Ein kleiner Luxus für die Naps.",
+    "features": [
+      "100% Maulbeerseide",
+      "Atmungsaktiv",
+      "Hypoallergen",
+      "Oeko-Tex zertifiziert"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Seiden+Schlafmaske&tag=nanapp-21"
+  },
+  {
+    "id": 47,
+    "name": "Banbaloo Rausfallschutz",
+    "category": "sleep",
+    "shortDesc": "Die sichere Schaumstoffrolle.",
+    "longDesc": "Besser als hässliche Gitter. Ein Zylinder aus Memory Foam unter dem Laken. Stoppt das Kind sanft ohne 'Käfig'-Gefühl.",
+    "features": [
+      "Memory Foam",
+      "Unsichtbar unter Laken",
+      "Tragbar",
+      "Keine Montage"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Banbaloo+Bettumrandung&tag=nanapp-21"
+  },
+  {
+    "id": 48,
+    "name": "Baby Shusher",
+    "category": "sleep",
+    "shortDesc": "Die virale Einschlafhilfe.",
+    "longDesc": "Macht rhythmisch 'SHHHHH'. Aktiviert den angeborenen Beruhigungsreflex. Timer für 15/30min und hohe Lautstärke (nötig für Effekt).",
+    "features": [
+      "Echtes Shhh-Geräusch",
+      "Robust & portabel",
+      "Lautstärke regelbar",
+      "Handschlaufe"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Baby+Shusher&tag=nanapp-21"
+  },
+  {
+    "id": 49,
+    "name": "Jellycat Hase",
+    "category": "sleep",
+    "shortDesc": "Der weichste Plüschhase der Welt.",
+    "longDesc": "Ein moderner Klassiker aus London. So kuschelig, dass man ihn nicht mehr loslassen will. Sicher ab Geburt und extrem langlebig.",
+    "features": [
+      "Unfassbar weich",
+      "Bashful Bunny Design",
+      "Sicher ab Geburt",
+      "Handwäsche"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Jellycat+Bunny+Beige&tag=nanapp-21"
+  },
+  {
+    "id": 50,
+    "name": "Beaba Edelstahl-Behälter",
+    "category": "travel",
+    "shortDesc": "Thermobehälter mit französischem Chic.",
+    "longDesc": "Doppelwandiger Edelstahl. Hält Brei 5h warm oder 7h kalt. Weite Öffnung zum direkten Essen und 100% dichter Deckel mit Griff.",
+    "features": [
+      "Edelstahl 304",
+      "100% Dicht",
+      "Geschmacksneutral",
+      "Ergonomisch"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Beaba+Isolierbehälter&tag=nanapp-21"
+  },
+  {
+    "id": 51,
+    "name": "Rockit Rocker",
+    "category": "travel",
+    "shortDesc": "Die Rakete, die den Kinderwagen schaukelt.",
+    "longDesc": "Ein Segen an der Ampel oder im Café. Lässt sich an jeden Wagen klemmen und wiegt das Baby sanft. Lautlos, regelbar, USB-aufladbar.",
+    "features": [
+      "Universal passend",
+      "Sanftes Schaukeln",
+      "USB Aufladbar",
+      "Wasserabweisend"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Rockit+Rocker+Wiederaufladbar&tag=nanapp-21"
+  },
+  {
+    "id": 101,
+    "name": "Lamaze Freddie das Glühwürmchen",
+    "category": "toys",
+    "subcategory": "0-6m",
+    "shortDesc": "Komplettes Sensorik-Spielzeug.",
+    "longDesc": "Stimuliert Sehen, Hören und Tasten. Flügel mit Texturen, Spiegel, Rasseln und Beißring. Perfekt für den Kinderwagen.",
+    "features": [
+      "Visuelle Stimulation",
+      "Inkl. Beißring",
+      "Universal-Clip",
+      "Verschiedene Texturen"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Lamaze+Freddie+Luciérnaga&tag=nanapp-21"
+  },
+  {
+    "id": 102,
+    "name": "Manhattan Toy Winkel",
+    "category": "toys",
+    "subcategory": "0-6m",
+    "shortDesc": "Rassel und Beißring in einem.",
+    "longDesc": "Leicht zu greifen für kleinste Hände. Die weichen Loops kann man im Kühlschrank kühlen, um Zahnungsschmerzen zu lindern.",
+    "features": [
+      "Einfacher Griff",
+      "Kühlbar (Zahnen)",
+      "Motorische Entwicklung",
+      "BPA frei"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Manhattan+Toy+Winkel&tag=nanapp-21"
+  },
+  {
+    "id": 103,
+    "name": "VTech Kugelspaß",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Animiert zum Hinterherkrabbeln.",
+    "longDesc": "Bewegt sich von selbst. Mit Musik, Tiergeräuschen und Lichtern. Fördert Wortschatz und Grobmotorik.",
+    "features": [
+      "Automatische Bewegung",
+      "Licht und Sound",
+      "Fördert Krabbeln",
+      "Interaktiv"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=VTech+Bola+Cantarina&tag=nanapp-21"
+  },
+  {
+    "id": 104,
+    "name": "Mushie Stapelbecher",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Dänisches Design für Feinmotorik.",
+    "longDesc": "Stapelbecher in sanften Farben. Ideal für Türme, Badewanne oder Strand. Fördert Hand-Auge-Koordination.",
+    "features": [
+      "Nordisches Design",
+      "BPA/PVC frei",
+      "Offenes Spiel",
+      "Vielseitig (Bad/Sand)"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Mushie+Stacking+Cups&tag=nanapp-21"
+  },
+  {
+    "id": 105,
+    "name": "Mega Bloks Bausteinebeutel",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "Riesige Bausteine für kleine Baumeister.",
+    "longDesc": "Das ideale erste Bauset. Große Steine, unmöglich zu verschlucken und leicht zu stecken. Fördert Kreativität.",
+    "features": [
+      "Sichere Größe",
+      "Leichtes Stecken",
+      "Aufbewahrungsbeutel",
+      "Endlose Kreativität"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Mega+Bloks+Bolsa&tag=nanapp-21"
+  },
+  {
+    "id": 106,
+    "name": "VTech Laufwagen",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "Spielcenter und Laufhilfe.",
+    "longDesc": "Abnehmbares Spielboard für den Boden. Stabiler Wagen gibt Sicherheit bei den ersten Schritten. Räder bremsbar.",
+    "features": [
+      "Abnehmbares Board",
+      "Bremsfunktion",
+      "Musik & Tasten",
+      "Robust"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=VTech+Laufwagen&tag=nanapp-21"
+  },
+  {
+    "id": 107,
+    "name": "Magna-Tiles 32 Teile",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Magnetische 3D-Konstruktion.",
+    "longDesc": "Das ultimative Spielzeug-Investment. Transluzente Teile haften magnetisch. Mathe, Geometrie und Kreativität in einem.",
+    "features": [
+      "Sichere Magnete",
+      "MINT Spielzeug",
+      "Extrem haltbar",
+      "Kompatibel"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Magna+Tiles&tag=nanapp-21"
+  },
+  {
+    "id": 108,
+    "name": "Melissa & Doug Soundpuzzle",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Holzpuzzle mit Geräuscheffekt.",
+    "longDesc": "Setze das Tier richtig ein und höre seinen Laut. Verstärkt Ursache-Wirkung, Wortschatz und Feinmotorik.",
+    "features": [
+      "Echtes Holz",
+      "Realistische Sounds",
+      "Griffknöpfe",
+      "Pädagogisch wertvoll"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Puzzle+Sonidos&tag=nanapp-21"
+  },
+  {
+    "id": 136,
+    "name": "Montessori Munari Mobile",
+    "category": "toys",
+    "subcategory": "0-6m",
+    "shortDesc": "Visuelles Tracking für Neugeborene.",
+    "longDesc": "Das erste Montessori-Mobile. Schwarz-Weiß-Formen und Glaskugel reflektieren Licht. Fördert Fokus und Tracking.",
+    "features": [
+      "Hoher Kontrast",
+      "Visuelles Tracking",
+      "Beruhigende Bewegung",
+      "Klassisch Montessori"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Montessori+Munari+Mobile&tag=nanapp-21"
+  },
+  {
+    "id": 137,
+    "name": "Kontrastkarten",
+    "category": "toys",
+    "subcategory": "0-6m",
+    "shortDesc": "Visuelle Stimulation 0-3 Monate.",
+    "longDesc": "Schwarz-Weiß-Muster für die Entwicklung des Sehsinns. Stimuliert das Gehirn und hilft bei der Bauchlage.",
+    "features": [
+      "Visuelle Stimulation",
+      "Für Bauchlage",
+      "Robuster Karton",
+      "Gehirnentwicklung"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=High+Contrast+Baby+Cards&tag=nanapp-21"
+  },
+  {
+    "id": 138,
+    "name": "Holz-Spielbogen",
+    "category": "toys",
+    "subcategory": "0-6m",
+    "shortDesc": "Fördert Greifen und Tasten.",
+    "longDesc": "Einfaches Holzgestell um Mobiles aufzuhängen. Erlaubt Bewegungsfreiheit und Konzentration ohne Reizüberflutung.",
+    "features": [
+      "Naturholz",
+      "Stabiler Stand",
+      "Fördert Greifen",
+      "Minimalistisch"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Wooden+Baby+Play+Gym&tag=nanapp-21"
+  },
+  {
+    "id": 109,
+    "name": "Doppelscheiben",
+    "category": "toys",
+    "subcategory": "0-6m",
+    "shortDesc": "Erstes Übergabe-Spielzeug.",
+    "longDesc": "Zwei verbundene Scheiben. Die einzigartige Form animiert das Baby, das Objekt von einer Hand in die andere zu geben.",
+    "features": [
+      "Handgelenk-Rotation",
+      "Hand-zu-Hand Transfer",
+      "Griff-Geschick",
+      "Naturholz"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Montessori+Interlocking+Discs&tag=nanapp-21"
+  },
+  {
+    "id": 110,
+    "name": "Rasselrolle",
+    "category": "toys",
+    "subcategory": "0-6m",
+    "shortDesc": "Motiviert zum Hinterherrobben.",
+    "longDesc": "Ein Zylinder mit Glöckchen im Inneren. Beim Rollen entsteht ein angenehmes Geräusch, das zur Bewegung anregt.",
+    "features": [
+      "Auditives Tracking",
+      "Bewegungsanreiz",
+      "Holzstäbe",
+      "Angenehmer Klang"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Montessori+Rolling+Bell+Rattle&tag=nanapp-21"
+  },
+  {
+    "id": 111,
+    "name": "Sensorik-Bälle Set",
+    "category": "toys",
+    "subcategory": "0-6m",
+    "shortDesc": "Taktile Entdeckungsreise.",
+    "longDesc": "Bälle mit verschiedenen Texturen, Größen und Härten. Perfekt für sensorische Erkundung und Kraftdosierung.",
+    "features": [
+      "Verschiedene Texturen",
+      "BPA frei",
+      "Sensorisches Spiel",
+      "Leichter Griff"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Baby+Sensory+Balls+Textured&tag=nanapp-21"
+  },
+  {
+    "id": 112,
+    "name": "Armband-Rasseln",
+    "category": "toys",
+    "subcategory": "0-6m",
+    "shortDesc": "Entdeckung der eigenen Gliedmaßen.",
+    "longDesc": "Weiche Rasseln für Handgelenke oder Knöchel. Hilft dem Baby zu verstehen, dass es die Geräusche durch Bewegung selbst erzeugt.",
+    "features": [
+      "Körperwahrnehmung",
+      "Weicher Stoff",
+      "Ursache-Wirkung",
+      "Auditives Feedback"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Lamaze+Wrist+Rattles&tag=nanapp-21"
+  },
+  {
+    "id": 113,
+    "name": "Objektpermanenz-Box",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Klassisches Montessori-Material.",
+    "longDesc": "Holzbox mit Loch und Tablett. Baby wirft den Ball ein und er kommt wieder. Lehrt, dass Dinge existieren, auch wenn man sie nicht sieht.",
+    "features": [
+      "Objektpermanenz",
+      "Hand-Auge-Koord.",
+      "Logik",
+      "Zufriedenheit"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Montessori+Object+Permanence+Box&tag=nanapp-21"
+  },
+  {
+    "id": 114,
+    "name": "Drehtrommel",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Stärkt Handgelenk und Fokus.",
+    "longDesc": "Eine rotierende Trommel mit Farben und Spiegel. Das Drehen erfordert eine spezifische Handgelenkbewegung.",
+    "features": [
+      "Handmuskulatur",
+      "Visuelles Tracking",
+      "Ursache-Wirkung",
+      "Interaktiv"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Montessori+Spinning+Drum&tag=nanapp-21"
+  },
+  {
+    "id": 115,
+    "name": "Ei im Becher",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Präzise Handbewegungen.",
+    "longDesc": "Ein Holzei und ein passender Becher. Das Einsetzen und Herausnehmen verfeinert die Greif- und Loslass-Fähigkeit.",
+    "features": [
+      "Greifen & Loslassen",
+      "Feinmotorik",
+      "Naturholz",
+      "Fokus"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Montessori+Egg+Cup&tag=nanapp-21"
+  },
+  {
+    "id": 116,
+    "name": "Schatzkorb",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Heuristisches Spiel mit realen Objekten.",
+    "longDesc": "Ein Korb gefüllt mit sicheren Alltagsgegenständen aus Holz, Metall, Leder etc. Fördert die unabhängige Erkundung.",
+    "features": [
+      "Sensorische Vielfalt",
+      "Neugierde",
+      "Echte Objekte",
+      "Offenes Spiel"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Heuristic+Play+Treasure+Basket&tag=nanapp-21"
+  },
+  {
+    "id": 117,
+    "name": "Kugelbahn Turm",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Tracking bewegter Objekte.",
+    "longDesc": "Holzturm, in dem Kugeln im Zickzack fallen. Hypnotisch für Babys, lehrt Schwerkraft und visuelles Verfolgen.",
+    "features": [
+      "Visuelles Tracking",
+      "Vorhersagbarkeit",
+      "Fokus",
+      "Schwerkraft"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Wooden+Ball+Tracker+Run&tag=nanapp-21"
+  },
+  {
+    "id": 118,
+    "name": "Pop-Up Spielzeug",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Drücken, Drehen, Schieben.",
+    "longDesc": "Klassisches Ursache-Wirkungs-Spiel. Verschiedene Schalter lassen Tiere herausspringen. Gut für Fingerkraft und Problemlösung.",
+    "features": [
+      "Fingerkraft",
+      "Mechanik-Logik",
+      "Überraschungseffekt",
+      "Farben"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Galt+Toys+Pop+Up&tag=nanapp-21"
+  },
+  {
+    "id": 119,
+    "name": "Puzzle 1 Teil",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Der erste Schritt zum Puzzle.",
+    "longDesc": "Ein Einlegepuzzle mit einem großen Griffknopf. Konzentriert sich auf das Konzept, eine Form in eine passende Lücke zu stecken.",
+    "features": [
+      "Großer Griffknopf",
+      "Erfolgserlebnis",
+      "Geometrische Form",
+      "Holz"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Montessori+Single+Shape+Puzzle&tag=nanapp-21"
+  },
+  {
+    "id": 120,
+    "name": "Puzzle 3 Formen",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "Geometrie für Anfänger.",
+    "longDesc": "Drei Grundformen (Kreis, Quadrat, Dreieck). Lehrt Unterscheidung von Formen und präzises Einsetzen mit kleineren Knöpfen.",
+    "features": [
+      "Grundformen",
+      "Farberkennung",
+      "Feinmotorik",
+      "Robust"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Montessori+Multiple+Shape+Puzzle&tag=nanapp-21"
+  },
+  {
+    "id": 121,
+    "name": "Bauernhof Puzzle",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "Tiere erkennen und zuordnen.",
+    "longDesc": "Realistische Tiere mit Griffknöpfen. Fördert Wortschatz (Tiernamen) und visuelle Zuordnung von Bildern.",
+    "features": [
+      "Realistische Tiere",
+      "Griffknöpfe",
+      "Sprachförderung",
+      "Klassiker"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Farm+Puzzle&tag=nanapp-21"
+  },
+  {
+    "id": 122,
+    "name": "Fädelperlen",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Fädeln für Konzentration.",
+    "longDesc": "Große Holzperlen und eine Schnur mit fester Spitze. Trainiert beidhändige Koordination, Geduld und Musterbildung.",
+    "features": [
+      "Große Perlen",
+      "Feste Fädelspitze",
+      "Feinmotorik",
+      "Musterbildung"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Lacing+Beads&tag=nanapp-21"
+  },
+  {
+    "id": 123,
+    "name": "Hammerspiel",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "Energie rauslassen!",
+    "longDesc": "Klassisches Klopfspiel. Holzzylinder durch Löcher hämmern. Befriedigend und gut für Handfeste und Hand-Auge-Koordination.",
+    "features": [
+      "Robuster Hammer",
+      "Wiederholbar",
+      "Kraftdosierung",
+      "Naturholz"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Pounding+Bench&tag=nanapp-21"
+  },
+  {
+    "id": 124,
+    "name": "Xylophon",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "Erste Musikinstrumente.",
+    "longDesc": "Ein Xylophon, das tatsächlich gestimmt ist (oder fast). Erlaubt Experimente mit Tönen, Rhythmus und Melodie.",
+    "features": [
+      "Angenehmer Klang",
+      "Musikalische Früherziehung",
+      "Farbenfroh",
+      "Inkl. Schlägel"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Hape+Xylophone&tag=nanapp-21"
+  },
+  {
+    "id": 125,
+    "name": "Stapelzug",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Bauen und Fahren.",
+    "longDesc": "Zug zum Ziehen, der auch ein Steckspiel ist. Kombiniert Bewegung mit Konstruktion und Feinmotorik.",
+    "features": [
+      "2-in-1 Spielzeug",
+      "Bewegungsanreiz",
+      "Feinmotorik",
+      "Kreatives Bauen"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Wooden+Stacking+Train&tag=nanapp-21"
+  },
+  {
+    "id": 126,
+    "name": "Formensortierer",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "Der Klassiker der Problemlösung.",
+    "longDesc": "Holzkiste mit verschiedenen Öffnungen. Welche Form passt wo rein? Trainiert räumliches Denken und Frustrationstoleranz.",
+    "features": [
+      "Klassische Formen",
+      "Räumliches Denken",
+      "Robustes Holz",
+      "Deckel zum Öffnen"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Shape+Sorting+Cube&tag=nanapp-21"
+  },
+  {
+    "id": 127,
+    "name": "Nachzieh-Hund",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "Der treue Begleiter.",
+    "longDesc": "Animiert zum Laufen. Der Hund wackelt oder macht Geräusche beim Ziehen. Ein Freund für erste Spaziergänge im Haus.",
+    "features": [
+      "Animation beim Ziehen",
+      "Fördert Laufen",
+      "Retro-Design",
+      "Holz"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Hape+Pull+Along+Puppy&tag=nanapp-21"
+  },
+  {
+    "id": 128,
+    "name": "Motorikwürfel",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "5 Seiten voller Aktivitäten.",
+    "longDesc": "Kompaktes Activity Center. Motorikschleife, Zahnräder, Formen... Stundenlange Beschäftigung auf kleinem Raum.",
+    "features": [
+      "5 Spielseiten",
+      "Spart Platz",
+      "Vielseitig",
+      "Motorikschleife"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Hape+Country+Critters+Cube&tag=nanapp-21"
+  },
+  {
+    "id": 129,
+    "name": "Putz-Set",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Helfen wie die Großen.",
+    "longDesc": "Kinder lieben es, Eltern nachzuahmen. Besen, Mopp und Kehrblech in Kindergröße. Fördert Selbstständigkeit und Motorik.",
+    "features": [
+      "Echte Funktion",
+      "Kindergröße",
+      "Rollenspiel",
+      "Hochwertig"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Cleaning+Set&tag=nanapp-21"
+  },
+  {
+    "id": 130,
+    "name": "Holzküche Zubehör",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Für kleine Chefköche.",
+    "longDesc": "Töpfe, Pfannen und Kochlöffel aus Holz/Metall. Realistisches Rollenspiel für die Puppenküche. Fördert Fantasie.",
+    "features": [
+      "Realistisches Material",
+      "Rollenspiel",
+      "Teilen lernen",
+      "Langlebig"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Pots+Pans&tag=nanapp-21"
+  },
+  {
+    "id": 131,
+    "name": "Schneide-Obst",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Obst schneiden lernen.",
+    "longDesc": "Holzfrüchte mit Klettverschluss. Das 'Schneiden' mit dem Holzmesser macht ein befriedigendes Geräusch (Krtsch!). Gesundes Essen spielerisch lernen.",
+    "features": [
+      "Klettverbindung",
+      "Sicheres Messer",
+      "Gesunde Ernährung",
+      "Feinmotorik"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Cutting+Fruit&tag=nanapp-21"
+  },
+  {
+    "id": 132,
+    "name": "Arztkoffer",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Angst vor dem Arzt nehmen.",
+    "longDesc": "Stethoskop, Spritze und mehr aus Holz/Stoff. Rollenspiel, das Empathie und Verständnis für Arztbesuche fördert.",
+    "features": [
+      "Hochwertige Teile",
+      "Stofftasche",
+      "Rollenspiel",
+      "Soziale Skills"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Melissa+Doug+Doctor+Kit&tag=nanapp-21"
+  },
+  {
+    "id": 133,
+    "name": "Laufrad",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Vorbereitung aufs Fahrrad.",
+    "longDesc": "Ohne Pedale lernen Kinder das Gleichgewicht viel schneller. Der beste Weg zum späteren Fahrradfahren.",
+    "features": [
+      "Fördert Balance",
+      "Verstellbar",
+      "Leichtlaufend",
+      "Sicher"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Banana+Bike+LT&tag=nanapp-21"
+  },
+  {
+    "id": 134,
+    "name": "Roller",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Mobilität für Kleinkinder.",
+    "longDesc": "Drei Räder für Stabilität. Lenken durch Gewichtsverlagerung. Macht Spaß und trainiert Grobmotorik und Koordination.",
+    "features": [
+      "Stabil (3 Räder)",
+      "Lenkung durch Neigen",
+      "Höhenverstellbar",
+      "Langlebig"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Micro+Mini+Deluxe&tag=nanapp-21"
+  },
+  {
+    "id": 135,
+    "name": "Pikler Dreieck",
+    "category": "toys",
+    "subcategory": "6-12m",
+    "shortDesc": "Klettern im Wohnzimmer.",
+    "longDesc": "Klettergerüst nach Emmi Pikler. Fördert Motorik, Kraft und Risikoeinschätzung in sicherer Umgebung. Zusammenklappbar.",
+    "features": [
+      "Kletterspaß",
+      "Zusammenklappbar",
+      "Massivholz",
+      "Pädagogisch wertvoll"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Pikler+Triangle&tag=nanapp-21"
+  },
+  {
+    "id": 200,
+    "name": "Babyjahre",
+    "category": "books",
+    "shortDesc": "Die frühkindliche Entwicklung aus biologischer Sicht.",
+    "longDesc": "Der Klassiker von Remo H. Largo. Es erklärt die Einzigartigkeit jedes Kindes und nimmt Eltern den Druck, 'Normen' erfüllen zu müssen.",
+    "features": [
+      "Entwicklung",
+      "Biologie",
+      "Individualität",
+      "Klassiker"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Babyjahre+Remo+Largo&tag=nanapp-21"
+  },
+  {
+    "id": 201,
+    "name": "Oje, ich wachse!",
+    "category": "books",
+    "shortDesc": "Die 8 mentalen Sprünge (Wonder Weeks).",
+    "longDesc": "Verstehen Sie die schwierigen Phasen Ihres Babys. Dieses Buch erklärt die Entwicklungsschübe, die oft mit Weinen und Anhänglichkeit einhergehen.",
+    "features": [
+      "Entwicklungsschübe",
+      "Verständnis",
+      "Mental-Sprünge",
+      "Bestseller"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Oje+ich+wachse&tag=nanapp-21"
+  },
+  {
+    "id": 202,
+    "name": "Das gewünschteste Wunschkind",
+    "category": "books",
+    "shortDesc": "Der entspannte Weg durch Trotzphasen.",
+    "longDesc": "Danielle Graf und Katja Seide erklären die Wutanfälle von Kleinkindern neurobiologisch und zeigen liebevolle Wege aus dem Drama.",
+    "features": [
+      "Trotzphase",
+      "Neurobiologie",
+      "Bindung",
+      "Praxisnah"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Das+gewünschteste+Wunschkind&tag=nanapp-21"
+  },
+  {
+    "id": 203,
+    "name": "Artgerecht - Das andere Babybuch",
+    "category": "books",
+    "shortDesc": "Natürlich und bedürfnisorientiert.",
+    "longDesc": "Nicola Schmidt zeigt, was 'artgerechte' Haltung für Menschenbabies bedeutet: Viel Nähe, Tragen, Stillen und Co-Sleeping.",
+    "features": [
+      "Bedürfnisorientiert",
+      "Naturnah",
+      "Stillen & Tragen",
+      "Modern"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Artgerecht+Babybuch&tag=nanapp-21"
+  },
+  {
+    "id": 204,
+    "name": "Die kompetente Familie",
+    "category": "books",
+    "shortDesc": "Neue Wege in der Erziehung.",
+    "longDesc": "Jesper Juul plädiert für Gleichwürdigkeit und Authentizität statt Gehorsam. Ein Buch für starke Beziehungen in der Familie.",
+    "features": [
+      "Beziehung",
+      "Gleichwürdigkeit",
+      "Authentizität",
+      "Jesper Juul"
+    ],
+    "affiliateLink": "https://www.amazon.de/s?k=Die+kompetente+Familie&tag=nanapp-21"
+  },
+  {
+    "id": 200,
+    "name": "FridaBaby Windi",
+    "category": "health",
+    "subcategory": "0-3m",
+    "shortDesc": "Natürliche und sofortige Lösung bei Koliken und Blähungen.",
+    "longDesc": "Kleine Einwegröhrchen, entwickelt von Kinder-Gastroenterologen, um Blähungen und Koliken beim Baby sicher und sofort zu lindern.",
+    "features": [
+      "Sofortige Linderung",
+      "Von Kinderärzten entwickelt",
+      "Sicherheitsstopper",
+      "Einwegartikel"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=FridaBaby+Windi&tag=100bcb-21"
+  },
+  {
+    "id": 201,
+    "name": "Shnuggle Babywanne",
+    "category": "hygiene",
+    "subcategory": "0-3m",
+    "shortDesc": "Ergonomische Badewanne für ein sicheres und stressfreies Baden.",
+    "longDesc": "Ihre einzigartige Form hält das Baby in einer sicheren, aufrechten Position, verhindert das Verrutschen und lässt den Eltern beide Hände frei zum Waschen.",
+    "features": [
+      "Rückenlehne aus Schaumstoff",
+      "Unterer Sicherheitsstopper",
+      "Verbraucht wenig Wasser",
+      "Rutschfester Boden"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Bañera+Shnuggle&tag=100bcb-21"
+  },
+  {
+    "id": 202,
+    "name": "Sudocrem Heilcreme",
+    "category": "hygiene",
+    "subcategory": "0-3m",
+    "shortDesc": "Führende antiseptische Heilcreme bei Windelausschlag.",
+    "longDesc": "Beruhigt, heilt und schützt die empfindliche Haut des Babys. Bildet eine Schutzbarriere gegen Reizstoffe, während ihre Inhaltsstoffe auf der gereizten Haut wirken.",
+    "features": [
+      "Antiseptische Wirkung",
+      "Wasserabweisende Barriere",
+      "Beruhigt Rötungen",
+      "Bewährte klassische Formel"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Sudocrem+Crema&tag=100bcb-21"
+  },
+  {
+    "id": 203,
+    "name": "Elvie Pump Milchpumpe",
+    "category": "mom",
+    "subcategory": "0-3m",
+    "shortDesc": "Intelligente und flüsterleise freihändige elektrische Milchpumpe.",
+    "longDesc": "Passt perfekt in den BH und hat keine Kabel oder Schläuche. Ideal für Mütter, die überall diskret Milch abpumpen möchten.",
+    "features": [
+      "Unsichtbar und diskret",
+      "Geräuschlos",
+      "App-Steuerung",
+      "Ohne Kabel oder Schläuche"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Elvie+Pump&tag=100bcb-21"
+  },
+  {
+    "id": 204,
+    "name": "Lansinoh Stilleinlagen",
+    "category": "mom",
+    "subcategory": "0-3m",
+    "shortDesc": "Super saugfähige Einweg-Stilleinlagen.",
+    "longDesc": "Entwickelt, um Feuchtigkeit von der Haut fernzuhalten und ein Auslaufen zu verhindern. Ultradünn, aber dank ihres speziellen absorbierenden Polymers hochwirksam.",
+    "features": [
+      "Super saugfähiger Kern",
+      "Ultradünn",
+      "Rutschfeste Klebestreifen",
+      "Einzeln verpackt"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Discos+Absorbentes+Lansinoh&tag=100bcb-21"
+  },
+  {
+    "id": 205,
+    "name": "Dr. Brown's Anti-Kolik Flaschen",
+    "category": "health",
+    "subcategory": "0-3m",
+    "shortDesc": "Internes Belüftungssystem, das Koliken verhindert.",
+    "longDesc": "Das patentierte System entfernt Luft aus der Milch und reduziert so Koliken, Aufstoßen und Blähungen. Klinisch erwiesen, um den Schlaf des Babys zu verbessern.",
+    "features": [
+      "Bewährtes Anti-Kolik-System",
+      "Erhält Vitamine in der Milch",
+      "Gleichmäßiger Trinkfluss",
+      "Ohne Vakuum"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Dr+Browns+Anticolicos&tag=100bcb-21"
+  },
+  {
+    "id": 206,
+    "name": "Philips Avent Sterilisator",
+    "category": "hygiene",
+    "subcategory": "0-3m",
+    "shortDesc": "Schneller elektrischer Dampfsterilisator.",
+    "longDesc": "Tötet 99,9 % der schädlichen Keime in nur 10 Minuten mit natürlichem Dampf ab. Sein modulares Design passt für Flaschen, Schnuller und Zubehör.",
+    "features": [
+      "10-Minuten-Zyklus",
+      "Automatische Abschaltung",
+      "Geräumiges modulares Design",
+      "Natürliche Sterilisation"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Esterilizador+Philips+Avent&tag=100bcb-21"
+  },
+  {
+    "id": 207,
+    "name": "Mimos Plagiozephalie-Kissen",
+    "category": "health",
+    "subcategory": "0-3m",
+    "shortDesc": "Anatomisches Kissen zur Vorbeugung und Behandlung des Flachkopfsyndroms.",
+    "longDesc": "Medizinisch zertifiziertes Design, das den Druck auf den Kopf des Babys verringert und eine korrekte Schädelentwicklung ermöglicht, während es sicher schläft.",
+    "features": [
+      "Medizinprodukt der Klasse I",
+      "Dreidimensionales 3D-Material",
+      "Atmungsaktiv und sicher",
+      "Maschinenwaschbar"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Cojin+Mimos&tag=100bcb-21"
+  },
+  {
+    "id": 208,
+    "name": "Ergobaby Omni 360 Babytrage",
+    "category": "travel",
+    "subcategory": "3-6m",
+    "shortDesc": "Ergonomische All-Terrain-Babytrage mit mehreren Positionen.",
+    "longDesc": "Ermöglicht das Tragen des Babys in allen Positionen (auch nach vorne gerichtet) ab der Geburt bis 20 kg, ohne dass ein Neugeborenen-Einsatz erforderlich ist.",
+    "features": [
+      "4 Tragepositionen",
+      "Zusätzliche Lordosenstütze",
+      "Ab der Geburt",
+      "Kapuze mit UV-Sonnenschutz"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Ergobaby+Omni+360&tag=100bcb-21"
+  },
+  {
+    "id": 209,
+    "name": "BabyBjörn Bliss Babywippe",
+    "category": "environment",
+    "subcategory": "0-3m",
+    "shortDesc": "Ergonomische Babywippe mit natürlichem Schaukeln.",
+    "longDesc": "Benötigt keine Batterien; wippt durch die natürlichen Bewegungen des Babys. Bietet vom ersten Tag an die richtige Unterstützung für Kopf und Rücken.",
+    "features": [
+      "Natürliches Schaukeln",
+      "Ergonomisches Design",
+      "Flach zusammenklappbar",
+      "Sichere Oeko-Tex-Stoffe"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Hamaca+BabyBjorn+Bliss&tag=100bcb-21"
+  },
+  {
+    "id": 210,
+    "name": "Cybex Sirona Kindersitz",
+    "category": "travel",
+    "subcategory": "0-3m",
+    "shortDesc": "Maximale Sicherheit rückwärtsgerichtet und 360°-Drehung.",
+    "longDesc": "Autositz mit einem Drehmechanismus, der dem Baby den Einstieg erleichtert und rückwärtsgerichtetes Fahren mit den höchsten i-Size-Sicherheitsstandards ermöglicht.",
+    "features": [
+      "360-Grad-Drehung",
+      "i-Size-Norm",
+      "Linearer Seitenaufprallschutz (L.S.P.)",
+      "Rückwärtsgerichtet bis 105 cm"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Cybex+Sirona&tag=100bcb-21"
+  },
+  {
+    "id": 211,
+    "name": "Royal Rascals Babyspiegel",
+    "category": "travel",
+    "subcategory": "0-3m",
+    "shortDesc": "Bruchsicherer Spiegel für rückwärtsgerichtete Babys.",
+    "longDesc": "Weiter Betrachtungswinkel und 100 % bruchsicheres Design, um die Sicherheit des Babys zu gewährleisten. 360 Grad drehbar für den perfekten Winkel.",
+    "features": [
+      "Bruchsicherer Spiegel",
+      "360-Grad-Drehung",
+      "Einfache Installation",
+      "Großes Format"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Espejo+Coche+Bebe+Royal+Rascals&tag=100bcb-21"
+  },
+  {
+    "id": 212,
+    "name": "Stokke Tripp Trapp Hochstuhl",
+    "category": "environment",
+    "subcategory": "6-9m",
+    "shortDesc": "Der Stuhl, der mit dem Kind mitwächst.",
+    "longDesc": "Ikonisches norwegisches Design, das das Baby näher an den Familientisch bringt. Seine verstellbare Fußstütze garantiert eine ergonomische Haltung in jedem Alter, sogar als Erwachsener.",
+    "features": [
+      "Mitwachsend und verstellbar",
+      "Europäisches Buchenholz",
+      "Zeitloses Design",
+      "Bringt das Kind näher an den Tisch"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Stokke+Tripp+Trapp&tag=100bcb-21"
+  },
+  {
+    "id": 213,
+    "name": "EZPZ Silikon-Tischset",
+    "category": "hygiene",
+    "subcategory": "6-9m",
+    "shortDesc": "Integriertes Tischset und Teller mit Saugfunktion.",
+    "longDesc": "Haftet direkt am Tisch, um Verschütten und fliegende Teller zu verhindern. Fördert die vom Baby geleitete Entwöhnung (BLW) und die Selbstfütterung mit lustigen Fächern.",
+    "features": [
+      "2-in-1-Teller und Tischset",
+      "Starke Saugkraft am Tisch",
+      "100 % lebensmittelechtes Silikon",
+      "Mikrowellen- und spülmaschinenfest"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=EZPZ+Happy+Mat&tag=100bcb-21"
+  },
+  {
+    "id": 214,
+    "name": "BabyBjörn Wasserdichte Lätzchen",
+    "category": "hygiene",
+    "subcategory": "6-9m",
+    "shortDesc": "Weiche Kunststofflätzchen mit Krümelauffangtasche.",
+    "longDesc": "Leicht zu reinigen, schnell trocknend und mit einem verstellbaren Halsband, das nicht reibt. Die tiefe Tasche fängt herunterfallendes Essen auf und erspart viel Putzarbeit.",
+    "features": [
+      "Tiefe Tasche",
+      "Leicht zu waschen und zu trocknen",
+      "Verstellbarer Verschluss",
+      "BPA-freier Kunststoff"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Babero+Babybjorn&tag=100bcb-21"
+  },
+  {
+    "id": 215,
+    "name": "Munchkin 360 Trinklernbecher",
+    "category": "hygiene",
+    "subcategory": "6-9m",
+    "shortDesc": "Der auslaufsichere Becher, der die Zähne pflegt.",
+    "longDesc": "Ermöglicht das Trinken von jedem Teil des Randes wie aus einem normalen Becher, schließt aber automatisch ab, wenn das Kind aufhört zu trinken. Von Zahnärzten empfohlen.",
+    "features": [
+      "Keine Schnäbel oder Strohhalme",
+      "360° auslaufsicher",
+      "Einfache Reinigung",
+      "Unterstützt die Zahngesundheit"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Munchkin+Miracle+360&tag=100bcb-21"
+  },
+  {
+    "id": 216,
+    "name": "Matchstick Monkey Beißring",
+    "category": "health",
+    "subcategory": "3-6m",
+    "shortDesc": "Lustiger Silikon-Beißring, der die Backenzähne erreicht.",
+    "longDesc": "Ergonomisch geformt, damit kleine Hände ihn gut greifen können. Seine Texturen lindern Schmerzen und helfen beim Auftragen von Zahnungsgel in schwierigen Bereichen.",
+    "features": [
+      "Beruhigende Texturen",
+      "Erreicht die Backenzähne",
+      "Antimikrobielles BioCote-Silikon",
+      "Leicht zu greifen"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Matchstick+Monkey&tag=100bcb-21"
+  },
+  {
+    "id": 217,
+    "name": "Fisher-Price Kick & Play Piano Gym",
+    "category": "toys",
+    "subcategory": "0-3m",
+    "shortDesc": "Lern-Spieldecke mit einem Kick-Klavier.",
+    "longDesc": "Bietet vier Spielmodi, während das Baby wächst. Das Klavier wird durch Treten aktiviert, entwickelt die Ursache-Wirkungs-Beziehung und stärkt gleichzeitig die Muskeln.",
+    "features": [
+      "Abnehmbares Musikklavier",
+      "Bögen mit hängenden Spielzeugen",
+      "Weiche Decke",
+      "4 Spielmodi"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Gimnasio+Piano+Fisher+Price&tag=100bcb-21"
+  },
+  {
+    "id": 218,
+    "name": "Taf Toys Stoffbuch",
+    "category": "toys",
+    "subcategory": "0-3m",
+    "shortDesc": "Doppelseitiges Buch zur Stimulation der Sehkraft.",
+    "longDesc": "Entwickelt für die ersten Monate. Eine Seite mit hohem Kontrast (weiß, schwarz, rot) für Neugeborene und eine farbenfrohe Seite für die spätere Entwicklung des Sehvermögens.",
+    "features": [
+      "Mitwachsende Doppelseite",
+      "Hoher visueller Kontrast",
+      "Knisternde Texturen",
+      "Steht von alleine"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Libro+Taf+Toys&tag=100bcb-21"
+  },
+  {
+    "id": 219,
+    "name": "Lovevery Holz-Spielbogen",
+    "category": "toys",
+    "subcategory": "0-3m",
+    "shortDesc": "Der kompletteste und ästhetischste Montessori-Spielbogen.",
+    "longDesc": "Von Experten entwickelt, um genau die richtige Stimulation zu bieten, ohne zu überfordern. Nachhaltiges Holz, austauschbares Zubehör und ein Zelt für später.",
+    "features": [
+      "Montessori-Design",
+      "Nachhaltiges Holz",
+      "Verwandelt sich in ein Zelt",
+      "Zubehör nach Entwicklungsstufe"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Gimnasio+Lovevery&tag=100bcb-21"
+  },
+  {
+    "id": 220,
+    "name": "Dripex Laufgitter",
+    "category": "environment",
+    "subcategory": "6-9m",
+    "shortDesc": "Sicherer und geräumiger Bereich zum Spielen und Entdecken.",
+    "longDesc": "Modulare Paneele aus widerstandsfähigem und sicherem Kunststoff, die einen geschlossenen Bereich schaffen, in dem das Baby sicher spielen, krabbeln und aufstehen kann.",
+    "features": [
+      "Flexible Modulation",
+      "Rutschfeste Saugnäpfe",
+      "Sicherheitsverschluss",
+      "Aktivitäts-Panel"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Parque+Dripex&tag=100bcb-21"
+  },
+  {
+    "id": 221,
+    "name": "Skip Hop Puzzlematte",
+    "category": "environment",
+    "subcategory": "3-6m",
+    "shortDesc": "Gepolsterter Schaumstoffboden mit modernem Design.",
+    "longDesc": "Puzzleteile, die Sie nach Maß konfigurieren können. Bietet perfekte Dämpfung für die ersten Krabbelversuche und Stürze, mit einem Stil, der in jedes Wohnzimmer passt.",
+    "features": [
+      "Sicherer EVA-Schaum",
+      "Modernes geometrisches Design",
+      "Leicht zu reinigen",
+      "Vielseitige Konfigurationen"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Alfombra+Skip+Hop+Playspot&tag=100bcb-21"
+  },
+  {
+    "id": 222,
+    "name": "Motorola MBP50 Babyphone",
+    "category": "environment",
+    "subcategory": "0-3m",
+    "shortDesc": "Video-Babyphone mit großem 5-Zoll-Bildschirm.",
+    "longDesc": "Verschlüsselte Übertragung ohne WLAN für maximale Privatsphäre. Verfügt über Nachtsicht, ferngesteuertes Schwenken und Neigen sowie integrierte Schlaflieder.",
+    "features": [
+      "5-Zoll-Bildschirm",
+      "Motorisierte Kamera (PTZ)",
+      "Infrarot-Nachtsicht",
+      "Sichere private Verbindung"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Motorola+MBP50&tag=100bcb-21"
+  },
+  {
+    "id": 223,
+    "name": "Pabobo Nachtlicht",
+    "category": "environment",
+    "subcategory": "0-3m",
+    "shortDesc": "Kleines Begleitlicht mit intelligentem Sensor.",
+    "longDesc": "Schaltet sich im Dunkeln automatisch ein und passt seine Intensität an. Gibt ein sanftes Licht ab, das perfekt ist, um das Baby zu beruhigen, und verbraucht sehr wenig Energie.",
+    "features": [
+      "Intelligenter Lichtsensor",
+      "Kaltes LED-Licht (wird nicht heiß)",
+      "Langlebig",
+      "Ideal für Flure oder Kinderzimmer"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Pabobo+Luz+Noche&tag=100bcb-21"
+  },
+  {
+    "id": 224,
+    "name": "Chicco Sternenhimmel-Projektor",
+    "category": "sleep",
+    "subcategory": "0-3m",
+    "shortDesc": "Entspannender Sternenhimmel und klassische Musik.",
+    "longDesc": "Schafft eine magische Atmosphäre im Zimmer. Projiziert bunte Sterne und spielt Melodien von Bach oder Rossini, um das Baby ins Land der Träume zu begleiten.",
+    "features": [
+      "Mehrfarbige Projektion",
+      "Weinsensor",
+      "Klassische Musik und Naturgeräusche",
+      "Waschbares, abnehmbares Plüschtier"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Proyector+Estrellas+Chicco&tag=100bcb-21"
+  },
+  {
+    "id": 225,
+    "name": "Ergobaby Schlafsack",
+    "category": "sleep",
+    "subcategory": "3-6m",
+    "shortDesc": "Übergangsschlafsack mit Schulteranpassung.",
+    "longDesc": "Aus ultraweicher, atmungsaktiver Baumwolle. Sein Design ermöglicht den natürlichen und sicheren Übergang vom Pucken zum Schlafsack, mit einem unteren Reißverschluss für einfaches Wickeln.",
+    "features": [
+      "100 % Baumwolle",
+      "Verstellbare Träger",
+      "Zwei-Wege-Reißverschluss",
+      "Einfache Anpassung"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Saco+Dormir+Ergobaby&tag=100bcb-21"
+  },
+  {
+    "id": 226,
+    "name": "Aeromoov Reisebett",
+    "category": "travel",
+    "subcategory": "3-6m",
+    "shortDesc": "Ultraleichtes Pop-up-Reisebett zum Mitnehmen.",
+    "longDesc": "Lässt sich in nur 2 Sekunden aufbauen. Wiegt nur 5 kg und dient dank seiner verstellbaren Ebenen und der Polyurethan-Matratze sowohl als Reisebett als auch als sicheres Laufgitter.",
+    "features": [
+      "Aufbau in 2 Sekunden",
+      "Unter 5 kg",
+      "Zwei Höhenstufen",
+      "Integrierter UV-Schutz"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Aeromoov+Cuna&tag=100bcb-21"
+  },
+  {
+    "id": 227,
+    "name": "Ruvalino Wickelrucksack",
+    "category": "travel",
+    "subcategory": "0-3m",
+    "shortDesc": "Geräumige und stilvolle Wickeltasche im Rucksack-Stil.",
+    "longDesc": "Modernes Unisex-Design mit vielen nützlichen Fächern. Enthält Isoliertaschen für Fläschchen und einen seitlichen Feuchttuchspender für Notfälle.",
+    "features": [
+      "Unisex-Design und große Kapazität",
+      "Isoliertaschen",
+      "Extra breite Öffnung",
+      "Wickelunterlage inklusive"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Mochila+Pañalera+Ruvalino&tag=100bcb-21"
+  },
+  {
+    "id": 228,
+    "name": "Skip Hop Tragbare Wickelunterlage",
+    "category": "travel",
+    "subcategory": "0-3m",
+    "shortDesc": "Kompakte All-in-One-Wickelstation.",
+    "longDesc": "Sieht aus wie eine stilvolle Clutch, lässt sich aber zu einer riesigen gepolsterten Wickelunterlage entfalten. Perfekt für schnelle Ausflüge, ohne die ganze Wickeltasche mitnehmen zu müssen.",
+    "features": [
+      "Gepolstertes Kopfkissen",
+      "Vordere Netztasche",
+      "Kinderwagengurt",
+      "Leicht zu reinigen"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Cambiador+Portatil+Skip+Hop&tag=100bcb-21"
+  },
+  {
+    "id": 229,
+    "name": "WaterWipes",
+    "category": "hygiene",
+    "subcategory": "0-3m",
+    "shortDesc": "Die reinsten Babyfeuchttücher der Welt.",
+    "longDesc": "Enthalten nur 99,9 % gereinigtes Wasser und einen Tropfen Fruchtextrakt. Ideal für Neugeborene, extrem empfindliche oder zu Neurodermitis neigende Haut.",
+    "features": [
+      "99,9 % Wasser",
+      "Keine aggressiven Chemikalien",
+      "Von Hebammen empfohlen",
+      "Für atopische Haut"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=WaterWipes&tag=100bcb-21"
+  },
+  {
+    "id": 230,
+    "name": "FridaBaby Fingerzahnbürste",
+    "category": "hygiene",
+    "subcategory": "3-6m",
+    "shortDesc": "Silikon-Fingerbürste zur Massage des Zahnfleisches.",
+    "longDesc": "Doppelseitiges Design, das die ersten Zähne reinigt und wundes Zahnfleisch massiert. Passt auf den Finger des Erwachsenen für absolute Kontrolle.",
+    "features": [
+      "100 % medizinisches Silikon",
+      "360°-Reinigung",
+      "Sicherer Aufbewahrungsständer",
+      "Ideal für das Zahnen"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Cepillo+Dedo+Fridababy&tag=100bcb-21"
+  },
+  {
+    "id": 231,
+    "name": "Suavinex Maniküre-Set",
+    "category": "hygiene",
+    "subcategory": "0-3m",
+    "shortDesc": "Komplettes und sicheres Set für die Nägel des Babys.",
+    "longDesc": "Enthält eine abgerundete Schere, einen ergonomischen Nagelknipser, eine sanfte Feile und eine Pinzette, alles in einem tragbaren Etui, perfekt für die Hygiene ohne Angst vor Schnitten.",
+    "features": [
+      "Schere mit stumpfer Spitze",
+      "Angepasster Nagelknipser",
+      "Tragetasche",
+      "Rostfreier Stahl"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Set+Manicura+Suavinex&tag=100bcb-21"
+  },
+  {
+    "id": 232,
+    "name": "Miniland Badethermometer",
+    "category": "hygiene",
+    "subcategory": "0-3m",
+    "shortDesc": "Sicherheit und Spaß in der Badezeit.",
+    "longDesc": "Misst die Wassertemperatur genau, um Verbrennungen oder Unterkühlungen zu vermeiden, während es schwimmt und als lustiges Spielzeug für das Baby dient.",
+    "features": [
+      "Schnelle digitale Anzeige",
+      "Alarm für sehr heißes/kaltes Wasser",
+      "Schwimmfähig und tauchfähig",
+      "Auch als Raumthermometer verwendbar"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Termometro+Baño+Miniland&tag=100bcb-21"
+  },
+  {
+    "id": 233,
+    "name": "Baby Konjac-Schwamm",
+    "category": "hygiene",
+    "subcategory": "0-3m",
+    "shortDesc": "100 % natürlicher, pflanzlicher und ultraweicher Schwamm.",
+    "longDesc": "Wird aus der Konjac-Wurzel gewonnen und ist die sanfteste Option zur Reinigung der Haut von Neugeborenen. Speichert Wasser hervorragend und gleicht den pH-Wert aus.",
+    "features": [
+      "100 % natürlich und biologisch abbaubar",
+      "Besonders weich",
+      "Benötigt kaum Seife",
+      "Lufttrocknend"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Esponja+Konjac+Bebe&tag=100bcb-21"
+  },
+  {
+    "id": 234,
+    "name": "Mustela Waschgel",
+    "category": "hygiene",
+    "subcategory": "0-3m",
+    "shortDesc": "Sanftes Reinigungsgel mit Bio-Avocado.",
+    "longDesc": "Ein Klassiker in der Babyausstattung. Reinigt sanft Körper und Haare, respektiert die empfindliche Kopfhaut des Babys, brennt nicht in den Augen und hinterlässt den typischen Duft.",
+    "features": [
+      "Ikonischer Mustela-Duft",
+      "Mit Bio-Avocado",
+      "Brennt nicht in den Augen",
+      "Vegane Formel"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Mustela+Gel+Champu&tag=100bcb-21"
+  },
+  {
+    "id": 235,
+    "name": "ISDIN Nutraisdin Körperlotion",
+    "category": "hygiene",
+    "subcategory": "0-3m",
+    "shortDesc": "Schnell einziehende, intensiv feuchtigkeitsspendende Lotion.",
+    "longDesc": "Speziell formuliert, um die Haut des Babys zu schützen und zu pflegen, stärkt sie die Barrierefunktion und sorgt für extreme Elastizität und Weichheit.",
+    "features": [
+      "Sofortige Absorption",
+      "Pro-Vitamin B5",
+      "Geeignet ab 0 Monaten",
+      "Kinderärztlich getestet"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=ISDIN+Nutraisdin+Locion&tag=100bcb-21"
+  },
+  {
+    "id": 236,
+    "name": "Indasec Wöchnerinnenvorlagen",
+    "category": "mom",
+    "subcategory": "0-3m",
+    "shortDesc": "Maximale Saugfähigkeit und Komfort für die ersten Tage.",
+    "longDesc": "Speziell für den Wochenfluss. Hergestellt aus 100 % hypoallergener reiner Baumwolle, die das Risiko von Allergien oder Reizungen an Nähten oder Dammschnitten reduziert.",
+    "features": [
+      "100 % atmungsaktive Baumwolle",
+      "Hohe Saugkapazität",
+      "Weiches Außennetz",
+      "Hilft Infektionen vorzubeugen"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Compresas+Postparto+Algodon&tag=100bcb-21"
+  },
+  {
+    "id": 237,
+    "name": "Chicco Einwegslips",
+    "category": "mom",
+    "subcategory": "0-3m",
+    "shortDesc": "Einwegunterwäsche aus Vliesstoff.",
+    "longDesc": "Unverzichtbar in der Krankenhaustasche. Sie sorgen für gute Atmungsaktivität und passen sich den großen Wöchnerinnenvorlagen an, ohne den Bauchbereich einzuschnüren.",
+    "features": [
+      "Elastisches Netzgewebe",
+      "Bequem bei Nähten",
+      "Einweg und hygienisch",
+      "Anpassbare Einheitsgröße"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Braguitas+Desechables+Chicco&tag=100bcb-21"
+  },
+  {
+    "id": 238,
+    "name": "Medela Brusthütchen",
+    "category": "mom",
+    "subcategory": "0-3m",
+    "shortDesc": "Wirksame Hilfe bei flachen oder rissigen Brustwarzen.",
+    "longDesc": "Hergestellt aus hauchdünnem, geruchlosem Silikon, das maximalen Hautkontakt ermöglicht und dem Baby hilft, sich bei anfänglichen Schwierigkeiten an die Brust anzulegen.",
+    "features": [
+      "Ausgeschnittenes Design für Geruchskontakt",
+      "Dünnes transparentes Silikon",
+      "Schutzbox",
+      "Verschiedene Größen"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Pezoneras+Medela&tag=100bcb-21"
+  },
+  {
+    "id": 239,
+    "name": "Purelan Brustwarzencreme",
+    "category": "mom",
+    "subcategory": "0-3m",
+    "shortDesc": "100 % medizinisches reines Lanolin gegen Risse.",
+    "longDesc": "Die Lebensretter-Creme beim Stillen. Lindert schnell die Schmerzen bei rissigen Brustwarzen und bildet eine Schutzbarriere. Muss vor dem Stillen nicht entfernt werden.",
+    "features": [
+      "100 % hochreines Lanolin",
+      "Ungiftig für das Baby",
+      "Nachweislich schnelle Linderung",
+      "Vielzweck (trockene Lippen, Rötungen)"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Medela+Purelan&tag=100bcb-21"
+  },
+  {
+    "id": 240,
+    "name": "Niimo Stillkissen",
+    "category": "mom",
+    "subcategory": "0-3m",
+    "shortDesc": "Kompakte und feste ergonomische Unterstützung.",
+    "longDesc": "Hält das Baby auf der perfekten Brusthöhe und entlastet so die Arme und den Rücken der Mutter. Gefüllt mit festen und dennoch gemütlichen Hohlfasern.",
+    "features": [
+      "Waschbarer Baumwollbezug",
+      "Formstabile Füllung",
+      "Sicherheitsverschluss",
+      "Vielzweck"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Cojin+Lactancia+Niimo&tag=100bcb-21"
+  },
+  {
+    "id": 241,
+    "name": "Gestagyn Stillvitamine",
+    "category": "mom",
+    "subcategory": "0-3m",
+    "shortDesc": "Komplette Nahrungsergänzung für die Zeit nach der Geburt.",
+    "longDesc": "Speziell entwickelt, um den hohen Nährstoffbedarf der Mutter während der Stillzeit zu decken, mit Mikroalgen-DHA, Jod, Eisen, Vitaminen und anderen essentiellen Mineralien.",
+    "features": [
+      "Nicht-marines DHA (kein Fischgeschmack)",
+      "Erholung nach der Geburt",
+      "Nur eine Kapsel täglich",
+      "Zusätzliche Versorgung mit Kalzium und Vitaminen"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Gestagyn+Lactancia&tag=100bcb-21"
+  },
+  {
+    "id": 242,
+    "name": "Weleda Stilltee",
+    "category": "mom",
+    "subcategory": "0-3m",
+    "shortDesc": "Bio-Kräutertee zur Förderung der Milchbildung.",
+    "longDesc": "Traditionelle Mischung aus Fenchel, Bockshornklee und Anis, die die Muttermilchproduktion fördert und gleichzeitig über die Milch Blähungen bei Mutter und Kind lindert.",
+    "features": [
+      "100 % biologische Zutaten",
+      "Angenehmer Geschmack",
+      "Ohne Zuckerzusatz",
+      "Stimuliert natürlich die Laktation"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Te+Lactancia+Weleda&tag=100bcb-21"
+  },
+  {
+    "id": 243,
+    "name": "Ki ET LA Baby-Sonnenbrille",
+    "category": "travel",
+    "subcategory": "3-6m",
+    "shortDesc": "Unzerbrechliche Sonnenbrille mit maximalem UV-Schutz.",
+    "longDesc": "Superflexibler, einteiliger Zickzack-Rahmen (bricht nicht, egal wie sehr er verdreht wird) und Polycarbonatgläser mit Filter der Kategorie 4 zum Schutz der empfindlichen Augen.",
+    "features": [
+      "Gläser der Kategorie 4 (maximaler Schutz)",
+      "Flexibler unzerbrechlicher Rahmen",
+      "Beidseitig tragbar (zwei Größen in einer)",
+      "Verstellbares Band inklusive"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Gafas+Ki+ET+LA&tag=100bcb-21"
+  },
+  {
+    "id": 244,
+    "name": "Babymoov Anti-UV Strandzelt",
+    "category": "travel",
+    "subcategory": "3-6m",
+    "shortDesc": "Tragbares und einfach zu faltendes Pop-up-Sonnenzelt.",
+    "longDesc": "Blockiert bis zu 99 % der UVA- und UVB-Strahlen (UPF 50+). Hält das Baby kühl und schützt es vor Sonne, Wind und Sand. Öffnet sich in Sekundenschnelle.",
+    "features": [
+      "UPF 50+ Schutz",
+      "Sofortiges Pop-up-System",
+      "Lüftungsnetze",
+      "Befestigungsheringe inklusive"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Tienda+Playa+Babymoov&tag=100bcb-21"
+  },
+  {
+    "id": 245,
+    "name": "Swimava Hals-Schwimmring",
+    "category": "toys",
+    "subcategory": "3-6m",
+    "shortDesc": "Hals-Schwimmring für frühe Hydrotherapie.",
+    "longDesc": "Ermöglicht dem Baby vom ersten Monat an, im Wasser zu schweben und seine Gliedmaßen frei zu bewegen. Fördert die motorische Entwicklung und die Vertrautheit mit dem Wasser.",
+    "features": [
+      "Sichere Doppel-Luftkammer",
+      "Innere Glöckchen",
+      "Weicher Kunststoff ohne raue Kanten",
+      "Stimuliert die Wassermotorik"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Flotador+Swimava&tag=100bcb-21"
+  },
+  {
+    "id": 246,
+    "name": "Yookidoo Badespielzeug",
+    "category": "toys",
+    "subcategory": "9-12m",
+    "shortDesc": "Batteriebetriebenes U-Boot und Wasserstation.",
+    "longDesc": "Eine Tauchpumpe saugt Wasser aus der Wanne und sprüht es auf magische Weise durch einen Duschkopf, wodurch Räder, Mühlen und Kulleraugen aktiviert werden. Stundenlanger Spielspaß.",
+    "features": [
+      "Leicht zu greifender Duschkopf",
+      "Recycelt das Badewasser",
+      "Ursache-Wirkungs-Reaktionen",
+      "Fördert den Spaß an Hygiene"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Yookidoo+Submarino&tag=100bcb-21"
+  },
+  {
+    "id": 247,
+    "name": "Janod Aktivitätstisch",
+    "category": "toys",
+    "subcategory": "1-2y",
+    "shortDesc": "Vielseitiger und farbenfroher Lern-Holztisch.",
+    "longDesc": "Voller Aktivitäten für unruhige kleine Hände: Zahnräder, Perlenlabyrinthe, stapelbare Formen und Klangtiere. Fördert das Stehen und die Feinmotorik auf ästhetische Weise.",
+    "features": [
+      "Hochwertiges Holz",
+      "Sichere Farbe auf Wasserbasis",
+      "Mehrere integrierte Spiele",
+      "Robustes und stabiles Design"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Mesa+Actividades+Janod&tag=100bcb-21"
+  },
+  {
+    "id": 248,
+    "name": "Kinderkraft Laufrad",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Leichtes Fahrrad ohne Pedale im Retro-Stil.",
+    "longDesc": "Der perfekte Einstieg zum normalen Fahrrad. Lehrt Gleichgewicht und natürliche Koordination ohne Stützräder. Sein leichter Aluminiumrahmen hilft dem Kind, schnell Vertrauen zu gewinnen.",
+    "features": [
+      "Pannensichere EVA-Schaumstoffräder",
+      "Höhenverstellbarer Sattel",
+      "Klingel und Fahrradkorb-Imitat",
+      "Leicht für das Kind"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=Bicicleta+Equilibrio+Kinderkraft&tag=100bcb-21"
+  },
+  {
+    "id": 249,
+    "name": "Das Farbenmonster Buch",
+    "category": "toys",
+    "subcategory": "2y+",
+    "shortDesc": "Das unverzichtbare Buch über emotionale Intelligenz.",
+    "longDesc": "Das Monster hat ein Gefühlschaos und die Kinder müssen ihm helfen, sie nach Farben zu ordnen (Freude, Traurigkeit, Wut, Angst...). Ein Klassiker für die emotionale Erziehung.",
+    "features": [
+      "Ausdrucksstarke Illustrationen",
+      "Robustes Pappformat",
+      "Grundlegender emotionaler Wortschatz",
+      "Spektakuläres Pop-up (optional)"
+    ],
+    "affiliateLink": "https://www.amazon.es/s?k=El+Monstruo+De+Los+Colores&tag=100bcb-21"
+  }
 ]

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { BookOpen, ChevronRight, X, ExternalLink, Check, Moon, Droplets, Plane, Sparkles, ShoppingCart, User, Heart, Gift, Gamepad2, ChevronLeft, Star } from 'lucide-react'; // Added ChevronLeft, Star
 import { useLanguage } from '../services/LanguageContext';
 import { Product } from '../types';
@@ -88,9 +88,34 @@ export const ProductsView: React.FC = () => {
             products = products.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
         }
 
+        if (activeAge !== 'all') {
+            products = products.filter(p => p.subcategory === activeAge);
+        }
+
         return products;
     }, [currentView, activeCategory, activeAge, currentProducts]);
 
+    const availableAges = useMemo(() => {
+        let categoryProducts = currentProducts;
+        if (currentView === 'top50') {
+            categoryProducts = currentProducts.filter(p => p.category.toLowerCase() !== 'toys' && p.category.toLowerCase() !== 'books');
+            if (activeCategory !== 'all') {
+                categoryProducts = categoryProducts.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
+            }
+        } else if (currentView === 'toys') {
+            categoryProducts = currentProducts.filter(p => p.category.toLowerCase() === 'toys' || p.category.toLowerCase() === 'juguetes');
+        }
+        
+        const ages = new Set(categoryProducts.map(p => p.subcategory).filter(Boolean));
+        const orderedAges = ['0-6m', '6-12m', '0-3m', '3-6m', '6-9m', '9-12m', '1-2y', '2y+'];
+        return ['all', ...orderedAges.filter(a => ages.has(a))];
+    }, [currentView, activeCategory, currentProducts]);
+
+    useEffect(() => {
+        if (activeAge !== 'all' && !availableAges.includes(activeAge)) {
+            setActiveAge('all');
+        }
+    }, [availableAges, activeAge]);
 
     // Render Logic for Product Detail Overlay
     const renderProductDetail = () => {
@@ -196,8 +221,8 @@ export const ProductsView: React.FC = () => {
                             </div>
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold text-white mb-1">{t('tab_top50')}</h3>
-                            <p className="text-sm text-slate-400">{t('top50_subtitle')}</p>
+                            <h3 className="text-xl font-bold text-white mb-1">{t('tab_top100')}</h3>
+                            <p className="text-sm text-slate-400">{t('top100_subtitle')}</p>
                         </div>
                     </div>
                 </button>
@@ -293,12 +318,13 @@ export const ProductsView: React.FC = () => {
                     </span>
                 </button>
                 <h2 className="mt-2 text-xl font-bold text-white font-['Quicksand']">
-                    {currentView === 'top50' ? t('tab_top50') : currentView === 'toys' ? t('cat_toys') : currentView === 'books' ? t('cat_books') : t('tab_registry')}
+                    {currentView === 'top50' ? t('tab_top100') : currentView === 'toys' ? t('cat_toys') : currentView === 'books' ? t('cat_books') : t('tab_registry')}
                 </h2>
             </div>
 
             {currentView === 'top50' && (
-                <div className="px-4 mb-6 relative">
+                <div className="px-4 mb-6 relative space-y-4">
+                    {/* Category Filter */}
                     <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar mask-gradient-r">
                         {CATEGORIES.map(cat => (
                             <button
@@ -316,13 +342,31 @@ export const ProductsView: React.FC = () => {
                             </button>
                         ))}
                     </div>
+                    
+                    {/* Age Filter */}
+                    <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar mask-gradient-r">
+                        {availableAges.map(age => (
+                            <button
+                                key={age}
+                                onClick={() => setActiveAge(age)}
+                                className={`
+                                    px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border
+                                    ${activeAge === age
+                                        ? 'bg-orange-500/20 border-orange-500/50 text-orange-300'
+                                        : 'bg-slate-800/30 border-white/5 text-slate-500 hover:text-slate-300'}
+                                `}
+                            >
+                                {age === 'all' ? t('cat_all') : age}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             )}
 
             {currentView === 'toys' && (
                 <div className="px-4 mb-6">
                     <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar justify-center">
-                        {['all', '0-6m', '6-12m', '1-2y', '2y+'].map(age => (
+                        {availableAges.map(age => (
                             <button
                                 key={age}
                                 onClick={() => setActiveAge(age)}

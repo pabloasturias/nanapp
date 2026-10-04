@@ -3,12 +3,13 @@ import { Utensils, AlertCircle, History, ChefHat, Check, X, Egg, Wheat, Fish, Mi
 import { useToolData } from '../../services/hooks/useToolData';
 import { SolidsLog } from './types';
 import { useBaby } from '../../services/BabyContext';
+import { useLanguage } from '../../services/LanguageContext';
 
 // Common allergens list
-const COMMON_ALLERGENS = [
+const getCommonAllergens = (t: any) => [
     { id: 'egg', name: 'Huevo', icon: Egg },
     { id: 'gluten', name: 'Gluten', icon: Wheat },
-    { id: 'dairy', name: 'Lácteos', icon: MilkIcon },
+    { id: 'dairy', name: t('solid_allergen_dairy'), icon: MilkIcon },
     { id: 'nuts', name: 'Frutos Secos', icon: Nut },
     { id: 'fish', name: 'Pescado', icon: Fish },
     { id: 'legumes', name: 'Legumbres', icon: Bean },
@@ -17,8 +18,10 @@ const COMMON_ALLERGENS = [
 ];
 
 export const SolidsDashboard: React.FC = () => {
+    const { t } = useLanguage();
     const { logs } = useToolData<SolidsLog>('solids');
     const { activeBaby } = useBaby();
+    const COMMON_ALLERGENS = getCommonAllergens(t);
 
     const babyLogs = useMemo(() => activeBaby ? logs.filter(l => !l.babyId || l.babyId === activeBaby.id) : logs, [logs, activeBaby]);
 
@@ -48,8 +51,10 @@ export const SolidsDashboard: React.FC = () => {
 };
 
 export const SolidsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const { addLog, logs } = useToolData<SolidsLog>('solids');
     const { activeBaby } = useBaby();
+    const COMMON_ALLERGENS = getCommonAllergens(t);
     const [view, setView] = useState<'log' | 'allergens'>('allergens');
 
     // For logging

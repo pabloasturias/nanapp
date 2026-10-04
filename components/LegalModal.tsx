@@ -70,7 +70,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose }) => {
             <div className="p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 flex gap-3">
                 <AlertTriangle size={20} className="text-yellow-500 shrink-0" />
                 <p className="text-[10px] text-slate-400 leading-relaxed">
-                    nanapp no se hace responsable del uso indebido de la aplicación. La supervisión parental es obligatoria en todo momento.
+                    {t('legal_disclaimer')}
                 </p>
             </div>
 

@@ -6,43 +6,43 @@ import { useToolData } from '../services/hooks/useToolData';
 import { BottleLog } from './tools/types';
 import { SoundType } from '../types';
 import { SOUNDS } from '../constants';
-
-// ─── Frases de noche (honestas, no motivacionales baratas) ───────────────────
-const NIGHT_PHRASES = [
-    "Lo estás haciendo bien. Aunque no lo parezca.",
-    "El sueño volverá. Esta etapa, no.",
-    "Nadie te va a dar una medalla por esto. Pero mereces una.",
-    "No tienes que hacerlo perfecto. Solo estar aquí. Y aquí estás.",
-    "Lo que haces a las {hora} nadie lo verá. Pero {nombre} lo lleva contigo.",
-    "El agotamiento es real. El amor también.",
-    "Eres su lugar seguro. Eso es enorme.",
-    "No existe un manual. Tú lo estás escribiendo.",
-    "Los días son largos. Los años son cortos. Este momento es único.",
-    "Respira. Ya está aquí. Ya está a salvo.",
-    "Mañana no recordarás a qué hora fue esto. Pero {nombre} lleva este cuidado contigo.",
-    "Las mejores personas que cuidan bebés son las que se preguntan si lo hacen bien.",
-    "A veces el mejor plan es simplemente llegar a mañana. Y llegarás.",
-    "Esta noche también pasará. Ya has pasado {noches} antes.",
-    "En este momento hay miles de personas en el mundo haciendo exactamente lo mismo.",
-    "El silencio de la noche tiene su propia magia. Estáis solos los dos.",
-    "No se necesita ser perfecto para esto. Solo constante. Y tú lo eres.",
-    "Hoy has tomado cientos de decisiones por {nombre}. Todas con amor.",
-    "Estás construyendo el recuerdo más importante de su vida sin saberlo.",
-    "{nombre} no sabrá cómo fue esta noche. Solo sabrá que siempre estuviste.",
-    "La oscuridad y el cansancio no duran. El vínculo que estás construyendo, sí.",
-    "No hace falta hacer nada especial. Ya lo estás haciendo.",
-    "Esta pequeña persona confía en ti completamente. Eso no se consigue con perfección.",
-    "Hay algo sagrado en estas horas que el mundo no ve.",
-    "Quizás mañana sea mejor. Si no, también pasará.",
-    "Cada vez que te levantas, le estás enseñando algo sin saberlo.",
-    "El amor no descansa. Tú tampoco. Eso dice todo.",
-    "Este momento, aunque parezca interminable, ya está pasando.",
-    "La paciencia que tienes ahora mismo es un superpoder silencioso.",
-    "No estás solo/a en esto. Aunque lo parezca.",
-];
+import { useLanguage } from '../services/LanguageContext';
 
 // ─── Utilidades ───────────────────────────────────────────────────────────────
-const getPhrase = (baby: BabyProfile, nightCount: number): string => {
+const getPhrase = (baby: BabyProfile, nightCount: number, t: any): string => {
+    const NIGHT_PHRASES = [
+        t('companion_msg_1'),
+        t('companion_msg_2'),
+        "Nadie te va a dar una medalla por esto. Pero mereces una.",
+        "No tienes que hacerlo perfecto. Solo estar aquí. Y aquí estás.",
+        "Lo que haces a las {hora} nadie lo verá. Pero {nombre} lo lleva contigo.",
+        "El agotamiento es real. El amor también.",
+        "Eres su lugar seguro. Eso es enorme.",
+        "No existe un manual. Tú lo estás escribiendo.",
+        "Los días son largos. Los años son cortos. Este momento es único.",
+        "Respira. Ya está aquí. Ya está a salvo.",
+        "Mañana no recordarás a qué hora fue esto. Pero {nombre} lleva este cuidado contigo.",
+        "Las mejores personas que cuidan bebés son las que se preguntan si lo hacen bien.",
+        "A veces el mejor plan es simplemente llegar a mañana. Y llegarás.",
+        "Esta noche también pasará. Ya has pasado {noches} antes.",
+        "En este momento hay miles de personas en el mundo haciendo exactamente lo mismo.",
+        "El silencio de la noche tiene su propia magia. Estáis solos los dos.",
+        "No se necesita ser perfecto para esto. Solo constante. Y tú lo eres.",
+        "Hoy has tomado cientos de decisiones por {nombre}. Todas con amor.",
+        "Estás construyendo el recuerdo más importante de su vida sin saberlo.",
+        "{nombre} no sabrá cómo fue esta noche. Solo sabrá que siempre estuviste.",
+        "La oscuridad y el cansancio no duran. El vínculo que estás construyendo, sí.",
+        "No hace falta hacer nada especial. Ya lo estás haciendo.",
+        "Esta pequeña persona confía en ti completamente. Eso no se consigue con perfección.",
+        "Hay algo sagrado en estas horas que el mundo no ve.",
+        "Quizás mañana sea mejor. Si no, también pasará.",
+        "Cada vez que te levantas, le estás enseñando algo sin saberlo.",
+        "El amor no descansa. Tú tampoco. Eso dice todo.",
+        "Este momento, aunque parezca interminable, ya está pasando.",
+        "La paciencia que tienes ahora mismo es un superpoder silencioso.",
+        "No estás solo/a en esto. Aunque lo parezca.",
+    ];
+
     const hour = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
     const babyName = baby.name;
     const idx = nightCount % NIGHT_PHRASES.length;
@@ -65,16 +65,17 @@ interface NightCompanionProps {
 export const NightCompanion: React.FC<NightCompanionProps> = ({
     baby, onPlaySound, currentSoundId, onOpenTool, playerControls, onExitPreview, isPreview
 }) => {
+    const { t } = useLanguage();
     const [currentTime, setCurrentTime] = useState(new Date());
     const { addLog: addBottle } = useToolData<BottleLog>('bottle');
     const [justLogged, setJustLogged] = useState<string | null>(null);
 
     const nightNumber = Math.floor((Date.now() - baby.birthDate) / (1000 * 60 * 60 * 24));
-    const phrase = getPhrase(baby, nightNumber);
+    const phrase = getPhrase(baby, nightNumber, t);
 
     const caregiverLabel = baby.caregiverName
         ? baby.caregiverName
-        : baby.caregiverRole === 'papa' ? 'Papá' : 'Mamá';
+        : baby.caregiverRole === 'papa' ? t('caregiver_father') : 'Mamá';
 
     // Live clock
     useEffect(() => {
@@ -86,7 +87,7 @@ export const NightCompanion: React.FC<NightCompanionProps> = ({
 
     const logQuick = (type: 'bottle') => {
         addBottle({ timestamp: Date.now(), amount: 120, unit: 'ml', type: 'formula', babyId: baby.id });
-        setJustLogged('Biberón registrado ✓');
+        setJustLogged(t('bottle_logged_success'));
         setTimeout(() => setJustLogged(null), 2500);
     };
 
@@ -135,7 +136,7 @@ export const NightCompanion: React.FC<NightCompanionProps> = ({
                     <Moon size={12} style={{ color: 'rgba(200, 100, 100, 0.5)' }} />
                     <span className="text-xs font-bold uppercase tracking-[0.2em]"
                         style={{ color: 'rgba(200, 100, 100, 0.5)' }}>
-                        Noche {nightNumber} · {caregiverLabel}
+                        {t('night_label')} {nightNumber} · {caregiverLabel}
                     </span>
                 </div>
             </motion.div>
@@ -186,7 +187,7 @@ export const NightCompanion: React.FC<NightCompanionProps> = ({
                     }}
                 >
                     <GlassWater size={20} />
-                    <span className="text-sm font-bold">Registrar Biberón</span>
+                    <span className="text-sm font-bold">{t('log_bottle_btn')}</span>
                 </button>
 
                 {/* Sound button - The primary focus for night mode */}
@@ -202,7 +203,7 @@ export const NightCompanion: React.FC<NightCompanionProps> = ({
                     <div className="flex items-center gap-3">
                         <Music size={18} />
                         <span className="text-sm font-bold">
-                            {currentSoundId ? 'Sonando · Pausar' : 'Poner ruido blanco'}
+                            {currentSoundId ? t('playing_pause_btn') : 'Poner ruido blanco'}
                         </span>
                     </div>
                     <ChevronRight size={16} style={{ color: 'rgba(180, 80, 80, 0.5)' }} />

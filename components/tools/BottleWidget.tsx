@@ -8,6 +8,7 @@ import { TimelineChart } from './visualizations/TimelineChart';
 import { motion } from 'framer-motion';
 
 export const BottleDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<BottleLog>('bottle');
     const { activeBaby } = useBaby();
 
@@ -28,7 +29,7 @@ export const BottleDashboard: React.FC = () => {
         <div className="flex flex-col">
             <div className="flex items-center gap-2">
                 <span className={`font-bold ${latest.type === 'formula' ? 'text-blue-300' : latest.type === 'breastmilk' ? 'text-pink-300' : 'text-indigo-300'}`}>
-                    {latest.amount}{latest.unit} · {latest.type === 'formula' ? 'Fórmula' : latest.type === 'breastmilk' ? 'Materna' : 'Mezcla'}
+                    {latest.amount}{latest.unit} · {latest.type === 'formula' ? t('bottle_type_formula') : latest.type === 'breastmilk' ? 'Materna' : 'Mezcla'}
                 </span>
                 <span className="text-[9px] font-black text-slate-500 bg-slate-800/80 px-2 py-0.5 rounded-full border border-white/5 uppercase tracking-tighter">
                     Hoy: {dailyTotal}ml
@@ -50,6 +51,7 @@ const FEEDING_GUIDELINES = [
 ];
 
 export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const { addLog, logs } = useToolData<BottleLog>('bottle');
     const { activeBaby } = useBaby();
     const [view, setView] = useState<'log' | 'stats'>('log');
@@ -105,7 +107,7 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     onClick={() => setView('stats')}
                     className={`flex-1 py-2 rounded-xl font-bold text-sm transition-all ${view === 'stats' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20' : 'bg-slate-800 text-slate-400'}`}
                 >
-                    Análisis Mensual
+                    {t('monthly_analysis')}
                 </button>
             </div>
 
@@ -190,7 +192,7 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             
                             <div className="grid grid-cols-2 gap-4 mb-8">
                                 <div>
-                                    <div className="text-3xl font-black text-white">{monthlyStats.avg}<span className="text-xs text-slate-500 ml-1">ml/día</span></div>
+                                    <div className="text-3xl font-black text-white">{monthlyStats.avg}<span className="text-xs text-slate-500 ml-1">{t('unit_ml_per_day')}</span></div>
                                     <div className="text-[10px] text-slate-500 font-bold uppercase">Media Diaria</div>
                                 </div>
                                 <div>
@@ -203,7 +205,7 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             <div className="space-y-2">
                                 <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase">
                                     <span>Bajo</span>
-                                    <span>Óptimo</span>
+                                    <span>{t('optimal_status')}</span>
                                     <span>Alto</span>
                                 </div>
                                 <div className="h-3 bg-slate-800 rounded-full relative overflow-hidden flex">
@@ -219,9 +221,9 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                     />
                                 </div>
                                 <p className="text-[11px] text-slate-400 leading-relaxed italic">
-                                    {monthlyStats.avg < guideline.min ? 'Tu bebé está tomando algo menos de lo recomendado para su edad. Consulta si te preocupa.' : 
-                                     monthlyStats.avg > guideline.max ? 'Está tomando por encima de la media. ¡Tiene hambre de crecer!' :
-                                     'Se mantiene en el rango óptimo de alimentación.'}
+                                    {monthlyStats.avg < guideline.min ? t('bottle_monthly_under_avg') :
+                                     monthlyStats.avg > guideline.max ? t('bottle_monthly_over_avg') :
+                                     t('bottle_monthly_optimal')}
                                 </p>
                             </div>
                         </div>
@@ -229,7 +231,7 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         {/* Chart Area */}
                         <div className="bg-slate-900/50 border border-white/5 rounded-3xl p-6">
                             <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2">
-                                <BarChart3 size={14} /> Histórico de Volumen
+                                <BarChart3 size={14} /> {t('volume_history')}
                             </h3>
                             <div className="h-40 flex items-end gap-1 px-2">
                                 {[...Array(14)].map((_, i) => {

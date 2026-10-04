@@ -1,0 +1,1745 @@
+[
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/InfoModal.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 2,
+        "EndLine": 2,
+        "TargetContent": "import { X, Brain, Ear, Shield, Moon, ShoppingBag, ExternalLink, ArrowRight, Package, HeartHandshake } from 'lucide-react';\n",
+        "ReplacementContent": "import { X, Brain, Ear, Shield, Moon, ShoppingBag, ExternalLink, ArrowRight, Package, HeartHandshake } from 'lucide-react';\nimport { useLanguage } from '../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 49,
+        "EndLine": 49,
+        "TargetContent": "export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {\n",
+        "ReplacementContent": "export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 71,
+        "EndLine": 71,
+        "TargetContent": "                        <h2 className=\"text-xl font-bold text-white leading-tight\">Ciencia del Sueño</h2>\n",
+        "ReplacementContent": "                        <h2 className=\"text-xl font-bold text-white leading-tight\">{t('sleep_science_title')}</h2>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 72,
+        "EndLine": 72,
+        "TargetContent": "                        <p className=\"text-xs text-orange-200 font-medium uppercase tracking-wider mt-1\">Métodos probados</p>\n",
+        "ReplacementContent": "                        <p className=\"text-xs text-orange-200 font-medium uppercase tracking-wider mt-1\">{t('sleep_science_subtitle')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 94,
+        "EndLine": 94,
+        "TargetContent": "                            El útero es ruidoso (aprox. 90dB). El silencio asusta a los recién nacidos. El ruido blanco imita ese confort sonoro familiar y enmascara ruidos bruscos.\n",
+        "ReplacementContent": "                            {t('sleep_science_womb_desc')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 102,
+        "EndLine": 102,
+        "TargetContent": "                <h3 className=\"text-orange-300 text-xs font-bold uppercase tracking-wider mb-2\">Otras Técnicas de Relajación</h3>\n",
+        "ReplacementContent": "                <h3 className=\"text-orange-300 text-xs font-bold uppercase tracking-wider mb-2\">{t('other_relaxation_techniques')}</h3>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 110,
+        "EndLine": 110,
+        "TargetContent": "                            Envolver al bebé firmemente (pero con espacio para caderas) evita que el <strong>Reflejo de Moro</strong> (sobresalto involuntario) lo despierte, recreando la contención del útero.\n",
+        "ReplacementContent": "                            Envolver al bebé firmemente (pero con espacio para caderas) evita que el <strong>Reflejo de Moro</strong> (sobresalto involuntario) lo despierte, recreando la contención del útero.\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 119,
+        "EndLine": 119,
+        "TargetContent": "                        <h3 className=\"text-stone-200 font-bold mb-1\">Porteo Ergonómico</h3>\n",
+        "ReplacementContent": "                        <h3 className=\"text-stone-200 font-bold mb-1\">{t('ergo_wearing_title')}</h3>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 121,
+        "EndLine": 121,
+        "TargetContent": "                            El contacto piel con piel regula la temperatura y el ritmo cardíaco del bebé. El movimiento al caminar lo mece naturalmente, calmando el llanto en minutos.\n",
+        "ReplacementContent": "                            {t('skin_to_skin_desc')}\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/NightCompanion.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 8,
+        "EndLine": 8,
+        "TargetContent": "import { SOUNDS } from '../constants';\n",
+        "ReplacementContent": "import { SOUNDS } from '../constants';\nimport { useLanguage } from '../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 77,
+        "EndLine": 77,
+        "TargetContent": "        : baby.caregiverRole === 'papa' ? 'Papá' : 'Mamá';\n",
+        "ReplacementContent": "        : baby.caregiverRole === 'papa' ? {t('caregiver_father')} : 'Mamá';\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 77,
+        "EndLine": 77,
+        "TargetContent": "        : baby.caregiverRole === 'papa' ? 'Papá' : 'Mamá';\n",
+        "ReplacementContent": "        : baby.caregiverRole === 'papa' ? 'Papá' : {t('caregiver_mother')};\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 89,
+        "EndLine": 89,
+        "TargetContent": "        setJustLogged('Biberón registrado ✓');\n",
+        "ReplacementContent": "        setJustLogged({t('bottle_logged_success')});\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 138,
+        "EndLine": 138,
+        "TargetContent": "                        Noche {nightNumber} · {caregiverLabel}\n",
+        "ReplacementContent": "                        {t('night_label')} {nightNumber} · {caregiverLabel}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 189,
+        "EndLine": 189,
+        "TargetContent": "                    <span className=\"text-sm font-bold\">Registrar Biberón</span>\n",
+        "ReplacementContent": "                    <span className=\"text-sm font-bold\">{t('log_bottle_btn')}</span>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 205,
+        "EndLine": 205,
+        "TargetContent": "                            {currentSoundId ? 'Sonando · Pausar' : 'Poner ruido blanco'}\n",
+        "ReplacementContent": "                            {currentSoundId ? {t('playing_pause_btn')} : 'Poner ruido blanco'}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 205,
+        "EndLine": 205,
+        "TargetContent": "                            {currentSoundId ? 'Sonando · Pausar' : 'Poner ruido blanco'}\n",
+        "ReplacementContent": "                            {currentSoundId ? 'Sonando · Pausar' : {t('play_white_noise_btn')}}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 12,
+        "EndLine": 12,
+        "TargetContent": "    \"Lo estás haciendo bien. Aunque no lo parezca.\",\n",
+        "ReplacementContent": "    {t('companion_msg_1')},\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 13,
+        "EndLine": 13,
+        "TargetContent": "    \"El sueño volverá. Esta etapa, no.\",\n",
+        "ReplacementContent": "    {t('companion_msg_2')},\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 14,
+        "EndLine": 14,
+        "TargetContent": "    \"Nadie te va a dar una medalla por esto. Pero mereces una.\",\n",
+        "ReplacementContent": "    \"Nadie te va a dar una medalla por esto. Pero mereces una.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 15,
+        "EndLine": 15,
+        "TargetContent": "    \"No tienes que hacerlo perfecto. Solo estar aquí. Y aquí estás.\",\n",
+        "ReplacementContent": "    \"No tienes que hacerlo perfecto. Solo estar aquí. Y aquí estás.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 16,
+        "EndLine": 16,
+        "TargetContent": "    \"Lo que haces a las {hora} nadie lo verá. Pero {nombre} lo lleva contigo.\",\n",
+        "ReplacementContent": "    \"Lo que haces a las {hora} nadie lo verá. Pero {nombre} lo lleva contigo.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 17,
+        "EndLine": 17,
+        "TargetContent": "    \"El agotamiento es real. El amor también.\",\n",
+        "ReplacementContent": "    \"El agotamiento es real. El amor también.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 18,
+        "EndLine": 18,
+        "TargetContent": "    \"Eres su lugar seguro. Eso es enorme.\",\n",
+        "ReplacementContent": "    \"Eres su lugar seguro. Eso es enorme.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 19,
+        "EndLine": 19,
+        "TargetContent": "    \"No existe un manual. Tú lo estás escribiendo.\",\n",
+        "ReplacementContent": "    \"No existe un manual. Tú lo estás escribiendo.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 20,
+        "EndLine": 20,
+        "TargetContent": "    \"Los días son largos. Los años son cortos. Este momento es único.\",\n",
+        "ReplacementContent": "    \"Los días son largos. Los años son cortos. Este momento es único.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 21,
+        "EndLine": 21,
+        "TargetContent": "    \"Respira. Ya está aquí. Ya está a salvo.\",\n",
+        "ReplacementContent": "    \"Respira. Ya está aquí. Ya está a salvo.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 22,
+        "EndLine": 22,
+        "TargetContent": "    \"Mañana no recordarás a qué hora fue esto. Pero {nombre} lleva este cuidado contigo.\",\n",
+        "ReplacementContent": "    \"Mañana no recordarás a qué hora fue esto. Pero {nombre} lleva este cuidado contigo.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 23,
+        "EndLine": 23,
+        "TargetContent": "    \"Las mejores personas que cuidan bebés son las que se preguntan si lo hacen bien.\",\n",
+        "ReplacementContent": "    \"Las mejores personas que cuidan bebés son las que se preguntan si lo hacen bien.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 24,
+        "EndLine": 24,
+        "TargetContent": "    \"A veces el mejor plan es simplemente llegar a mañana. Y llegarás.\",\n",
+        "ReplacementContent": "    \"A veces el mejor plan es simplemente llegar a mañana. Y llegarás.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 25,
+        "EndLine": 25,
+        "TargetContent": "    \"Esta noche también pasará. Ya has pasado {noches} antes.\",\n",
+        "ReplacementContent": "    \"Esta noche también pasará. Ya has pasado {noches} antes.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 26,
+        "EndLine": 26,
+        "TargetContent": "    \"En este momento hay miles de personas en el mundo haciendo exactamente lo mismo.\",\n",
+        "ReplacementContent": "    \"En este momento hay miles de personas en el mundo haciendo exactamente lo mismo.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 27,
+        "EndLine": 27,
+        "TargetContent": "    \"El silencio de la noche tiene su propia magia. Estáis solos los dos.\",\n",
+        "ReplacementContent": "    \"El silencio de la noche tiene su propia magia. Estáis solos los dos.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 28,
+        "EndLine": 28,
+        "TargetContent": "    \"No se necesita ser perfecto para esto. Solo constante. Y tú lo eres.\",\n",
+        "ReplacementContent": "    \"No se necesita ser perfecto para esto. Solo constante. Y tú lo eres.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 29,
+        "EndLine": 29,
+        "TargetContent": "    \"Hoy has tomado cientos de decisiones por {nombre}. Todas con amor.\",\n",
+        "ReplacementContent": "    \"Hoy has tomado cientos de decisiones por {nombre}. Todas con amor.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 30,
+        "EndLine": 30,
+        "TargetContent": "    \"Estás construyendo el recuerdo más importante de su vida sin saberlo.\",\n",
+        "ReplacementContent": "    \"Estás construyendo el recuerdo más importante de su vida sin saberlo.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 31,
+        "EndLine": 31,
+        "TargetContent": "    \"{nombre} no sabrá cómo fue esta noche. Solo sabrá que siempre estuviste.\",\n",
+        "ReplacementContent": "    \"{nombre} no sabrá cómo fue esta noche. Solo sabrá que siempre estuviste.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 32,
+        "EndLine": 32,
+        "TargetContent": "    \"La oscuridad y el cansancio no duran. El vínculo que estás construyendo, sí.\",\n",
+        "ReplacementContent": "    \"La oscuridad y el cansancio no duran. El vínculo que estás construyendo, sí.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 33,
+        "EndLine": 33,
+        "TargetContent": "    \"No hace falta hacer nada especial. Ya lo estás haciendo.\",\n",
+        "ReplacementContent": "    \"No hace falta hacer nada especial. Ya lo estás haciendo.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 34,
+        "EndLine": 34,
+        "TargetContent": "    \"Esta pequeña persona confía en ti completamente. Eso no se consigue con perfección.\",\n",
+        "ReplacementContent": "    \"Esta pequeña persona confía en ti completamente. Eso no se consigue con perfección.\",\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 35,
+        "EndLine": 35,
+        "TargetContent": "    \"Hay algo sagrado en estas horas que el mundo no ve.\",\n",
+        "ReplacementContent": "    \"Hay algo sagrado en estas horas que el mundo no ve.\",\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/AgendaWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 5,
+        "EndLine": 5,
+        "TargetContent": "import { useBaby } from '../../services/BabyContext';\r\n",
+        "ReplacementContent": "import { useBaby } from '../../services/BabyContext';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 7,
+        "EndLine": 7,
+        "TargetContent": "export const AgendaDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const AgendaDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 185,
+        "EndLine": 185,
+        "TargetContent": "                            placeholder=\"Añade un título\"\r\n",
+        "ReplacementContent": "                            placeholder={t('agenda_add_title_placeholder')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 234,
+        "EndLine": 234,
+        "TargetContent": "                        <span className=\"text-[10px] font-bold text-slate-500 uppercase mr-1\">Bebé:</span>\r\n",
+        "ReplacementContent": "                        <span className=\"text-[10px] font-bold text-slate-500 uppercase mr-1\">{t('baby_label')}</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 288,
+        "EndLine": 288,
+        "TargetContent": "                                                        if (confirm('¿Borrar este evento?')) {\r\n",
+        "ReplacementContent": "                                                        if (confirm({t('delete_event_confirm')})) {\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 319,
+        "EndLine": 319,
+        "TargetContent": "                                                    <h5 className=\"text-[10px] font-black text-slate-500 uppercase tracking-widest\">Preparación para la visita</h5>\r\n",
+        "ReplacementContent": "                                                    <h5 className=\"text-[10px] font-black text-slate-500 uppercase tracking-widest\">{t('agenda_prep_visit_title')}</h5>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 323,
+        "EndLine": 323,
+        "TargetContent": "                                                        'Anotar dudas sobre alimentación',\r\n",
+        "ReplacementContent": "                                                        {t('agenda_prep_feeding_notes')},\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 325,
+        "EndLine": 325,
+        "TargetContent": "                                                        'Apuntar cambios en el sueño',\r\n",
+        "ReplacementContent": "                                                        {t('agenda_prep_sleep_changes')},\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 343,
+        "EndLine": 343,
+        "TargetContent": "                                                Añadir al Calendario\r\n",
+        "ReplacementContent": "                                                {t('add_to_calendar_btn')}\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/BottleWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 8,
+        "EndLine": 8,
+        "TargetContent": "import { motion } from 'framer-motion';\n",
+        "ReplacementContent": "import { motion } from 'framer-motion';\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 10,
+        "EndLine": 10,
+        "TargetContent": "export const BottleDashboard: React.FC = () => {\n",
+        "ReplacementContent": "export const BottleDashboard: React.FC = () => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 31,
+        "EndLine": 31,
+        "TargetContent": "                    {latest.amount}{latest.unit} · {latest.type === 'formula' ? 'Fórmula' : latest.type === 'breastmilk' ? 'Materna' : 'Mezcla'}\n",
+        "ReplacementContent": "                    {latest.amount}{latest.unit} · {latest.type === 'formula' ? {t('bottle_type_formula')} : latest.type === 'breastmilk' ? 'Materna' : 'Mezcla'}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 31,
+        "EndLine": 31,
+        "TargetContent": "                    {latest.amount}{latest.unit} · {latest.type === 'formula' ? 'Fórmula' : latest.type === 'breastmilk' ? 'Materna' : 'Mezcla'}\n",
+        "ReplacementContent": "                    {latest.amount}{latest.unit} · {latest.type === 'formula' ? 'Fórmula' : latest.type === 'breastmilk' ? {t('bottle_type_breastmilk')} : 'Mezcla'}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 31,
+        "EndLine": 31,
+        "TargetContent": "                    {latest.amount}{latest.unit} · {latest.type === 'formula' ? 'Fórmula' : latest.type === 'breastmilk' ? 'Materna' : 'Mezcla'}\n",
+        "ReplacementContent": "                    {latest.amount}{latest.unit} · {latest.type === 'formula' ? 'Fórmula' : latest.type === 'breastmilk' ? 'Materna' : {t('bottle_type_mix')}}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 108,
+        "EndLine": 108,
+        "TargetContent": "                    Análisis Mensual\n",
+        "ReplacementContent": "                    {t('monthly_analysis')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 171,
+        "EndLine": 171,
+        "TargetContent": "                                <p className=\"text-[11px] text-slate-400 leading-relaxed\">La temperatura ideal son <strong className=\"text-blue-300\">37°C</strong>. Prueba siempre unas gotas en tu muñeca antes de dárselo.</p>\n",
+        "ReplacementContent": "                                <p className=\"text-[11px] text-slate-400 leading-relaxed\">La temperatura ideal son <strong className=\"text-blue-300\">37°C</strong>. Prueba siempre unas gotas en tu muñeca antes de dárselo.</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 193,
+        "EndLine": 193,
+        "TargetContent": "                                    <div className=\"text-3xl font-black text-white\">{monthlyStats.avg}<span className=\"text-xs text-slate-500 ml-1\">ml/día</span></div>\n",
+        "ReplacementContent": "                                    <div className=\"text-3xl font-black text-white\">{monthlyStats.avg}<span className=\"text-xs text-slate-500 ml-1\">{t('unit_ml_per_day')}</span></div>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 206,
+        "EndLine": 206,
+        "TargetContent": "                                    <span>Óptimo</span>\n",
+        "ReplacementContent": "                                    <span>{t('optimal_status')}</span>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 222,
+        "EndLine": 222,
+        "TargetContent": "                                    {monthlyStats.avg < guideline.min ? 'Tu bebé está tomando algo menos de lo recomendado para su edad. Consulta si te preocupa.' : \n",
+        "ReplacementContent": "                                    {monthlyStats.avg < guideline.min ? {t('bottle_monthly_under_avg')} : \n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 223,
+        "EndLine": 223,
+        "TargetContent": "                                     monthlyStats.avg > guideline.max ? 'Está tomando por encima de la media. ¡Tiene hambre de crecer!' :\n",
+        "ReplacementContent": "                                     monthlyStats.avg > guideline.max ? {t('bottle_monthly_over_avg')} :\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 224,
+        "EndLine": 224,
+        "TargetContent": "                                     'Se mantiene en el rango óptimo de alimentación.'}\n",
+        "ReplacementContent": "                                     {t('bottle_monthly_optimal')}}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 232,
+        "EndLine": 232,
+        "TargetContent": "                                <BarChart3 size={14} /> Histórico de Volumen\n",
+        "ReplacementContent": "                                <BarChart3 size={14} /> {t('volume_history')}\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/BreastfeedingWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 7,
+        "EndLine": 7,
+        "TargetContent": "import { useBaby } from '../../services/BabyContext';\n",
+        "ReplacementContent": "import { useBaby } from '../../services/BabyContext';\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 10,
+        "EndLine": 10,
+        "TargetContent": "export const BreastfeedingDashboard: React.FC = () => {\n",
+        "ReplacementContent": "export const BreastfeedingDashboard: React.FC = () => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 182,
+        "EndLine": 182,
+        "TargetContent": "        if(window.confirm(\"¿Estás seguro de que quieres borrar esta toma?\")) {\n",
+        "ReplacementContent": "        if(window.confirm({t('breastfeeding_delete_confirm')})) {\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/DiaperWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 4,
+        "EndLine": 4,
+        "TargetContent": "import { DiaperLog } from './types';\n",
+        "ReplacementContent": "import { DiaperLog } from './types';\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 21,
+        "EndLine": 21,
+        "TargetContent": "export const DiaperDashboard: React.FC = () => {\n",
+        "ReplacementContent": "export const DiaperDashboard: React.FC = () => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 8,
+        "EndLine": 8,
+        "TargetContent": "    { id: 'brown', hex: '#854D0E', label: 'Marrón' },\n",
+        "ReplacementContent": "    { id: 'brown', hex: '#854D0E', label: {t('diaper_color_brown')} },\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 16,
+        "EndLine": 16,
+        "TargetContent": "    { id: 'liquid', label: 'Líquida', icon: '💧' },\n",
+        "ReplacementContent": "    { id: 'liquid', label: {t('diaper_texture_liquid')}, icon: '💧' },\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 17,
+        "EndLine": 17,
+        "TargetContent": "    { id: 'soft', label: 'Pastosa', icon: '☁️' },\n",
+        "ReplacementContent": "    { id: 'soft', label: {t('diaper_texture_soft')}, icon: '☁️' },\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 40,
+        "EndLine": 40,
+        "TargetContent": "        wet: 'Pí',\n",
+        "ReplacementContent": "        wet: {t('diaper_type_wet')},\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 55,
+        "EndLine": 55,
+        "TargetContent": "                {isDehydrated && <span className=\"text-[8px] font-black bg-red-500/20 text-red-300 px-1.5 py-0.5 rounded-full uppercase tracking-tighter\">¡Beber!</span>}\n",
+        "ReplacementContent": "                {isDehydrated && <span className=\"text-[8px] font-black bg-red-500/20 text-red-300 px-1.5 py-0.5 rounded-full uppercase tracking-tighter\">{t('hydration_alert_badge')}</span>}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 98,
+        "EndLine": 98,
+        "TargetContent": "        if (window.confirm(\"¿Seguro que quieres borrar este registro?\")) {\n",
+        "ReplacementContent": "        if (window.confirm({t('diaper_delete_confirm')})) {\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 111,
+        "EndLine": 111,
+        "TargetContent": "            <h2 className=\"text-xl font-bold text-amber-50 mb-6 text-center font-['Outfit']\">Nuevo Pañal</h2>\n",
+        "ReplacementContent": "            <h2 className=\"text-xl font-bold text-amber-50 mb-6 text-center font-['Outfit']\">{t('new_diaper_title')}</h2>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 115,
+        "EndLine": 115,
+        "TargetContent": "                <p className=\"text-[10px] font-black text-slate-500 uppercase tracking-widest text-center\">Registro Rápido (Un Solo Toque)</p>\n",
+        "ReplacementContent": "                <p className=\"text-[10px] font-black text-slate-500 uppercase tracking-widest text-center\">{t('quick_log_subtitle')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 121,
+        "EndLine": 121,
+        "TargetContent": "                        💦 Pí Rápido\n",
+        "ReplacementContent": "                        {t('quick_wet_btn')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 127,
+        "EndLine": 127,
+        "TargetContent": "                        💩 Caca Rápida\n",
+        "ReplacementContent": "                        {t('quick_dirty_btn')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 242,
+        "EndLine": 242,
+        "TargetContent": "                        <p className=\"text-xs font-bold text-red-200\">Alerta de Hidratación</p>\n",
+        "ReplacementContent": "                        <p className=\"text-xs font-bold text-red-200\">{t('hydration_alert_title')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 243,
+        "EndLine": 243,
+        "TargetContent": "                        <p className=\"text-[10px] text-red-400/80 leading-tight\">Han pasado {Math.round(hoursSinceWet)}h sin un pañal húmedo. Asegúrate de que {activeBaby?.name || 'el bebé'} esté tomando suficiente líquido.</p>\n",
+        "ReplacementContent": "                        <p className=\"text-[10px] text-red-400/80 leading-tight\">Han pasado {Math.round(hoursSinceWet)}h sin un pañal húmedo. Asegúrate de que {activeBaby?.name || 'el bebé'} esté tomando suficiente líquido.</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 266,
+        "EndLine": 266,
+        "TargetContent": "                            <span className=\"text-sm font-bold text-slate-300\">Pí Hoy</span>\n",
+        "ReplacementContent": "                            <span className=\"text-sm font-bold text-slate-300\">{t('wet_today_label')}</span>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 292,
+        "EndLine": 292,
+        "TargetContent": "                            <p className=\"text-slate-400 font-bold\">Sin cambios de pañal aún</p>\n",
+        "ReplacementContent": "                            <p className=\"text-slate-400 font-bold\">{t('no_diapers_logged')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 293,
+        "EndLine": 293,
+        "TargetContent": "                            <p className=\"text-xs text-slate-500 mt-1\">El bebé está limpio por ahora</p>\n",
+        "ReplacementContent": "                            <p className=\"text-xs text-slate-500 mt-1\">{t('baby_clean_desc')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 304,
+        "EndLine": 304,
+        "TargetContent": "                                            {log.type === 'mixed' ? 'Ambos' : (log.type === 'wet' ? 'Pí' : 'Caca')}\n",
+        "ReplacementContent": "                                            {log.type === 'mixed' ? {t('diaper_type_mixed')} : (log.type === 'wet' ? 'Pí' : 'Caca')}\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/FirstWordsWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 6,
+        "EndLine": 6,
+        "TargetContent": "import { FirstWordsLog } from './types';\r\n",
+        "ReplacementContent": "import { FirstWordsLog } from './types';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 8,
+        "EndLine": 8,
+        "TargetContent": "export const FirstWordsDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const FirstWordsDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 121,
+        "EndLine": 121,
+        "TargetContent": "                            <label className=\"text-[10px] font-bold text-slate-500 uppercase\">Cómo lo dice</label>\r\n",
+        "ReplacementContent": "                            <label className=\"text-[10px] font-bold text-slate-500 uppercase\">{t('how_it_says')}</label>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 185,
+        "EndLine": 185,
+        "TargetContent": "                        <p className=\"text-sm\">Aún no hay palabras registradas.</p>\r\n",
+        "ReplacementContent": "                        <p className=\"text-sm\">{t('no_words_recorded')}</p>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 186,
+        "EndLine": 186,
+        "TargetContent": "                        <p className=\"text-xs mt-2\">¡Apunta la primera!</p>\r\n",
+        "ReplacementContent": "                        <p className=\"text-xs mt-2\">{t('record_first_word_prompt')}</p>\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/GrowthWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 7,
+        "EndLine": 7,
+        "TargetContent": "import { GrowthChart } from './visualizations/GrowthChart';\r\n",
+        "ReplacementContent": "import { GrowthChart } from './visualizations/GrowthChart';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 12,
+        "EndLine": 12,
+        "TargetContent": "export const GrowthDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const GrowthDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 76,
+        "EndLine": 76,
+        "TargetContent": "                <h3 className=\"text-xl font-bold text-white mb-2\">¡Bienvenido!</h3>\r\n",
+        "ReplacementContent": "                <h3 className=\"text-xl font-bold text-white mb-2\">{t('growth_welcome_title')}</h3>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 77,
+        "EndLine": 77,
+        "TargetContent": "                <p className=\"text-sm text-slate-400 max-w-xs mx-auto\">Para comenzar a registrar el crecimiento, crea el perfil de tu bebé.</p>\r\n",
+        "ReplacementContent": "                <p className=\"text-sm text-slate-400 max-w-xs mx-auto\">{t('growth_welcome_desc')}</p>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 107,
+        "EndLine": 107,
+        "TargetContent": "                            Niño\r\n",
+        "ReplacementContent": "                            {t('baby_gender_boy')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 113,
+        "EndLine": 113,
+        "TargetContent": "                            Niña\r\n",
+        "ReplacementContent": "                            {t('baby_gender_girl')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 223,
+        "EndLine": 223,
+        "TargetContent": "                        <button onClick={() => setTab('head')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'head' ? 'bg-cyan-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>Perímetro</button>\r\n",
+        "ReplacementContent": "                        <button onClick={() => setTab('head')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'head' ? 'bg-cyan-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>{t('head_circumference_tab')}</button>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 284,
+        "EndLine": 284,
+        "TargetContent": "                                    <label className=\"text-[10px] font-bold text-cyan-500 uppercase\">Perím. (cm)</label>\r\n",
+        "ReplacementContent": "                                    <label className=\"text-[10px] font-bold text-cyan-500 uppercase\">{t('head_circumference_unit')}</label>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 313,
+        "EndLine": 313,
+        "TargetContent": "                                            chartType === 'height' ? 'Altura (cm)' : 'Perímetro Craneal (cm)'}\r\n",
+        "ReplacementContent": "                                            chartType === 'height' ? {t('growth_chart_height')} : 'Perímetro Craneal (cm)'}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 313,
+        "EndLine": 313,
+        "TargetContent": "                                            chartType === 'height' ? 'Altura (cm)' : 'Perímetro Craneal (cm)'}\r\n",
+        "ReplacementContent": "                                            chartType === 'height' ? 'Altura (cm)' : {t('growth_chart_head')}}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 336,
+        "EndLine": 336,
+        "TargetContent": "                            <p className=\"text-sm text-slate-500 font-medium\">No hay registros aún</p>\r\n",
+        "ReplacementContent": "                            <p className=\"text-sm text-slate-500 font-medium\">{t('no_growth_records')}</p>\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/HeadPositionWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 6,
+        "EndLine": 6,
+        "TargetContent": "import { useLanguage } from '../../services/LanguageContext';\r\n",
+        "ReplacementContent": "import { useLanguage } from '../../services/LanguageContext';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 8,
+        "EndLine": 8,
+        "TargetContent": "export const HeadPositionDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const HeadPositionDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 133,
+        "EndLine": 133,
+        "TargetContent": "                        <span>Balance ({periodFilter === 'day' ? 'Día' : periodFilter === 'night' ? 'Noche' : 'Total'})</span>\r\n",
+        "ReplacementContent": "                        <span>Balance ({periodFilter === 'day' ? {t('day_label')} : periodFilter === 'night' ? 'Noche' : 'Total'})</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 133,
+        "EndLine": 133,
+        "TargetContent": "                        <span>Balance ({periodFilter === 'day' ? 'Día' : periodFilter === 'night' ? 'Noche' : 'Total'})</span>\r\n",
+        "ReplacementContent": "                        <span>Balance ({periodFilter === 'day' ? 'Día' : periodFilter === 'night' ? {t('night_label')} : 'Total'})</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 133,
+        "EndLine": 133,
+        "TargetContent": "                        <span>Balance ({periodFilter === 'day' ? 'Día' : periodFilter === 'night' ? 'Noche' : 'Total'})</span>\r\n",
+        "ReplacementContent": "                        <span>Balance ({periodFilter === 'day' ? 'Día' : periodFilter === 'night' ? 'Noche' : {t('total_label')}})</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 232,
+        "EndLine": 232,
+        "TargetContent": "                        Registrar Posición Actual\r\n",
+        "ReplacementContent": "                        {t('log_current_position_btn')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 263,
+        "EndLine": 263,
+        "TargetContent": "                            <p className=\"text-xs text-slate-500 mb-1\">Último registro:</p>\r\n",
+        "ReplacementContent": "                            <p className=\"text-xs text-slate-500 mb-1\">{t('last_record_label')}</p>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 278,
+        "EndLine": 278,
+        "TargetContent": "                        <h4 className=\"font-bold text-sm uppercase tracking-wider\">Prevención: Plagiocefalia</h4>\r\n",
+        "ReplacementContent": "                        <h4 className=\"font-bold text-sm uppercase tracking-wider\">{t('plagiocephaly_prevention_title')}</h4>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 283,
+        "EndLine": 283,
+        "TargetContent": "                            <strong className=\"text-white\">Lo más importante:</strong> En el primer mes, el bebé no puede mover mucho el cuello. Es tu responsabilidad alternar su posición para evitar que la cabeza se aplane.\r\n",
+        "ReplacementContent": "                            <strong className=\"text-white\">Lo más importante:</strong> En el primer mes, el bebé no puede mover mucho el cuello. Es tu responsabilidad alternar su posición para evitar que la cabeza se aplane.\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 292,
+        "EndLine": 292,
+        "TargetContent": "                                ¡Tummy Time! El tiempo boca abajo fortalece el cuello y libera la presión de la parte posterior de la cabeza.\r\n",
+        "ReplacementContent": "                                {t('tummy_time_plagio_desc')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 296,
+        "EndLine": 296,
+        "TargetContent": "                            <p className=\"font-bold text-slate-200 mb-2\">Consejos de Prevención:</p>\r\n",
+        "ReplacementContent": "                            <p className=\"font-bold text-slate-200 mb-2\">{t('prevention_tips_title')}</p>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 298,
+        "EndLine": 298,
+        "TargetContent": "                                <li>Si notas que tu bebé tiene una preferencia fuerte por un lado, consulta con tu pediatra.</li>\r\n",
+        "ReplacementContent": "                                <li>{t('plagiocephaly_tip_1')}</li>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 299,
+        "EndLine": 299,
+        "TargetContent": "                                <li>Cambia la orientación del bebé en la cuna para que mire hacia estímulos diferentes y gire el cuello de forma natural.</li>\r\n",
+        "ReplacementContent": "                                <li>{t('plagiocephaly_tip_2')}</li>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 300,
+        "EndLine": 300,
+        "TargetContent": "                                <li>Evita que pase muchas horas en sillas de coche o hamacas cuando no está viajando.</li>\r\n",
+        "ReplacementContent": "                                <li>{t('plagiocephaly_tip_3')}</li>\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/MamaWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 4,
+        "EndLine": 4,
+        "TargetContent": "import { Droplets, Heart, Moon, ChevronRight, Plus, Trash2, Check, X, Sparkles } from 'lucide-react';\n",
+        "ReplacementContent": "import { Droplets, Heart, Moon, ChevronRight, Plus, Trash2, Check, X, Sparkles } from 'lucide-react';\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 40,
+        "EndLine": 40,
+        "TargetContent": "export const MamaDashboard: React.FC = () => {\n",
+        "ReplacementContent": "export const MamaDashboard: React.FC = () => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 47,
+        "EndLine": 47,
+        "TargetContent": "    return <span>{todayMl}ml · {pct}% del objetivo</span>;\n",
+        "ReplacementContent": "    return <span>{todayMl}{t('mama_water_goal_progress')}</span>;\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 100,
+        "EndLine": 100,
+        "TargetContent": "        { id: 'mood' as const, icon: Heart, label: 'Ánimo' },\n",
+        "ReplacementContent": "        { id: 'mood' as const, icon: Heart, label: {t('mama_mood_label')} },\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 113,
+        "EndLine": 113,
+        "TargetContent": "                        <h2 className=\"text-xl font-bold text-white font-['Outfit']\">Rincón de Mamá</h2>\n",
+        "ReplacementContent": "                        <h2 className=\"text-xl font-bold text-white font-['Outfit']\">{t('mama_corner_title')}</h2>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 114,
+        "EndLine": 114,
+        "TargetContent": "                        <p className=\"text-[10px] text-rose-300/70 font-medium uppercase tracking-widest\">Tu bienestar también importa</p>\n",
+        "ReplacementContent": "                        <p className=\"text-[10px] text-rose-300/70 font-medium uppercase tracking-widest\">{t('mama_wellbeing_subtitle')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 165,
+        "EndLine": 165,
+        "TargetContent": "                                        <Check size={16} /> ¡Objetivo cumplido hoy!\n",
+        "ReplacementContent": "                                        <Check size={16} /> {t('mama_water_goal_completed')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 171,
+        "EndLine": 171,
+        "TargetContent": "                            <p className=\"text-xs text-slate-500 font-bold uppercase tracking-wider mb-3\">Añadir</p>\n",
+        "ReplacementContent": "                            <p className=\"text-xs text-slate-500 font-bold uppercase tracking-wider mb-3\">{t('add_btn')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 210,
+        "EndLine": 210,
+        "TargetContent": "                                ¿Cómo te encuentras hoy? Sin juicios, solo para ti.\n",
+        "ReplacementContent": "                                {t('mama_mood_question')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 244,
+        "EndLine": 244,
+        "TargetContent": "                                    <p className=\"text-sm text-rose-200 font-bold mb-1\">💜 Llevas unos días difíciles</p>\n",
+        "ReplacementContent": "                                    <p className=\"text-sm text-rose-200 font-bold mb-1\">{t('mama_difficult_days_title')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 246,
+        "EndLine": 246,
+        "TargetContent": "                                        Muchas mamás sienten lo mismo. No estás sola. Habla con tu matrona o médico si lo necesitas.\n",
+        "ReplacementContent": "                                        {t('mama_difficult_days_desc')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 254,
+        "EndLine": 254,
+        "TargetContent": "                                    <p className=\"text-xs text-slate-500 font-bold uppercase tracking-wider mb-3\">Últimos 7 días</p>\n",
+        "ReplacementContent": "                                    <p className=\"text-xs text-slate-500 font-bold uppercase tracking-wider mb-3\">{t('last_7_days_label')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 274,
+        "EndLine": 274,
+        "TargetContent": "                                Registra cuánto has descansado (contando también las siestas).\n",
+        "ReplacementContent": "                                {t('mama_rest_instruction')}\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/MedsWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 8,
+        "EndLine": 8,
+        "TargetContent": "import { TimelineChart } from './visualizations/TimelineChart';\r\n",
+        "ReplacementContent": "import { TimelineChart } from './visualizations/TimelineChart';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 12,
+        "EndLine": 12,
+        "TargetContent": "export const MedsDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const MedsDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 107,
+        "EndLine": 107,
+        "TargetContent": "                { id: 'api', name: 'Apiretal', dose: 'Según peso', notify: false, color: COLORS[0] }\r\n",
+        "ReplacementContent": "                { id: 'api', name: 'Apiretal', dose: {t('meds_dose_by_weight')}, notify: false, color: COLORS[0] }\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 355,
+        "EndLine": 355,
+        "TargetContent": "                    Evolución (Últimas 48h)\r\n",
+        "ReplacementContent": "                    {t('meds_evolution_48h')}\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/NotesWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 5,
+        "EndLine": 5,
+        "TargetContent": "import { NoteLog } from './types';\r\n",
+        "ReplacementContent": "import { NoteLog } from './types';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 7,
+        "EndLine": 7,
+        "TargetContent": "export const NotesDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const NotesDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 35,
+        "EndLine": 35,
+        "TargetContent": "        { id: 'symptom', label: 'Síntoma', color: 'bg-rose-500', icon: AlertCircle },\r\n",
+        "ReplacementContent": "        { id: 'symptom', label: {t('notes_type_symptom')}, color: 'bg-rose-500', icon: AlertCircle },\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 36,
+        "EndLine": 36,
+        "TargetContent": "        { id: 'instruction', label: 'Instrucción', color: 'bg-emerald-500', icon: CheckCircle }\r\n",
+        "ReplacementContent": "        { id: 'instruction', label: {t('notes_type_instruction')}, color: 'bg-emerald-500', icon: CheckCircle }\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 76,
+        "EndLine": 76,
+        "TargetContent": "                        placeholder=\"Título (Opcional)\"\r\n",
+        "ReplacementContent": "                        placeholder={t('notes_title_optional_placeholder')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 101,
+        "EndLine": 101,
+        "TargetContent": "                        placeholder=\"Escribe aquí los apuntes del pediatra...\"\r\n",
+        "ReplacementContent": "                        placeholder={t('notes_content_placeholder')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 145,
+        "EndLine": 145,
+        "TargetContent": "                                    {log.title || 'Sin título'}\r\n",
+        "ReplacementContent": "                                    {log.title || {t('notes_untitled')}}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 161,
+        "EndLine": 161,
+        "TargetContent": "                                            if (confirm('¿Eliminar esta nota?')) removeLog(l => l.timestamp === log.timestamp);\r\n",
+        "ReplacementContent": "                                            if (confirm({t('delete_note_confirm')})) removeLog(l => l.timestamp === log.timestamp);\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/PumpingWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 4,
+        "EndLine": 4,
+        "TargetContent": "import { PumpingLog } from './types';\r\n",
+        "ReplacementContent": "import { PumpingLog } from './types';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 6,
+        "EndLine": 6,
+        "TargetContent": "export const PumpingDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const PumpingDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 203,
+        "EndLine": 203,
+        "TargetContent": "                    <span className=\"text-[10px] uppercase text-slate-500 font-bold\">7 Días</span>\r\n",
+        "ReplacementContent": "                    <span className=\"text-[10px] uppercase text-slate-500 font-bold\">{t('period_7_days_label')}</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 225,
+        "EndLine": 225,
+        "TargetContent": "                <h3 className=\"text-xs font-bold text-slate-500 uppercase tracking-widest mb-4\">Evolución (10 días)</h3>\r\n",
+        "ReplacementContent": "                <h3 className=\"text-xs font-bold text-slate-500 uppercase tracking-widest mb-4\">{t('pumping_evolution_10_days')}</h3>\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/RemindersWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 6,
+        "EndLine": 6,
+        "TargetContent": "import { App as CapacitorApp } from '@capacitor/app';\n",
+        "ReplacementContent": "import { App as CapacitorApp } from '@capacitor/app';\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 17,
+        "EndLine": 17,
+        "TargetContent": "export const RemindersDashboard: React.FC = () => {\n",
+        "ReplacementContent": "export const RemindersDashboard: React.FC = () => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 77,
+        "EndLine": 77,
+        "TargetContent": "                            body: \"¡Es hora! Entra a la app para registrarlo.\",\n",
+        "ReplacementContent": "                            body: {t('reminder_notification_body')},\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 116,
+        "EndLine": 116,
+        "TargetContent": "                <button onClick={() => addReminder('horas', 3, 'Toma / Biberón')} className=\"p-4 bg-slate-800 rounded-2xl flex flex-col items-center gap-2 border border-slate-700 hover:bg-slate-700 transition\">\n",
+        "ReplacementContent": "                <button onClick={() => addReminder('horas', 3, {t('reminder_type_feed')})} className=\"p-4 bg-slate-800 rounded-2xl flex flex-col items-center gap-2 border border-slate-700 hover:bg-slate-700 transition\">\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 119,
+        "EndLine": 119,
+        "TargetContent": "                    <span className=\"text-xs text-slate-400\">Toma/Medicación</span>\n",
+        "ReplacementContent": "                    <span className=\"text-xs text-slate-400\">{t('reminder_type_med')}</span>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 141,
+        "EndLine": 141,
+        "TargetContent": "                                    {r.type === 'horas' ? `Suena en ${r.value}h` : 'Todos los días'}\n",
+        "ReplacementContent": "                                    {r.type === 'horas' ? `{t('reminder_timer_label')}` : 'Todos los días'}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 141,
+        "EndLine": 141,
+        "TargetContent": "                                    {r.type === 'horas' ? `Suena en ${r.value}h` : 'Todos los días'}\n",
+        "ReplacementContent": "                                    {r.type === 'horas' ? `Suena en ${r.value}h` : {t('reminder_daily_label')}}\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/RoutineWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 6,
+        "EndLine": 6,
+        "TargetContent": "import { RoutineLog } from './types';\r\n",
+        "ReplacementContent": "import { RoutineLog } from './types';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 13,
+        "EndLine": 13,
+        "TargetContent": "export const RoutineDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const RoutineDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 144,
+        "EndLine": 144,
+        "TargetContent": "                                placeholder=\"Ej: Baño, Siesta...\"\r\n",
+        "ReplacementContent": "                                placeholder={t('routine_block_placeholder')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 171,
+        "EndLine": 171,
+        "TargetContent": "                        Añadir Bloque\r\n",
+        "ReplacementContent": "                        {t('routine_add_block_btn')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 184,
+        "EndLine": 184,
+        "TargetContent": "                        <p className=\"text-sm\">Configura tu día ideal.</p>\r\n",
+        "ReplacementContent": "                        <p className=\"text-sm\">{t('routine_welcome_desc')}</p>\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/SleepWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 7,
+        "EndLine": 7,
+        "TargetContent": "import { useLanguage } from '../../services/LanguageContext';\n",
+        "ReplacementContent": "import { useLanguage } from '../../services/LanguageContext';\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 9,
+        "EndLine": 9,
+        "TargetContent": "export const SleepDashboard: React.FC = () => {\n",
+        "ReplacementContent": "export const SleepDashboard: React.FC = () => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 102,
+        "EndLine": 102,
+        "TargetContent": "                    <h3 className=\"text-xl font-bold text-white font-['Outfit']\">Añadir Sueño Manual</h3>\n",
+        "ReplacementContent": "                    <h3 className=\"text-xl font-bold text-white font-['Outfit']\">{t('add_sleep_manual_title')}</h3>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 117,
+        "EndLine": 117,
+        "TargetContent": "                        <label className=\"text-xs font-bold text-slate-500 uppercase tracking-wider\">Inicio del sueño</label>\n",
+        "ReplacementContent": "                        <label className=\"text-xs font-bold text-slate-500 uppercase tracking-wider\">{t('sleep_start_label')}</label>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 127,
+        "EndLine": 127,
+        "TargetContent": "                        <label className=\"text-xs font-bold text-slate-500 uppercase tracking-wider\">Fin del sueño</label>\n",
+        "ReplacementContent": "                        <label className=\"text-xs font-bold text-slate-500 uppercase tracking-wider\">{t('sleep_end_label')}</label>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 159,
+        "EndLine": 159,
+        "TargetContent": "        { id: 'hunger', label: 'Hambre', icon: '🍼' },\n",
+        "ReplacementContent": "        { id: 'hunger', label: {t('wake_reason_hunger')}, icon: '🍼' },\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 160,
+        "EndLine": 160,
+        "TargetContent": "        { id: 'diaper', label: 'Pañal', icon: '💩' },\n",
+        "ReplacementContent": "        { id: 'diaper', label: {t('wake_reason_diaper')}, icon: '💩' },\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 163,
+        "EndLine": 163,
+        "TargetContent": "        { id: 'unknown', label: 'NS/NC', icon: '❓' }\n",
+        "ReplacementContent": "        { id: 'unknown', label: {t('wake_reason_unknown')}, icon: '❓' }\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 221,
+        "EndLine": 221,
+        "TargetContent": "        if(window.confirm(\"¿Seguro que quieres borrar este registro de sueño?\")) {\n",
+        "ReplacementContent": "        if(window.confirm({t('sleep_delete_confirm')})) {\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 233,
+        "EndLine": 233,
+        "TargetContent": "                label: 'Sueño'\n",
+        "ReplacementContent": "                label: {t('sleep_label')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 286,
+        "EndLine": 286,
+        "TargetContent": "                                Añadir Pasado\n",
+        "ReplacementContent": "                                {t('add_past_sleep_btn')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 322,
+        "EndLine": 322,
+        "TargetContent": "                        <h3 className=\"text-xl font-bold text-white mb-2 text-center\">¿Por qué se despertó?</h3>\n",
+        "ReplacementContent": "                        <h3 className=\"text-xl font-bold text-white mb-2 text-center\">{t('why_woke_up_question')}</h3>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 323,
+        "EndLine": 323,
+        "TargetContent": "                        <p className=\"text-xs text-slate-500 text-center mb-6\">Esto ayuda a entender sus patrones de sueño</p>\n",
+        "ReplacementContent": "                        <p className=\"text-xs text-slate-500 text-center mb-6\">{t('why_woke_up_desc')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 351,
+        "EndLine": 351,
+        "TargetContent": "                        <span className=\"text-[10px] text-slate-500 uppercase tracking-widest\">Cronología</span>\n",
+        "ReplacementContent": "                        <span className=\"text-[10px] text-slate-500 uppercase tracking-widest\">{t('sleep_timeline_label')}</span>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 366,
+        "EndLine": 366,
+        "TargetContent": "                        Tendencia (7 Días)\n",
+        "ReplacementContent": "                        {t('sleep_trend_7_days')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 414,
+        "EndLine": 414,
+        "TargetContent": "                                 <p className=\"text-slate-400 font-bold\">Sin registros de sueño</p>\n",
+        "ReplacementContent": "                                 <p className=\"text-slate-400 font-bold\">{t('no_sleep_records')}</p>\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/SolidsWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 5,
+        "EndLine": 5,
+        "TargetContent": "import { useBaby } from '../../services/BabyContext';\r\n",
+        "ReplacementContent": "import { useBaby } from '../../services/BabyContext';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 19,
+        "EndLine": 19,
+        "TargetContent": "export const SolidsDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const SolidsDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 11,
+        "EndLine": 11,
+        "TargetContent": "    { id: 'dairy', name: 'Lácteos', icon: MilkIcon },\r\n",
+        "ReplacementContent": "    { id: 'dairy', name: {t('solid_allergen_dairy')}, icon: MilkIcon },\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 102,
+        "EndLine": 102,
+        "TargetContent": "                    Rastreador de Alérgenos\r\n",
+        "ReplacementContent": "                    {t('allergens_tracker_title')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 185,
+        "EndLine": 185,
+        "TargetContent": "                        <label className=\"text-xs font-bold text-slate-500 uppercase tracking-widest block mb-4\">Reacción</label>\r\n",
+        "ReplacementContent": "                        <label className=\"text-xs font-bold text-slate-500 uppercase tracking-widest block mb-4\">{t('allergen_reaction_label')}</label>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 188,
+        "EndLine": 188,
+        "TargetContent": "                                { id: 'love', icon: '😋', label: 'Le encantó', color: 'bg-emerald-500/10 ring-emerald-500/50 text-emerald-200' },\r\n",
+        "ReplacementContent": "                                { id: 'love', icon: '😋', label: {t('allergen_reaction_loved')}, color: 'bg-emerald-500/10 ring-emerald-500/50 text-emerald-200' },\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 190,
+        "EndLine": 190,
+        "TargetContent": "                                { id: 'hate', icon: '🤢', label: 'Lo rechazó', color: 'bg-orange-500/10 ring-orange-500/50 text-orange-200' },\r\n",
+        "ReplacementContent": "                                { id: 'hate', icon: '🤢', label: {t('allergen_reaction_rejected')}, color: 'bg-orange-500/10 ring-orange-500/50 text-orange-200' },\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 191,
+        "EndLine": 191,
+        "TargetContent": "                                { id: 'allergy', icon: '🚨', label: 'Reacción Alérgica', color: 'bg-red-500/10 ring-red-500/50 text-red-200' }\r\n",
+        "ReplacementContent": "                                { id: 'allergy', icon: '🚨', label: {t('allergen_reaction_allergic')}, color: 'bg-red-500/10 ring-red-500/50 text-red-200' }\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 214,
+        "EndLine": 214,
+        "TargetContent": "                            placeholder=\"Cantidad, preparación...\"\r\n",
+        "ReplacementContent": "                            placeholder={t('allergen_details_placeholder')}\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/TeethingWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 6,
+        "EndLine": 6,
+        "TargetContent": "import { useBaby } from '../../services/BabyContext';\r\n",
+        "ReplacementContent": "import { useBaby } from '../../services/BabyContext';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 134,
+        "EndLine": 134,
+        "TargetContent": "export const TeethingDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const TeethingDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 297,
+        "EndLine": 297,
+        "TargetContent": "                        <span className=\"text-[10px] font-bold text-slate-500 uppercase mr-1\">Bebé:</span>\r\n",
+        "ReplacementContent": "                        <span className=\"text-[10px] font-bold text-slate-500 uppercase mr-1\">{t('baby_label')}</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 351,
+        "EndLine": 351,
+        "TargetContent": "                            <div className=\"absolute -bottom-10 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-600 tracking-widest uppercase\">Mandíbula</div>\r\n",
+        "ReplacementContent": "                            <div className=\"absolute -bottom-10 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-600 tracking-widest uppercase\">{t('jaw_label')}</div>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 400,
+        "EndLine": 400,
+        "TargetContent": "                            <p className=\"text-xs text-slate-400 uppercase tracking-wider\">{selectedTooth.jaw === 'upper' ? 'Superior' : 'Inferior'} · {selectedTooth.side === 'left' ? 'Izquierda' : 'Derecha'}</p>\r\n",
+        "ReplacementContent": "                            <p className=\"text-xs text-slate-400 uppercase tracking-wider\">{selectedTooth.jaw === 'upper' ? {t('jaw_upper')} : 'Inferior'} · {selectedTooth.side === 'left' ? 'Izquierda' : 'Derecha'}</p>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 400,
+        "EndLine": 400,
+        "TargetContent": "                            <p className=\"text-xs text-slate-400 uppercase tracking-wider\">{selectedTooth.jaw === 'upper' ? 'Superior' : 'Inferior'} · {selectedTooth.side === 'left' ? 'Izquierda' : 'Derecha'}</p>\r\n",
+        "ReplacementContent": "                            <p className=\"text-xs text-slate-400 uppercase tracking-wider\">{selectedTooth.jaw === 'upper' ? 'Superior' : {t('jaw_lower')}} · {selectedTooth.side === 'left' ? 'Izquierda' : 'Derecha'}</p>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 400,
+        "EndLine": 400,
+        "TargetContent": "                            <p className=\"text-xs text-slate-400 uppercase tracking-wider\">{selectedTooth.jaw === 'upper' ? 'Superior' : 'Inferior'} · {selectedTooth.side === 'left' ? 'Izquierda' : 'Derecha'}</p>\r\n",
+        "ReplacementContent": "                            <p className=\"text-xs text-slate-400 uppercase tracking-wider\">{selectedTooth.jaw === 'upper' ? 'Superior' : 'Inferior'} · {selectedTooth.side === 'left' ? {t('side_left')} : 'Derecha'}</p>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 400,
+        "EndLine": 400,
+        "TargetContent": "                            <p className=\"text-xs text-slate-400 uppercase tracking-wider\">{selectedTooth.jaw === 'upper' ? 'Superior' : 'Inferior'} · {selectedTooth.side === 'left' ? 'Izquierda' : 'Derecha'}</p>\r\n",
+        "ReplacementContent": "                            <p className=\"text-xs text-slate-400 uppercase tracking-wider\">{selectedTooth.jaw === 'upper' ? 'Superior' : 'Inferior'} · {selectedTooth.side === 'left' ? 'Izquierda' : {t('side_right')}}</p>\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/tools/VaccinesWidget.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 5,
+        "EndLine": 5,
+        "TargetContent": "import { useBaby } from '../../services/BabyContext';\r\n",
+        "ReplacementContent": "import { useBaby } from '../../services/BabyContext';\r\nimport { useLanguage } from '../../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 32,
+        "EndLine": 32,
+        "TargetContent": "export const VaccinesDashboard: React.FC = () => {\r\n",
+        "ReplacementContent": "export const VaccinesDashboard: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 62,
+        "EndLine": 62,
+        "TargetContent": "                        <Calendar size={8} /> Próx: {next.id.match(/^(\\d+)m/)?.[1]}m\r\n",
+        "ReplacementContent": "                        <Calendar size={8} /> {t('next_vaccine_abbreviation')} {next.id.match(/^(\\d+)m/)?.[1]}m\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 130,
+        "EndLine": 130,
+        "TargetContent": "                        <span className=\"text-[10px] font-bold text-slate-500 uppercase mr-1\">Bebé:</span>\r\n",
+        "ReplacementContent": "                        <span className=\"text-[10px] font-bold text-slate-500 uppercase mr-1\">{t('baby_label')}</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 175,
+        "EndLine": 175,
+        "TargetContent": "                            <label className=\"text-[10px] uppercase text-slate-500 font-bold mb-1 block\">Fecha de administración</label>\r\n",
+        "ReplacementContent": "                            <label className=\"text-[10px] uppercase text-slate-500 font-bold mb-1 block\">{t('vaccine_administration_date')}</label>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 259,
+        "EndLine": 259,
+        "TargetContent": "                                            if (confirm('¿Eliminar registro?')) removeLog(l => l.timestamp === log.timestamp);\r\n",
+        "ReplacementContent": "                                            if (confirm({t('vaccine_delete_confirm')})) removeLog(l => l.timestamp === log.timestamp);\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/SleepView.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 4,
+        "EndLine": 4,
+        "TargetContent": "import { useLanguage } from '../services/LanguageContext';\n",
+        "ReplacementContent": "import { useLanguage } from '../services/LanguageContext';\nimport { useLanguage } from '../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 6,
+        "EndLine": 6,
+        "TargetContent": "export const SleepView: React.FC = () => {\n",
+        "ReplacementContent": "export const SleepView: React.FC = () => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 172,
+        "EndLine": 172,
+        "TargetContent": "                            <p className=\"text-[10px] text-slate-400 uppercase tracking-wide\">Técnicas de consuelo</p>\n",
+        "ReplacementContent": "                            <p className=\"text-[10px] text-slate-400 uppercase tracking-wide\">{t('soothing_techniques_title')}</p>\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/StatsView.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 7,
+        "EndLine": 7,
+        "TargetContent": "import { BottleLog, SleepLog, DiaperLog, GrowthLog, BreastfeedingLog } from './tools/types';\r\n",
+        "ReplacementContent": "import { BottleLog, SleepLog, DiaperLog, GrowthLog, BreastfeedingLog } from './tools/types';\r\nimport { useLanguage } from '../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 13,
+        "EndLine": 13,
+        "TargetContent": "export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {\r\n",
+        "ReplacementContent": "export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 115,
+        "EndLine": 115,
+        "TargetContent": "                                <span className=\"text-[10px] font-bold text-blue-200 uppercase opacity-60\">Biberón</span>\r\n",
+        "ReplacementContent": "                                <span className=\"text-[10px] font-bold text-blue-200 uppercase opacity-60\">{t('bottle_label')}</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 129,
+        "EndLine": 129,
+        "TargetContent": "                        Sonidos y Relajación\r\n",
+        "ReplacementContent": "                        {t('sounds_and_relaxation_title')}\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/ToolsView.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 35,
+        "EndLine": 35,
+        "TargetContent": "import { RemindersDashboard, RemindersFull } from './tools/RemindersWidget';\r\n",
+        "ReplacementContent": "import { RemindersDashboard, RemindersFull } from './tools/RemindersWidget';\r\nimport { useLanguage } from '../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 60,
+        "EndLine": 60,
+        "TargetContent": "export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSettings }) => {\r\n",
+        "ReplacementContent": "export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSettings }) => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 131,
+        "EndLine": 131,
+        "TargetContent": "                                <p className=\"text-slate-400 text-lg mb-2\">Próximamente...</p>\r\n",
+        "ReplacementContent": "                                <p className=\"text-slate-400 text-lg mb-2\">{t('coming_soon_label')}</p>\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/App.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 428,
+        "EndLine": 428,
+        "TargetContent": "import { ErrorBoundary } from './components/ErrorBoundary';\n",
+        "ReplacementContent": "import { ErrorBoundary } from './components/ErrorBoundary';\nimport { useLanguage } from './services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 70,
+        "EndLine": 70,
+        "TargetContent": "                        showNotification(\"Permiso de notificaciones necesario para el reproductor\");\n",
+        "ReplacementContent": "                        showNotification({t('notification_permission_required')});\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 360,
+        "EndLine": 360,
+        "TargetContent": "                                <p className=\"text-slate-500 font-bold text-xs mb-2\">No hay sonidos activos</p>\n",
+        "ReplacementContent": "                                <p className=\"text-slate-500 font-bold text-xs mb-2\">{t('no_active_sounds')}</p>\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 365,
+        "EndLine": 365,
+        "TargetContent": "                                    Gestionar Sonidos\n",
+        "ReplacementContent": "                                    {t('manage_sounds_btn')}\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 432,
+        "EndLine": 432,
+        "TargetContent": "        <ErrorBoundary fallbackTitle=\"Error crítico de la App\">\n",
+        "ReplacementContent": "        <ErrorBoundary fallbackTitle={t('app_critical_error_title')}>\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/LegalModal.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 4,
+        "EndLine": 4,
+        "TargetContent": "import { useLanguage } from '../services/LanguageContext';\n",
+        "ReplacementContent": "import { useLanguage } from '../services/LanguageContext';\nimport { useLanguage } from '../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 11,
+        "EndLine": 11,
+        "TargetContent": "export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose }) => {\n",
+        "ReplacementContent": "export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose }) => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 73,
+        "EndLine": 73,
+        "TargetContent": "                    nanapp no se hace responsable del uso indebido de la aplicación. La supervisión parental es obligatoria en todo momento.\n",
+        "ReplacementContent": "                    {t('legal_disclaimer')}\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/ReloadPrompt.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 3,
+        "EndLine": 3,
+        "TargetContent": "import { RefreshCw, X } from 'lucide-react';\r\n",
+        "ReplacementContent": "import { RefreshCw, X } from 'lucide-react';\r\nimport { useLanguage } from '../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 5,
+        "EndLine": 5,
+        "TargetContent": "export const ReloadPrompt: React.FC = () => {\r\n",
+        "ReplacementContent": "export const ReloadPrompt: React.FC = () => {\r\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 32,
+        "EndLine": 32,
+        "TargetContent": "                            <span className=\"font-bold text-emerald-400\">¡App lista offline!</span>\r\n",
+        "ReplacementContent": "                            <span className=\"font-bold text-emerald-400\">{t('app_offline_ready')}</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 33,
+        "EndLine": 33,
+        "TargetContent": "                            <br /> Funciona sin internet.\r\n",
+        "ReplacementContent": "                            <br /> {t('app_offline_ready_desc')}\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 37,
+        "EndLine": 37,
+        "TargetContent": "                            <span className=\"font-bold text-indigo-400\">Nueva versión disponible</span>\r\n",
+        "ReplacementContent": "                            <span className=\"font-bold text-indigo-400\">{t('app_update_available')}</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 38,
+        "EndLine": 38,
+        "TargetContent": "                            <br /> <span className=\"text-xs text-slate-400\">Actualiza para ver el contenido nuevo.</span>\r\n",
+        "ReplacementContent": "                            <br /> <span className=\"text-xs text-slate-400\">{t('app_update_available_desc')}</span>\r\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 50,
+        "EndLine": 50,
+        "TargetContent": "                            Actualizar\r\n",
+        "ReplacementContent": "                            {t('update_btn')}\r\n",
+        "AllowMultiple": true
+      }
+    ]
+  },
+  {
+    "TargetFile": "c:/Users/Pablo/Desktop/nanapp/components/QuickLogFAB.tsx",
+    "Instruction": "Replace hardcoded strings with useLanguage translations",
+    "Description": "Replace hardcoded strings with useLanguage translations",
+    "ReplacementChunks": [
+      {
+        "StartLine": 6,
+        "EndLine": 6,
+        "TargetContent": "import { useBaby } from '../services/BabyContext';\n",
+        "ReplacementContent": "import { useBaby } from '../services/BabyContext';\nimport { useLanguage } from '../services/LanguageContext';\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 18,
+        "EndLine": 18,
+        "TargetContent": "export const QuickLogFAB: React.FC = () => {\n",
+        "ReplacementContent": "export const QuickLogFAB: React.FC = () => {\n  const { t } = useLanguage();\n",
+        "AllowMultiple": false
+      },
+      {
+        "StartLine": 38,
+        "EndLine": 38,
+        "TargetContent": "            label: 'Biberón registrado ✓',\n",
+        "ReplacementContent": "            label: {t('bottle_logged_success')},\n",
+        "AllowMultiple": true
+      },
+      {
+        "StartLine": 99,
+        "EndLine": 99,
+        "TargetContent": "                                Biberón\n",
+        "ReplacementContent": "                                {t('bottle_label')}\n",
+        "AllowMultiple": true
+      }
+    ]
+  }
+]

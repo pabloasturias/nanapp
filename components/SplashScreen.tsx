@@ -107,22 +107,7 @@ export const SplashScreen: React.FC<{ onComplete: () => void }> = ({ onComplete 
                     </motion.div>
 
                     <div className="text-center relative z-10">
-                        <motion.h1 
-                            variants={textVariants}
-                            initial="hidden"
-                            animate="visible"
-                            className="text-4xl font-bold text-white font-['Quicksand'] mb-2 tracking-tight drop-shadow-lg"
-                        >
-                            nanapp
-                        </motion.h1>
-                        <motion.p 
-                            variants={subtitleVariants}
-                            initial="hidden"
-                            animate="visible"
-                            className="text-[10px] font-medium uppercase text-orange-200/80 drop-shadow-md"
-                        >
-                            the sound of silence
-                        </motion.p>
+                        {/* Texto eliminado por petición de minimalismo absoluto */}
                     </div>
                 </motion.div>
             )}

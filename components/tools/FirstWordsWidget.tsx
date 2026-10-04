@@ -6,6 +6,7 @@ import { useLanguage } from '../../services/LanguageContext';
 import { FirstWordsLog } from './types';
 
 export const FirstWordsDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<FirstWordsLog>('first_words');
     const { activeBaby } = useBaby();
 
@@ -118,7 +119,7 @@ export const FirstWordsFull: React.FC<{ onClose: () => void }> = ({ onClose }) =
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1">
-                            <label className="text-[10px] font-bold text-slate-500 uppercase">Cómo lo dice</label>
+                            <label className="text-[10px] font-bold text-slate-500 uppercase">{t('how_it_says')}</label>
                             <input
                                 type="text"
                                 value={pronunciation}
@@ -182,8 +183,8 @@ export const FirstWordsFull: React.FC<{ onClose: () => void }> = ({ onClose }) =
                 {filteredLogs.length === 0 ? (
                     <div className="text-center py-20 opacity-30 flex flex-col items-center">
                         <Quote size={48} className="mb-4" />
-                        <p className="text-sm">Aún no hay palabras registradas.</p>
-                        <p className="text-xs mt-2">¡Apunta la primera!</p>
+                        <p className="text-sm">{t('no_words_recorded')}</p>
+                        <p className="text-xs mt-2">{t('record_first_word_prompt')}</p>
                     </div>
                 ) : (
                     filteredLogs.map((log, i) => (

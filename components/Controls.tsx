@@ -2,6 +2,7 @@
 import React from 'react';
 import { Play, Pause, Square, Plus, Minus, Clock } from 'lucide-react';
 import { useLanguage } from '../services/LanguageContext';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 
 interface ControlsProps {
   isPlaying: boolean;
@@ -39,16 +40,20 @@ export const Controls: React.FC<ControlsProps> = ({
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  const triggerHaptic = () => {
-    if (hapticsEnabled && navigator.vibrate) {
-        navigator.vibrate(10);
+  const triggerHaptic = async (style: ImpactStyle = ImpactStyle.Light) => {
+    if (hapticsEnabled) {
+      try {
+        await Haptics.impact({ style });
+      } catch (e) {
+        if (navigator.vibrate) navigator.vibrate(style === ImpactStyle.Heavy ? 20 : 10);
+      }
     }
   };
 
   const isCountingDown = isPlaying && timerRemaining !== null;
 
   const handleMainAction = () => {
-      triggerHaptic();
+      triggerHaptic(ImpactStyle.Heavy);
       if (isPlaying) {
           onPause();
       } else {
@@ -71,7 +76,7 @@ export const Controls: React.FC<ControlsProps> = ({
 
          <div className="flex items-center gap-4">
              <button 
-                onClick={() => { onAdjustTimer(-10); triggerHaptic(); }}
+                onClick={() => { triggerHaptic(ImpactStyle.Light); onAdjustTimer(-5); }}
                 disabled={timerDuration <= 10}
                 className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 text-slate-400 disabled:opacity-20 transition-all hover:bg-slate-700"
              >
@@ -95,7 +100,7 @@ export const Controls: React.FC<ControlsProps> = ({
              </button>
 
              <button 
-                onClick={() => { onAdjustTimer(10); triggerHaptic(); }}
+                onClick={() => { triggerHaptic(ImpactStyle.Light); onAdjustTimer(5); }}
                 className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 text-slate-400 transition-all hover:bg-slate-700"
              >
                 <Plus size={16} />

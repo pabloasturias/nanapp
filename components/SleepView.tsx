@@ -4,7 +4,7 @@ import { Moon, Thermometer, ShieldCheck, TrendingUp, Smile, Clock, Zap, Sun, Bra
 import { useLanguage } from '../services/LanguageContext';
 
 export const SleepView: React.FC = () => {
-    const { t } = useLanguage();
+  const { t } = useLanguage();
 
     return (
         <div className="flex-1 pb-8 px-1">
@@ -169,7 +169,7 @@ export const SleepView: React.FC = () => {
                         </div>
                         <div>
                             <h2 className="text-lg font-bold text-orange-50">{t('tips_grp_physical')}</h2>
-                            <p className="text-[10px] text-slate-400 uppercase tracking-wide">Técnicas de consuelo</p>
+                            <p className="text-[10px] text-slate-400 uppercase tracking-wide">{t('soothing_techniques_title')}</p>
                         </div>
                     </div>
                     <div className="space-y-4">

@@ -2,25 +2,29 @@ import React, { useState } from 'react';
 import { Droplets, Disc, Check, History, Clock, Trash2, PieChart, AlertTriangle } from 'lucide-react';
 import { useToolData } from '../../services/hooks/useToolData';
 import { DiaperLog } from './types';
+import { useLanguage } from '../../services/LanguageContext';
+import { useBaby } from '../../services/BabyContext';
 
-const STOOL_COLORS = [
+const getStoolColors = (t: any) => [
     { id: 'mustard', hex: '#EAB308', label: 'Mostaza' },
-    { id: 'brown', hex: '#854D0E', label: 'Marrón' },
+    { id: 'brown', hex: '#854D0E', label: t('diaper_color_brown') },
     { id: 'green', hex: '#22C55E', label: 'Verde' },
     { id: 'black', hex: '#171717', label: 'Negro' },
     { id: 'red', hex: '#EF4444', label: 'Rojo' },
     { id: 'white', hex: '#F5F5F5', label: 'Blanco' },
 ];
 
-const STOOL_TEXTURES = [
-    { id: 'liquid', label: 'Líquida', icon: '💧' },
-    { id: 'soft', label: 'Pastosa', icon: '☁️' },
+const getStoolTextures = (t: any) => [
+    { id: 'liquid', label: t('diaper_texture_liquid'), icon: '💧' },
+    { id: 'soft', label: t('diaper_texture_soft'), icon: '☁️' },
     { id: 'hard', label: 'Dura', icon: '🪨' },
 ];
 
 export const DiaperDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { getLatestLog, logs } = useToolData<DiaperLog>('diapers');
     const latest = getLatestLog();
+    const STOOL_COLORS = getStoolColors(t);
 
     const lastWet = logs.find(l => l.type === 'wet' || l.type === 'mixed');
     const hoursSinceWet = lastWet ? (Date.now() - lastWet.timestamp) / 3600000 : 24;
@@ -37,7 +41,7 @@ export const DiaperDashboard: React.FC = () => {
     };
 
     const typeLabel = {
-        wet: 'Pí',
+        wet: t('diaper_type_wet'),
         dirty: 'Caca',
         mixed: 'Ambos'
     }[latest.type];
@@ -52,7 +56,7 @@ export const DiaperDashboard: React.FC = () => {
                         <span className="w-2 h-2 rounded-full inline-block ml-1" style={{ backgroundColor: STOOL_COLORS.find(c => c.id === latest.color)?.hex || 'white' }}></span>
                     )}
                 </span>
-                {isDehydrated && <span className="text-[8px] font-black bg-red-500/20 text-red-300 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">¡Beber!</span>}
+                {isDehydrated && <span className="text-[8px] font-black bg-red-500/20 text-red-300 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">{t('hydration_alert_badge')}</span>}
             </div>
             <span className="text-[10px] opacity-70">
                 Hace {timeSince(latest.timestamp)}
@@ -62,10 +66,22 @@ export const DiaperDashboard: React.FC = () => {
 };
 
 export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
+    const { activeBaby } = useBaby();
     const { addLog, getLogsByDate, removeLog, logs } = useToolData<DiaperLog>('diapers');
+    const STOOL_COLORS = getStoolColors(t);
+    const STOOL_TEXTURES = getStoolTextures(t);
     const [selectedType, setSelectedType] = useState<DiaperLog['type'] | null>(null);
     const [selectedColor, setSelectedColor] = useState<string | null>(null);
     const [selectedTexture, setSelectedTexture] = useState<string | null>(null);
+
+    const handleQuickLog = (type: DiaperLog['type']) => {
+        addLog({
+            type
+        });
+        if (navigator.vibrate) navigator.vibrate(50);
+        onClose();
+    };
 
     const lastWet = logs.find(l => l.type === 'wet' || l.type === 'mixed');
     const hoursSinceWet = lastWet ? (Date.now() - lastWet.timestamp) / 3600000 : 24;
@@ -86,7 +102,7 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     };
 
     const handleDelete = (timestamp: number) => {
-        if (window.confirm("¿Seguro que quieres borrar este registro?")) {
+        if (window.confirm(t('diaper_delete_confirm'))) {
             removeLog((l) => l.timestamp === timestamp);
         }
     };
@@ -99,7 +115,32 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     return (
         <div className="flex flex-col h-full bg-slate-950 p-6 overflow-y-auto">
-            <h2 className="text-xl font-bold text-amber-50 mb-6 text-center font-['Outfit']">Nuevo Pañal</h2>
+            <h2 className="text-xl font-bold text-amber-50 mb-6 text-center font-['Outfit']">{t('new_diaper_title')}</h2>
+
+            {/* Quick Log Shortcuts */}
+            <div className="bg-slate-900 border border-white/5 rounded-3xl p-4 mb-6 space-y-3">
+                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest text-center">{t('quick_log_subtitle')}</p>
+                <div className="flex gap-2">
+                    <button 
+                        onClick={() => handleQuickLog('wet')}
+                        className="flex-1 py-3 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 rounded-2xl text-xs font-black text-blue-200 uppercase tracking-wide active:scale-95 transition-all"
+                    >
+                        {t('quick_wet_btn')}
+                    </button>
+                    <button 
+                        onClick={() => handleQuickLog('dirty')}
+                        className="flex-1 py-3 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/30 rounded-2xl text-xs font-black text-amber-200 uppercase tracking-wide active:scale-95 transition-all"
+                    >
+                        {t('quick_dirty_btn')}
+                    </button>
+                    <button 
+                        onClick={() => handleQuickLog('mixed')}
+                        className="flex-1 py-3 bg-orange-600/20 hover:bg-orange-600/30 border border-orange-500/30 rounded-2xl text-xs font-black text-orange-200 uppercase tracking-wide active:scale-95 transition-all"
+                    >
+                        🌀 Ambos
+                    </button>
+                </div>
+            </div>
 
             {/* Type Selection */}
             <div className="grid grid-cols-3 gap-4 mb-8">
@@ -205,7 +246,7 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         <AlertTriangle size={20} />
                     </div>
                     <div>
-                        <p className="text-xs font-bold text-red-200">Alerta de Hidratación</p>
+                        <p className="text-xs font-bold text-red-200">{t('hydration_alert_title')}</p>
                         <p className="text-[10px] text-red-400/80 leading-tight">Han pasado {Math.round(hoursSinceWet)}h sin un pañal húmedo. Asegúrate de que {activeBaby?.name || 'el bebé'} esté tomando suficiente líquido.</p>
                     </div>
                 </div>
@@ -229,7 +270,7 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     <div className="flex-1 bg-slate-900/50 rounded-2xl p-4 flex items-center justify-between border border-white/5">
                         <div className="flex items-center gap-2">
                             <Droplets size={16} className="text-blue-400" />
-                            <span className="text-sm font-bold text-slate-300">Pí Hoy</span>
+                            <span className="text-sm font-bold text-slate-300">{t('wet_today_label')}</span>
                         </div>
                         <span className="text-xl font-bold text-blue-400">{wetCount}</span>
                     </div>
@@ -255,8 +296,8 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mb-4">
                                 <Check size={32} className="text-slate-500" />
                             </div>
-                            <p className="text-slate-400 font-bold">Sin cambios de pañal aún</p>
-                            <p className="text-xs text-slate-500 mt-1">El bebé está limpio por ahora</p>
+                            <p className="text-slate-400 font-bold">{t('no_diapers_logged')}</p>
+                            <p className="text-xs text-slate-500 mt-1">{t('baby_clean_desc')}</p>
                         </div>
                     ) : (
                         history.map((log, i) => (
@@ -267,7 +308,7 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                     </div>
                                     <div>
                                         <span className="text-sm font-bold text-slate-200 capitalize flex items-center gap-2">
-                                            {log.type === 'mixed' ? 'Ambos' : (log.type === 'wet' ? 'Pí' : 'Caca')}
+                                            {log.type === 'mixed' ? t('diaper_type_mixed') : (log.type === 'wet' ? 'Pí' : 'Caca')}
                                             {log.color && (
                                                 <span
                                                     className="w-3 h-3 rounded-full border border-white/20 shadow-sm"

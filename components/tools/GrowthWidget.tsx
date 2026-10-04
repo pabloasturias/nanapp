@@ -10,6 +10,7 @@ import { GrowthChart } from './visualizations/GrowthChart';
 
 // 1. Dashboard Widget (Small Card)
 export const GrowthDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { activeBaby } = useBaby();
     const { logs } = useToolData<GrowthLog>('growth');
 
@@ -44,9 +45,6 @@ export const GrowthDashboard: React.FC = () => {
                         <span className="text-sm font-bold text-emerald-200 leading-none">{latest.weightKg}<span className="text-[10px]">kg</span></span>
                     </div>
                 )}
-                <div className="bg-slate-800/80 px-1.5 py-0.5 rounded text-[9px] font-black text-slate-400 border border-white/5 uppercase">
-                    P50
-                </div>
             </div>
             <span className="text-[9px] text-slate-500 mt-1">
                 {new Date(latest.timestamp).toLocaleDateString()}
@@ -57,6 +55,7 @@ export const GrowthDashboard: React.FC = () => {
 
 // 2. Inline Baby Creator (Onboarding)
 const CreateBabyForm: React.FC<{ onSave: (b: Omit<BabyProfile, 'id'>) => void }> = ({ onSave }) => {
+    const { t } = useLanguage();
     const [name, setName] = useState('');
     const [date, setDate] = useState('');
     const [gender, setGender] = useState<'boy' | 'girl'>('boy');
@@ -73,8 +72,8 @@ const CreateBabyForm: React.FC<{ onSave: (b: Omit<BabyProfile, 'id'>) => void }>
                 <Baby size={40} />
             </div>
             <div>
-                <h3 className="text-xl font-bold text-white mb-2">¡Bienvenido!</h3>
-                <p className="text-sm text-slate-400 max-w-xs mx-auto">Para comenzar a registrar el crecimiento, crea el perfil de tu bebé.</p>
+                <h3 className="text-xl font-bold text-white mb-2">{t('growth_welcome_title')}</h3>
+                <p className="text-sm text-slate-400 max-w-xs mx-auto">{t('growth_welcome_desc')}</p>
             </div>
 
             <div className="w-full max-w-xs space-y-3 text-left">
@@ -104,13 +103,13 @@ const CreateBabyForm: React.FC<{ onSave: (b: Omit<BabyProfile, 'id'>) => void }>
                             onClick={() => setGender('boy')}
                             className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${gender === 'boy' ? 'bg-blue-500 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
                         >
-                            Niño
+                            {t('baby_gender_boy')}
                         </button>
                         <button
                             onClick={() => setGender('girl')}
                             className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${gender === 'girl' ? 'bg-pink-500 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
                         >
-                            Niña
+                            {t('baby_gender_girl')}
                         </button>
                     </div>
                 </div>
@@ -129,6 +128,7 @@ const CreateBabyForm: React.FC<{ onSave: (b: Omit<BabyProfile, 'id'>) => void }>
 
 // 3. Main Full View
 export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => void }> = ({ onClose, onOpenSettings }) => {
+    const { t } = useLanguage();
     const { addLog, logs, removeLog } = useToolData<GrowthLog>('growth');
     const { babies, activeBaby, setActiveBabyId, addBaby, updateBaby } = useBaby();
 
@@ -220,7 +220,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                     <div className="flex bg-slate-800/80 p-1 rounded-xl w-full mr-2 overflow-x-auto no-scrollbar">
                         <button onClick={() => setTab('weight')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'weight' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>Peso</button>
                         <button onClick={() => setTab('height')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'height' ? 'bg-teal-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>Altura</button>
-                        <button onClick={() => setTab('head')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'head' ? 'bg-cyan-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>Perímetro</button>
+                        <button onClick={() => setTab('head')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'head' ? 'bg-cyan-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>{t('head_circumference_tab')}</button>
                         <button onClick={() => setTab('all')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'all' ? 'bg-indigo-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>Todos</button>
                     </div>
 
@@ -281,7 +281,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                     <input type="number" inputMode="decimal" placeholder="0" value={formHeight} onChange={e => setFormHeight(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-teal-500 font-mono text-center" />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-bold text-cyan-500 uppercase">Perím. (cm)</label>
+                                    <label className="text-[10px] font-bold text-cyan-500 uppercase">{t('head_circumference_unit')}</label>
                                     <input type="number" inputMode="decimal" placeholder="0" value={formHead} onChange={e => setFormHead(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-cyan-500 font-mono text-center" />
                                 </div>
                             </div>
@@ -310,7 +310,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                         chartType === 'height' ? 'text-teal-400' : 'text-cyan-400'
                                         }`}>
                                         {chartType === 'weight' ? 'Peso (kg)' :
-                                            chartType === 'height' ? 'Altura (cm)' : 'Perímetro Craneal (cm)'}
+                                            chartType === 'height' ? t('growth_chart_height') : 'Perímetro Craneal (cm)'}
                                     </h4>
                                 </div>
                                 <GrowthChart
@@ -333,7 +333,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
 
                     {filteredLogs.length === 0 ? (
                         <div className="py-8 text-center border-2 border-dashed border-slate-800 rounded-2xl">
-                            <p className="text-sm text-slate-500 font-medium">No hay registros aún</p>
+                            <p className="text-sm text-slate-500 font-medium">{t('no_growth_records')}</p>
                         </div>
                     ) : (
                         [...filteredLogs].reverse().map((log) => (
@@ -362,8 +362,6 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                             {new Date(log.timestamp).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}
                                         </span>
                                         <div className="flex items-center gap-1.5 mt-1">
-                                            <span className="text-[9px] font-black bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded uppercase tracking-tighter">Percentil 50</span>
-                                            <span className="text-[9px] font-bold text-emerald-500 flex items-center gap-1"><Check size={8} /> Óptimo</span>
                                             {(() => {
                                                 const currentIdx = filteredLogs.findIndex(l => l.timestamp === log.timestamp);
                                                 if (currentIdx > 0) {
@@ -373,10 +371,9 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                                         const isIncrease = parseFloat(diff) >= 0;
                                                         return (
                                                             <>
-                                                                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${isIncrease ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
+                                                                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300`}>
                                                                     {isIncrease ? '+' : ''}{diff}kg
                                                                 </span>
-                                                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{t('tool_growth_optimal')}</span>
                                                             </>
                                                         );
                                                     }

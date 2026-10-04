@@ -1,3 +1,4 @@
+import { NativeStorage } from './StorageService';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface BabyProfile {
@@ -29,8 +30,8 @@ export const BabyProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Load from local storage on mount
     useEffect(() => {
         try {
-            const savedBabies = localStorage.getItem('nanapp_babies');
-            const savedActiveId = localStorage.getItem('nanapp_active_baby');
+            const savedBabies = NativeStorage.getItem('nanapp_babies');
+            const savedActiveId = NativeStorage.getItem('nanapp_active_baby');
 
             if (savedBabies) {
                 const parsed = JSON.parse(savedBabies);
@@ -57,10 +58,10 @@ export const BabyProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Persist changes
     useEffect(() => {
         if (babies.length > 0) {
-            localStorage.setItem('nanapp_babies', JSON.stringify(babies));
+            NativeStorage.setItem('nanapp_babies', JSON.stringify(babies));
         }
         if (activeBabyId) {
-            localStorage.setItem('nanapp_active_baby', activeBabyId);
+            NativeStorage.setItem('nanapp_active_baby', activeBabyId);
         }
     }, [babies, activeBabyId]);
 

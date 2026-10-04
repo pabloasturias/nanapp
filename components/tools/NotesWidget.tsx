@@ -1,9 +1,12 @@
+import { NativeStorage } from '../../services/StorageService';
 import React, { useState } from 'react';
 import { FileText, Plus, Save, Trash2, Tag, Mic, AlertCircle, HelpCircle, CheckCircle, Pin } from 'lucide-react';
 import { useToolData } from '../../services/hooks/useToolData';
 import { NoteLog } from './types';
+import { useLanguage } from '../../services/LanguageContext';
 
 export const NotesDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { getLatestLog } = useToolData<NoteLog>('pediatrician_notes');
     const latest = getLatestLog();
 
@@ -22,6 +25,7 @@ export const NotesDashboard: React.FC = () => {
 };
 
 export const NotesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const { logs, addLog, removeLog } = useToolData<NoteLog>('pediatrician_notes');
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
@@ -31,8 +35,8 @@ export const NotesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const CATEGORIES = [
         { id: 'general', label: 'General', color: 'bg-slate-500', icon: FileText },
         { id: 'doubt', label: 'Duda', color: 'bg-amber-500', icon: HelpCircle },
-        { id: 'symptom', label: 'Síntoma', color: 'bg-rose-500', icon: AlertCircle },
-        { id: 'instruction', label: 'Instrucción', color: 'bg-emerald-500', icon: CheckCircle }
+        { id: 'symptom', label: t('notes_type_symptom'), color: 'bg-rose-500', icon: AlertCircle },
+        { id: 'instruction', label: t('notes_type_instruction'), color: 'bg-emerald-500', icon: CheckCircle }
     ];
 
     const handleSave = () => {
@@ -72,7 +76,7 @@ export const NotesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <div className="flex-1 flex flex-col p-4 overflow-y-auto">
                     <input
                         className="bg-transparent text-xl font-bold text-white placeholder-slate-500 mb-4 focus:outline-none border-b border-transparent focus:border-slate-800 pb-2 transition-colors"
-                        placeholder="Título (Opcional)"
+                        placeholder={t('notes_title_optional_placeholder')}
                         value={title}
                         onChange={e => setTitle(e.target.value)}
                         autoFocus
@@ -97,7 +101,7 @@ export const NotesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
                     <textarea
                         className="flex-1 bg-transparent text-lg text-slate-300 placeholder-slate-600 focus:outline-none resize-none leading-relaxed"
-                        placeholder="Escribe aquí los apuntes del pediatra..."
+                        placeholder={t('notes_content_placeholder')}
                         value={content}
                         onChange={e => setContent(e.target.value)}
                     />
@@ -141,14 +145,14 @@ export const NotesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             <div className="flex justify-between items-start">
                                 <h4 className="font-bold text-slate-200 text-lg flex items-center gap-2">
                                     {(log as any).pinned && <Pin size={12} className="text-blue-400 fill-blue-400" />}
-                                    {log.title || 'Sin título'}
+                                    {log.title || t('notes_untitled')}
                                 </h4>
                                 <div className="flex items-center gap-2">
                                     <span className="text-[10px] text-slate-500 uppercase tracking-wider">{new Date(log.timestamp).toLocaleDateString()}</span>
                                     <button
                                         onClick={() => {
                                             const newLogs = logs.map(l => l.timestamp === log.timestamp ? { ...l, pinned: !(l as any).pinned } : l);
-                                            localStorage.setItem('nanapp_pediatrician_notes', JSON.stringify(newLogs));
+                                            NativeStorage.setItem('nanapp_pediatrician_notes', JSON.stringify(newLogs));
                                             window.location.reload(); // Simple state force for this logic
                                         }}
                                         className={`p-1 rounded hover:bg-white/5 transition-colors ${(log as any).pinned ? 'text-blue-400' : 'text-slate-600'}`}
@@ -157,7 +161,7 @@ export const NotesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                     </button>
                                     <button
                                         onClick={() => {
-                                            if (confirm('¿Eliminar esta nota?')) removeLog(l => l.timestamp === log.timestamp);
+                                            if (confirm(t('delete_note_confirm'))) removeLog(l => l.timestamp === log.timestamp);
                                         }}
                                         className="text-slate-600 hover:text-rose-500 p-1 transition-opacity"
                                     >

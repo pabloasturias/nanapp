@@ -1,3 +1,4 @@
+import { NativeStorage } from '../StorageService';
 import { useState, useCallback } from 'react';
 import { ToolId } from '../../components/tools/types';
 
@@ -6,7 +7,7 @@ export const useToolData = <T extends { timestamp: number }>(toolId: ToolId) => 
 
     const [logs, setLogs] = useState<T[]>(() => {
         try {
-            const saved = localStorage.getItem(STORAGE_KEY);
+            const saved = NativeStorage.getItem(STORAGE_KEY);
             if (saved) {
                 const parsed = JSON.parse(saved);
                 if (Array.isArray(parsed)) {
@@ -29,7 +30,7 @@ export const useToolData = <T extends { timestamp: number }>(toolId: ToolId) => 
 
             // Prepend new log (newest first)
             const updated = [logEntry, ...prev];
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            NativeStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
             window.dispatchEvent(new CustomEvent('nanapp_data_changed', { detail: { toolId } }));
             return updated;
         });
@@ -50,7 +51,7 @@ export const useToolData = <T extends { timestamp: number }>(toolId: ToolId) => 
             if (prev.length === 0) return prev;
             const newLogs = [...prev];
             newLogs[0] = { ...newLogs[0], ...updates };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(newLogs));
+            NativeStorage.setItem(STORAGE_KEY, JSON.stringify(newLogs));
             return newLogs;
         });
     }, [STORAGE_KEY]);
@@ -62,7 +63,7 @@ export const useToolData = <T extends { timestamp: number }>(toolId: ToolId) => 
 
             const newLogs = [...prev];
             newLogs[index] = { ...newLogs[index], ...updates };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(newLogs));
+            NativeStorage.setItem(STORAGE_KEY, JSON.stringify(newLogs));
             return newLogs;
         });
     }, [STORAGE_KEY]);
@@ -71,7 +72,7 @@ export const useToolData = <T extends { timestamp: number }>(toolId: ToolId) => 
     const removeLog = useCallback((predicate: (log: T) => boolean) => {
         setLogs(prev => {
             const updated = prev.filter(log => !predicate(log));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            NativeStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
             window.dispatchEvent(new CustomEvent('nanapp_data_changed', { detail: { toolId } }));
             return updated;
         });

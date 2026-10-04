@@ -132,6 +132,7 @@ const VisualTooth: React.FC<{
 };
 
 export const TeethingDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<TeethingLog>('teething');
     const { activeBaby } = useBaby();
 
@@ -294,7 +295,7 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
             <div className="bg-slate-900/95 backdrop-blur-md border-b border-white/5 pb-2 sticky top-0 z-30 shadow-md">
                 <div className="px-4 py-3 overflow-x-auto no-scrollbar">
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase mr-1">Bebé:</span>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase mr-1">{t('baby_label')}</span>
                         {babies.map(baby => (
                             <button
                                 key={baby.id}
@@ -348,7 +349,7 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
 
                         {/* Lower Arch */}
                         <div className="relative">
-                            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-600 tracking-widest uppercase">Mandíbula</div>
+                            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-600 tracking-widest uppercase">{t('jaw_label')}</div>
                             <div className="flex justify-center gap-1.5 items-start rounded-t-[4rem] px-8 pt-4">
                                 <div className="flex gap-1.5 items-start -translate-y-2">
                                     {lowerRight.map(t => (
@@ -397,7 +398,7 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
                     <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-xs shadow-2xl space-y-4">
                         <div className="text-center">
                             <h3 className="text-lg font-bold text-white mb-1">{selectedTooth.label}</h3>
-                            <p className="text-xs text-slate-400 uppercase tracking-wider">{selectedTooth.jaw === 'upper' ? 'Superior' : 'Inferior'} · {selectedTooth.side === 'left' ? 'Izquierda' : 'Derecha'}</p>
+                            <p className="text-xs text-slate-400 uppercase tracking-wider">{selectedTooth.jaw === 'upper' ? t('jaw_upper') : 'Inferior'} · {selectedTooth.side === 'left' ? 'Izquierda' : 'Derecha'}</p>
                         </div>
 
                         <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50 flex flex-col gap-3">

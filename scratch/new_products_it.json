@@ -1,0 +1,752 @@
+[
+    {
+        "id": 200,
+        "name": "FridaBaby Windi",
+        "category": "health",
+        "subcategory": "0-3m",
+        "shortDesc": "Soluzione naturale e istantanea per coliche e gas.",
+        "longDesc": "Piccoli tubicini monouso progettati da gastroenterologi pediatrici per alleviare gas e coliche del bambino in modo sicuro e immediato.",
+        "features": [
+            "Sollievo immediato",
+            "Progettato da pediatri",
+            "Tappo di sicurezza",
+            "Monouso"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=FridaBaby+Windi&tag=100bcb-21"
+    },
+    {
+        "id": 201,
+        "name": "Vaschetta Shnuggle",
+        "category": "hygiene",
+        "subcategory": "0-3m",
+        "shortDesc": "Vaschetta ergonomica per un bagnetto sicuro e senza stress.",
+        "longDesc": "La sua forma unica mantiene il bambino in posizione verticale e sicura, impedendogli di scivolare e lasciando ai genitori entrambe le mani libere per lavarlo.",
+        "features": [
+            "Schienale in schiuma",
+            "Blocco di sicurezza inferiore",
+            "Usa poca acqua",
+            "Base antiscivolo"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Bañera+Shnuggle&tag=100bcb-21"
+    },
+    {
+        "id": 202,
+        "name": "Crema Sudocrem",
+        "category": "hygiene",
+        "subcategory": "0-3m",
+        "shortDesc": "Crema curativa antisettica leader per l'eritema da pannolino.",
+        "longDesc": "Lenisce, guarisce e protegge la pelle delicata del bambino. Forma una barriera protettiva contro gli agenti irritanti mentre i suoi ingredienti agiscono sulla pelle irritata.",
+        "features": [
+            "Azione antisettica",
+            "Barriera idrorepellente",
+            "Lenisce gli arrossamenti",
+            "Comprovata formula classica"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Sudocrem+Crema&tag=100bcb-21"
+    },
+    {
+        "id": 203,
+        "name": "Tiralatte Elvie Pump",
+        "category": "mom",
+        "subcategory": "0-3m",
+        "shortDesc": "Tiralatte elettrico a mani libere intelligente e ultra silenzioso.",
+        "longDesc": "Si adatta perfettamente all'interno del reggiseno e non ha cavi o tubi. Ideale per le madri che hanno bisogno di estrarre il latte ovunque in modo discreto.",
+        "features": [
+            "Invisibile e discreto",
+            "Silenzioso",
+            "Controllo tramite app",
+            "Senza cavi né tubi"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Elvie+Pump&tag=100bcb-21"
+    },
+    {
+        "id": 204,
+        "name": "Coppette Assorbilatte Lansinoh",
+        "category": "mom",
+        "subcategory": "0-3m",
+        "shortDesc": "Coppette assorbilatte monouso super assorbenti.",
+        "longDesc": "Progettate per allontanare l'umidità dalla pelle e prevenire perdite. Ultra sottili ma altamente efficaci grazie al loro speciale polimero assorbente.",
+        "features": [
+            "Nucleo super assorbente",
+            "Ultra sottili",
+            "Strisce adesive antiscivolo",
+            "Confezionate singolarmente"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Discos+Absorbentes+Lansinoh&tag=100bcb-21"
+    },
+    {
+        "id": 205,
+        "name": "Biberon Anti-Colica Dr. Brown's",
+        "category": "health",
+        "subcategory": "0-3m",
+        "shortDesc": "Sistema di ventilazione interno che previene le coliche.",
+        "longDesc": "Il sistema brevettato rimuove l'aria dal latte, riducendo coliche, rigurgiti e gas. Clinicamente testato per migliorare il sonno del bambino.",
+        "features": [
+            "Sistema anticolica testato",
+            "Preserva le vitamine del latte",
+            "Flusso costante",
+            "Senza vuoto d'aria"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Dr+Browns+Anticolicos&tag=100bcb-21"
+    },
+    {
+        "id": 206,
+        "name": "Sterilizzatore Philips Avent",
+        "category": "hygiene",
+        "subcategory": "0-3m",
+        "shortDesc": "Sterilizzatore a vapore elettrico e veloce.",
+        "longDesc": "Uccide il 99,9% dei germi nocivi in soli 10 minuti con vapore naturale. Il suo design modulare si adatta a biberon, ciucci e accessori.",
+        "features": [
+            "Ciclo di 10 minuti",
+            "Spegnimento automatico",
+            "Design modulare spazioso",
+            "Sterilizzazione naturale"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Esterilizador+Philips+Avent&tag=100bcb-21"
+    },
+    {
+        "id": 207,
+        "name": "Cuscino Mimos Plagiocefalia",
+        "category": "health",
+        "subcategory": "0-3m",
+        "shortDesc": "Cuscino anatomico per prevenire e curare la sindrome della testa piatta.",
+        "longDesc": "Design certificato clinicamente per ridurre la pressione sulla testa del bambino, consentendo un corretto sviluppo cranico mentre dorme in sicurezza.",
+        "features": [
+            "Dispositivo medico di Classe I",
+            "Materiale tridimensionale 3D",
+            "Traspirante e sicuro",
+            "Lavabile in lavatrice"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Cojin+Mimos&tag=100bcb-21"
+    },
+    {
+        "id": 208,
+        "name": "Marsupio Ergobaby Omni 360",
+        "category": "travel",
+        "subcategory": "3-6m",
+        "shortDesc": "Marsupio ergonomico multiposizione per tutti i terreni.",
+        "longDesc": "Consente di portare il bambino in tutte le posizioni (anche rivolto in avanti) dalla nascita a 20 kg, senza bisogno di un cuscino riduttore.",
+        "features": [
+            "4 posizioni di trasporto",
+            "Supporto lombare extra",
+            "Dalla nascita",
+            "Cappuccio con protezione solare UV"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Ergobaby+Omni+360&tag=100bcb-21"
+    },
+    {
+        "id": 209,
+        "name": "Sdraietta BabyBjörn Bliss",
+        "category": "environment",
+        "subcategory": "0-3m",
+        "shortDesc": "Sdraietta ergonomica con dondolio naturale.",
+        "longDesc": "Non richiede batterie; dondola con i movimenti naturali del bambino. Offre un supporto adeguato per la testa e la schiena fin dal primo giorno.",
+        "features": [
+            "Dondolio naturale",
+            "Design ergonomico",
+            "Chiusura piatta",
+            "Tessuti sicuri Oeko-Tex"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Hamaca+BabyBjorn+Bliss&tag=100bcb-21"
+    },
+    {
+        "id": 210,
+        "name": "Seggiolino Auto Cybex Sirona",
+        "category": "travel",
+        "subcategory": "0-3m",
+        "shortDesc": "Massima sicurezza in senso contrario di marcia e rotazione a 360°.",
+        "longDesc": "Seggiolino auto con meccanismo di rotazione che facilita l'ingresso del bambino e consente di viaggiare contro il senso di marcia con i più alti standard di sicurezza i-Size.",
+        "features": [
+            "Rotazione a 360 gradi",
+            "Normativa i-Size",
+            "Protezione laterale L.S.P.",
+            "Contro il senso di marcia fino a 105 cm"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Cybex+Sirona&tag=100bcb-21"
+    },
+    {
+        "id": 211,
+        "name": "Specchietto Auto Royal Rascals",
+        "category": "travel",
+        "subcategory": "0-3m",
+        "shortDesc": "Specchietto infrangibile per vedere il bambino contro il senso di marcia.",
+        "longDesc": "Ampio angolo di visione e design infrangibile al 100% per garantire la sicurezza del bambino. Regolabile a 360 gradi per l'angolazione perfetta.",
+        "features": [
+            "Specchietto infrangibile",
+            "Rotazione a 360 gradi",
+            "Facile installazione",
+            "Grandi dimensioni"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Espejo+Coche+Bebe+Royal+Rascals&tag=100bcb-21"
+    },
+    {
+        "id": 212,
+        "name": "Seggiolone Stokke Tripp Trapp",
+        "category": "environment",
+        "subcategory": "6-9m",
+        "shortDesc": "La sedia che cresce con il bambino.",
+        "longDesc": "Iconico design norvegese che avvicina il bambino alla tavola di famiglia. Il suo poggiapiedi regolabile garantisce una postura ergonomica a qualsiasi età, anche da adulti.",
+        "features": [
+            "Evolutiva e regolabile",
+            "Legno di faggio europeo",
+            "Design senza tempo",
+            "Avvicina il bambino alla tavola"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Stokke+Tripp+Trapp&tag=100bcb-21"
+    },
+    {
+        "id": 213,
+        "name": "Tovaglietta in Silicone EZPZ",
+        "category": "hygiene",
+        "subcategory": "6-9m",
+        "shortDesc": "Tovaglietta e piatto integrato con ventosa.",
+        "longDesc": "Aderisce direttamente al tavolo per evitare fuoriuscite e piatti volanti. Incoraggia l'autosvezzamento (BLW) e l'alimentazione autonoma con scomparti divertenti.",
+        "features": [
+            "Piatto e tovaglietta 2 in 1",
+            "Forte aspirazione al tavolo",
+            "100% silicone alimentare",
+            "Lavabile in microonde e lavastoviglie"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=EZPZ+Happy+Mat&tag=100bcb-21"
+    },
+    {
+        "id": 214,
+        "name": "Bavaglini Impermeabili BabyBjörn",
+        "category": "hygiene",
+        "subcategory": "6-9m",
+        "shortDesc": "Bavaglini in plastica morbida con tasca raccoglibriciole.",
+        "longDesc": "Facili da pulire, ad asciugatura rapida e con un collo regolabile che non sfrega. La loro tasca profonda cattura il cibo che cade, risparmiando un sacco di pulizie.",
+        "features": [
+            "Tasca profonda",
+            "Facile da lavare e asciugare",
+            "Chiusura regolabile",
+            "Plastica senza BPA"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Babero+Babybjorn&tag=100bcb-21"
+    },
+    {
+        "id": 215,
+        "name": "Tazza Antigoccia Munchkin 360",
+        "category": "hygiene",
+        "subcategory": "6-9m",
+        "shortDesc": "La tazza che non versa e si prende cura dei denti.",
+        "longDesc": "Permette di bere da qualsiasi parte del bordo come una tazza normale, ma si sigilla automaticamente quando il bambino smette di bere. Consigliata dai dentisti.",
+        "features": [
+            "Senza beccucci né cannucce",
+            "Antigoccia a 360°",
+            "Facile da pulire",
+            "Supporta la salute dentale"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Munchkin+Miracle+360&tag=100bcb-21"
+    },
+    {
+        "id": 216,
+        "name": "Massaggiagengive Matchstick Monkey",
+        "category": "health",
+        "subcategory": "3-6m",
+        "shortDesc": "Divertente massaggiagengive in silicone che raggiunge i molari.",
+        "longDesc": "Progettato ergonomicamente per le mani dei più piccoli. Le sue trame alleviano il dolore e aiutano ad applicare il gel da dentizione in aree difficili.",
+        "features": [
+            "Trame lenitive",
+            "Raggiunge i molari",
+            "Silicone antimicrobico BioCote",
+            "Facile da afferrare"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Matchstick+Monkey&tag=100bcb-21"
+    },
+    {
+        "id": 217,
+        "name": "Palestra Piano Fisher-Price",
+        "category": "toys",
+        "subcategory": "0-3m",
+        "shortDesc": "Palestra di apprendimento con pianoforte a pedali.",
+        "longDesc": "Offre quattro modalità di gioco man mano che il bambino cresce. Il pianoforte si attiva calciando, sviluppando la relazione di causa ed effetto e rafforzando i muscoli.",
+        "features": [
+            "Pianoforte musicale rimovibile",
+            "Archi con giocattoli appesi",
+            "Tappeto morbido",
+            "4 modalità di gioco"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Gimnasio+Piano+Fisher+Price&tag=100bcb-21"
+    },
+    {
+        "id": 218,
+        "name": "Libro Morbido Taf Toys",
+        "category": "toys",
+        "subcategory": "0-3m",
+        "shortDesc": "Libro fronte-retro per stimolare la vista.",
+        "longDesc": "Progettato per i primi mesi. Un lato ad alto contrasto (bianco, nero, rosso) per i neonati e un lato colorato per quando la loro vista si sviluppa maggiormente.",
+        "features": [
+            "Doppio lato evolutivo",
+            "Alto contrasto visivo",
+            "Trame scricchiolanti",
+            "Sta in piedi da solo"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Libro+Taf+Toys&tag=100bcb-21"
+    },
+    {
+        "id": 219,
+        "name": "Palestra in Legno Lovevery",
+        "category": "toys",
+        "subcategory": "0-3m",
+        "shortDesc": "La palestra Montessori più completa ed estetica.",
+        "longDesc": "Sviluppata da esperti per offrire la giusta stimolazione senza opprimere. Legno sostenibile, accessori intercambiabili e una tenda per quando crescono.",
+        "features": [
+            "Design Montessori",
+            "Legno sostenibile",
+            "Si trasforma in tenda",
+            "Accessori basati sulle fasi di crescita"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Gimnasio+Lovevery&tag=100bcb-21"
+    },
+    {
+        "id": 220,
+        "name": "Box Gioco Dripex",
+        "category": "environment",
+        "subcategory": "6-9m",
+        "shortDesc": "Area sicura e spaziosa per giocare ed esplorare.",
+        "longDesc": "Pannelli modulari in plastica resistente e sicura che creano un'area chiusa in cui il bambino può giocare, gattonare e alzarsi senza rischi quando non puoi sorvegliarlo al 100%.",
+        "features": [
+            "Modulazione flessibile",
+            "Ventose antiscivolo",
+            "Chiusura di sicurezza",
+            "Pannello attività"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Parque+Dripex&tag=100bcb-21"
+    },
+    {
+        "id": 221,
+        "name": "Tappeto Puzzle Skip Hop",
+        "category": "environment",
+        "subcategory": "3-6m",
+        "shortDesc": "Pavimento in schiuma imbottita dal design moderno.",
+        "longDesc": "Pezzi di puzzle che puoi configurare su misura. Fornisce un'ammortizzazione perfetta per i primi gattonamenti e cadute, con uno stile che si adatta a qualsiasi soggiorno.",
+        "features": [
+            "Schiuma EVA sicura",
+            "Design geometrico moderno",
+            "Facile da pulire",
+            "Molteplici configurazioni"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Alfombra+Skip+Hop+Playspot&tag=100bcb-21"
+    },
+    {
+        "id": 222,
+        "name": "Baby Monitor Motorola MBP50",
+        "category": "environment",
+        "subcategory": "0-3m",
+        "shortDesc": "Video monitor con uno schermo gigante da 5 pollici.",
+        "longDesc": "Trasmissione crittografata senza Wi-Fi per la massima privacy. Dispone di visione notturna, panoramica e inclinazione a distanza e ninne nanne integrate per una maggiore tranquillità.",
+        "features": [
+            "Schermo da 5 pollici",
+            "Telecamera motorizzata (PTZ)",
+            "Visione notturna a infrarossi",
+            "Connessione privata sicura"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Motorola+MBP50&tag=100bcb-21"
+    },
+    {
+        "id": 223,
+        "name": "Luce Notturna Pabobo",
+        "category": "environment",
+        "subcategory": "0-3m",
+        "shortDesc": "Piccola luce da compagnia con sensore intelligente.",
+        "longDesc": "Si accende automaticamente al buio e regola la sua intensità. Emette una luce soffusa perfetta per rassicurare il bambino senza svegliarlo e consuma pochissima energia.",
+        "features": [
+            "Sensore di luce intelligente",
+            "Luce fredda a LED (non si scalda)",
+            "Lunga durata",
+            "Ideale per corridoi o stanze"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Pabobo+Luz+Noche&tag=100bcb-21"
+    },
+    {
+        "id": 224,
+        "name": "Proiettore di Stelle Chicco",
+        "category": "sleep",
+        "subcategory": "0-3m",
+        "shortDesc": "Rilassante cielo stellato e musica classica.",
+        "longDesc": "Crea un'atmosfera magica nella stanza. Proietta stelle colorate e suona melodie di Bach o Rossini per accompagnare il bambino nel mondo dei sogni.",
+        "features": [
+            "Proiezione multicolore",
+            "Sensore di pianto",
+            "Musica classica e suoni della natura",
+            "Peluche lavabile e rimovibile"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Proyector+Estrellas+Chicco&tag=100bcb-21"
+    },
+    {
+        "id": 225,
+        "name": "Sacco Nanna Ergobaby",
+        "category": "sleep",
+        "subcategory": "3-6m",
+        "shortDesc": "Sacco nanna di transizione con regolazioni sulle spalle.",
+        "longDesc": "Progettato in cotone traspirante ultra morbido. Il suo design consente la transizione dalla fasciatura al sacco nanna in modo naturale e sicuro, con una cerniera inferiore per facilitare i cambi.",
+        "features": [
+            "Cotone 100%",
+            "Cinghie regolabili",
+            "Cerniera bidirezionale",
+            "Facile adattamento"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Saco+Dormir+Ergobaby&tag=100bcb-21"
+    },
+    {
+        "id": 226,
+        "name": "Lettino da Viaggio Aeromoov",
+        "category": "travel",
+        "subcategory": "3-6m",
+        "shortDesc": "Lettino istantaneo ultraleggero da portare ovunque.",
+        "longDesc": "Si monta in soli 2 secondi. Pesa solo 5 kg e funge sia da lettino da viaggio che da box gioco sicuro, grazie ai suoi livelli regolabili e al materasso in poliuretano.",
+        "features": [
+            "Si monta in 2 secondi",
+            "Meno di 5 kg",
+            "Due livelli di altezza",
+            "Protezione UV integrata"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Aeromoov+Cuna&tag=100bcb-21"
+    },
+    {
+        "id": 227,
+        "name": "Zaino Fasciatoio Ruvalino",
+        "category": "travel",
+        "subcategory": "0-3m",
+        "shortDesc": "Borsa premaman a zaino spaziosa ed elegante.",
+        "longDesc": "Design unisex moderno con molti scomparti utili. Include tasche termiche per biberon e un distributore laterale di salviette per le emergenze.",
+        "features": [
+            "Design unisex e grande capacità",
+            "Tasche termiche",
+            "Apertura extra large",
+            "Fasciatoio incluso"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Mochila+Pañalera+Ruvalino&tag=100bcb-21"
+    },
+    {
+        "id": 228,
+        "name": "Fasciatoio Portatile Skip Hop",
+        "category": "travel",
+        "subcategory": "0-3m",
+        "shortDesc": "Stazione cambio compatta all-in-one.",
+        "longDesc": "Sembra un'elegante pochette ma si apre per rivelare un gigantesco fasciatoio imbottito. Perfetto per uscite veloci senza dover portare l'intera borsa dei pannolini.",
+        "features": [
+            "Cuscino imbottito per la testa",
+            "Tasca frontale in rete",
+            "Cinghia per passeggino",
+            "Facile da pulire"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Cambiador+Portatil+Skip+Hop&tag=100bcb-21"
+    },
+    {
+        "id": 229,
+        "name": "WaterWipes",
+        "category": "hygiene",
+        "subcategory": "0-3m",
+        "shortDesc": "Le salviettine per neonati più pure al mondo.",
+        "longDesc": "Contengono solo il 99,9% di acqua purificata e una goccia di estratto di frutta. Ideali per la pelle del neonato, iper sensibile o a tendenza atopica.",
+        "features": [
+            "99,9% di acqua",
+            "Zero sostanze chimiche nocive",
+            "Consigliate dalle ostetriche",
+            "Per pelli atopiche"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=WaterWipes&tag=100bcb-21"
+    },
+    {
+        "id": 230,
+        "name": "Spazzolino da Dito FridaBaby",
+        "category": "hygiene",
+        "subcategory": "3-6m",
+        "shortDesc": "Spazzolino da dito in silicone per massaggiare le gengive.",
+        "longDesc": "Design a doppia faccia che pulisce i primi denti e massaggia le gengive doloranti. Si adatta al dito dell'adulto per un controllo totale.",
+        "features": [
+            "100% silicone medicale",
+            "Pulizia a 360°",
+            "Supporto di conservazione sicuro",
+            "Ideale per la dentizione"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Cepillo+Dedo+Fridababy&tag=100bcb-21"
+    },
+    {
+        "id": 231,
+        "name": "Set Manicure Suavinex",
+        "category": "hygiene",
+        "subcategory": "0-3m",
+        "shortDesc": "Kit completo e sicuro per le unghie del bambino.",
+        "longDesc": "Include forbici a punta arrotondata, tagliaunghie ergonomico, lima delicata e pinzette, il tutto in un pratico astuccio perfetto per mantenere l'igiene senza paura di tagli.",
+        "features": [
+            "Forbici a punta smussata",
+            "Tagliaunghie adattato",
+            "Custodia per il trasporto",
+            "Acciaio inossidabile"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Set+Manicura+Suavinex&tag=100bcb-21"
+    },
+    {
+        "id": 232,
+        "name": "Termometro da Bagno Miniland",
+        "category": "hygiene",
+        "subcategory": "0-3m",
+        "shortDesc": "Sicurezza e divertimento all'ora del bagnetto.",
+        "longDesc": "Misura accuratamente la temperatura dell'acqua per evitare scottature o brividi, mentre galleggia e funge da divertente giocattolo per il bambino.",
+        "features": [
+            "Lettura digitale rapida",
+            "Allarme per acqua molto calda/fredda",
+            "Galleggiante e sommergibile",
+            "Utilizzabile anche come termometro ambiente"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Termometro+Baño+Miniland&tag=100bcb-21"
+    },
+    {
+        "id": 233,
+        "name": "Spugna Konjac Bebè",
+        "category": "hygiene",
+        "subcategory": "0-3m",
+        "shortDesc": "Spugna 100% naturale, vegetale e ultra morbida.",
+        "longDesc": "Derivata dalla radice di Konjac, è l'opzione più delicata per pulire la pelle del neonato. Trattiene l'acqua magnificamente ed equilibra il pH.",
+        "features": [
+            "100% naturale e biodegradabile",
+            "Extra morbidezza",
+            "Non necessita quasi di sapone",
+            "Asciugatura all'aria aperta"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Esponja+Konjac+Bebe&tag=100bcb-21"
+    },
+    {
+        "id": 234,
+        "name": "Detergente Delicato Mustela",
+        "category": "hygiene",
+        "subcategory": "0-3m",
+        "shortDesc": "Gel detergente delicato con avocado biologico.",
+        "longDesc": "Un classico nei corredini del bebè. Deterge efficacemente corpo e capelli rispettando il cuoio capelluto delicato del bambino, senza bruciare gli occhi e lasciando il suo profumo inconfondibile.",
+        "features": [
+            "Profumo iconico Mustela",
+            "Con avocado biologico",
+            "Non brucia gli occhi",
+            "Formula vegana"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Mustela+Gel+Champu&tag=100bcb-21"
+    },
+    {
+        "id": 235,
+        "name": "Lozione per il Corpo ISDIN Nutraisdin",
+        "category": "hygiene",
+        "subcategory": "0-3m",
+        "shortDesc": "Lozione idratante intensa a rapido assorbimento.",
+        "longDesc": "Appositamente formulata per proteggere e nutrire la pelle del bambino, rinforzandone la funzione barriera e fornendo estrema elasticità e morbidezza.",
+        "features": [
+            "Assorbimento immediato",
+            "Pro-Vitamina B5",
+            "Adatto da 0 mesi",
+            "Clinicamente testata"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=ISDIN+Nutraisdin+Locion&tag=100bcb-21"
+    },
+    {
+        "id": 236,
+        "name": "Assorbenti Post Parto Indasec",
+        "category": "mom",
+        "subcategory": "0-3m",
+        "shortDesc": "Massima assorbenza e comfort per i primi giorni.",
+        "longDesc": "Speciali per le lochiazioni post-partum. Realizzati in 100% puro cotone ipoallergenico che riduce il rischio di allergie o irritazioni sui punti o sull'episiotomia.",
+        "features": [
+            "100% Cotone traspirante",
+            "Elevata capacità di assorbimento",
+            "Morbida rete esterna",
+            "Aiuta a prevenire le infezioni"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Compresas+Postparto+Algodon&tag=100bcb-21"
+    },
+    {
+        "id": 237,
+        "name": "Mutandine Monouso Chicco",
+        "category": "mom",
+        "subcategory": "0-3m",
+        "shortDesc": "Intimo monouso in tessuto non tessuto.",
+        "longDesc": "Essenziali nella borsa per l'ospedale. Garantiscono una corretta traspirazione e si adattano ai grandi assorbenti post-partum senza stringere la zona addominale.",
+        "features": [
+            "Tessuto a rete elastico",
+            "Comode con i punti",
+            "Monouso e igieniche",
+            "Taglia unica adattabile"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Braguitas+Desechables+Chicco&tag=100bcb-21"
+    },
+    {
+        "id": 238,
+        "name": "Paracapezzoli Medela",
+        "category": "mom",
+        "subcategory": "0-3m",
+        "shortDesc": "Aiuto efficace per capezzoli piatti o ragadi.",
+        "longDesc": "Realizzati in silicone ultrasottile e inodore che consente il massimo contatto pelle a pelle, aiutando il bambino ad attaccarsi al seno in caso di difficoltà iniziali.",
+        "features": [
+            "Design sagomato per il contatto olfattivo",
+            "Silicone trasparente sottile",
+            "Custodia protettiva",
+            "Diverse taglie"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Pezoneras+Medela&tag=100bcb-21"
+    },
+    {
+        "id": 239,
+        "name": "Crema per Capezzoli Purelan",
+        "category": "mom",
+        "subcategory": "0-3m",
+        "shortDesc": "Lanolina pura 100% di grado medico per le ragadi.",
+        "longDesc": "La crema salvavita per l'allattamento. Allevia rapidamente il dolore dei capezzoli screpolati e crea una barriera protettiva. Non è necessario rimuoverla prima di allattare.",
+        "features": [
+            "Lanolina 100% ultra pura",
+            "Non tossica per il bambino",
+            "Rapido sollievo comprovato",
+            "Multiuso (labbra secche, arrossamenti)"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Medela+Purelan&tag=100bcb-21"
+    },
+    {
+        "id": 240,
+        "name": "Cuscino Allattamento Niimo",
+        "category": "mom",
+        "subcategory": "0-3m",
+        "shortDesc": "Supporto ergonomico compatto e rigido.",
+        "longDesc": "Mantiene il bambino alla perfetta altezza del seno, alleviando la tensione nelle braccia e nella schiena della madre. Riempito con fibra cava soda ma accogliente.",
+        "features": [
+            "Fodera in cotone lavabile",
+            "Imbottitura indeformabile",
+            "Chiusura di sicurezza",
+            "Multiuso"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Cojin+Lactancia+Niimo&tag=100bcb-21"
+    },
+    {
+        "id": 241,
+        "name": "Vitamine Gestagyn Allattamento",
+        "category": "mom",
+        "subcategory": "0-3m",
+        "shortDesc": "Integratore alimentare completo post-partum.",
+        "longDesc": "Formulato per soddisfare le elevate esigenze nutrizionali della madre durante l'allattamento, con DHA da microalghe, iodio, ferro, vitamine e altri minerali essenziali.",
+        "features": [
+            "DHA non marino (nessun sapore di pesce)",
+            "Recupero post-partum",
+            "Una sola capsula al giorno",
+            "Apporto extra di calcio e vitamine"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Gestagyn+Lactancia&tag=100bcb-21"
+    },
+    {
+        "id": 242,
+        "name": "Tisana per Allattamento Weleda",
+        "category": "mom",
+        "subcategory": "0-3m",
+        "shortDesc": "Infuso biologico di erbe galattogoghe.",
+        "longDesc": "Miscela tradizionale di finocchio, fieno greco e anice che aiuta la produzione di latte materno mentre allevia i gas per madre e figlio attraverso il latte.",
+        "features": [
+            "100% Ingredienti biologici",
+            "Sapore gradevole",
+            "Senza zuccheri aggiunti",
+            "Stimola naturalmente l'allattamento"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Te+Lactancia+Weleda&tag=100bcb-21"
+    },
+    {
+        "id": 243,
+        "name": "Occhiali da Sole Bebè Ki ET LA",
+        "category": "travel",
+        "subcategory": "3-6m",
+        "shortDesc": "Occhiali da sole infrangibili con massima protezione UV.",
+        "longDesc": "Montatura monopezzo a zigzag super flessibile (non si rompe, indipendentemente da quanto venga piegata) e lenti in policarbonato con filtro di categoria 4 per proteggere gli occhi sensibili.",
+        "features": [
+            "Lenti di categoria 4 (massima protezione)",
+            "Montatura flessibile infrangibile",
+            "Reversibili (due taglie in una)",
+            "Cinturino regolabile incluso"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Gafas+Ki+ET+LA&tag=100bcb-21"
+    },
+    {
+        "id": 244,
+        "name": "Tenda da Spiaggia Anti-UV Babymoov",
+        "category": "travel",
+        "subcategory": "3-6m",
+        "shortDesc": "Rifugio solare portatile pop-up facile da piegare.",
+        "longDesc": "Blocca fino al 99% dei raggi UVA e UVB (UPF 50+). Mantiene il bambino fresco e protetto da sole, vento e sabbia. Si apre in pochi secondi.",
+        "features": [
+            "Protezione UPF 50+",
+            "Sistema pop-up istantaneo",
+            "Reti di ventilazione",
+            "Picchetti di fissaggio inclusi"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Tienda+Playa+Babymoov&tag=100bcb-21"
+    },
+    {
+        "id": 245,
+        "name": "Salvagente da Collo Swimava",
+        "category": "toys",
+        "subcategory": "3-6m",
+        "shortDesc": "Salvagente da collo per idroterapia precoce.",
+        "longDesc": "Permette al bambino di galleggiare e muovere liberamente gli arti in acqua fin dai primi mesi. Incoraggia lo sviluppo motorio e la familiarità con l'acqua.",
+        "features": [
+            "Doppia camera d'aria sicura",
+            "Campanelli interni squillanti",
+            "Plastica morbida senza spigoli vivi",
+            "Stimola le capacità motorie acquatiche"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Flotador+Swimava&tag=100bcb-21"
+    },
+    {
+        "id": 246,
+        "name": "Gioco da Bagno Yookidoo",
+        "category": "toys",
+        "subcategory": "9-12m",
+        "shortDesc": "Sottomarino a batteria e stazione dell'acqua.",
+        "longDesc": "Una pompa sommersa aspira l'acqua dalla vasca e la spruzza magicamente attraverso una doccia, attivando ruote, mulini e occhi sporgenti. Ore di divertimento garantite.",
+        "features": [
+            "Soffione doccia facile da afferrare",
+            "Ricicla l'acqua del bagno",
+            "Reazioni di causa ed effetto",
+            "Incoraggia un'igiene divertente"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Yookidoo+Submarino&tag=100bcb-21"
+    },
+    {
+        "id": 247,
+        "name": "Tavolo Attività Janod",
+        "category": "toys",
+        "subcategory": "1-2y",
+        "shortDesc": "Tavolo educativo in legno multiplo e colorato.",
+        "longDesc": "Pieno di attività per le piccole mani irrequiete: ingranaggi, percorsi di perline, forme impilabili e animali sonori. Incoraggia esteticamente lo stare in piedi e le abilità motorie fini.",
+        "features": [
+            "Legno di alta qualità",
+            "Vernice a base d'acqua sicura",
+            "Più giochi integrati",
+            "Design robusto e stabile"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Mesa+Actividades+Janod&tag=100bcb-21"
+    },
+    {
+        "id": 248,
+        "name": "Bicicletta Senza Pedali Kinderkraft",
+        "category": "toys",
+        "subcategory": "2y+",
+        "shortDesc": "Bicicletta senza pedali leggera con stile retrò.",
+        "longDesc": "Il trampolino di lancio perfetto per una bicicletta normale. Insegna l'equilibrio e la coordinazione naturale senza rotelle. Il suo telaio in lega leggera aiuta il bambino ad acquisire fiducia rapidamente.",
+        "features": [
+            "Ruote in schiuma EVA antiforatura",
+            "Sella regolabile in altezza",
+            "Campanello e finto cestino",
+            "Leggera per il bambino"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=Bicicleta+Equilibrio+Kinderkraft&tag=100bcb-21"
+    },
+    {
+        "id": 249,
+        "name": "I Colori delle Emozioni Libro",
+        "category": "toys",
+        "subcategory": "2y+",
+        "shortDesc": "Il libro essenziale sull'intelligenza emotiva.",
+        "longDesc": "Il mostro ha fatto un pasticcio con le sue emozioni e i bambini devono aiutarlo a ordinarle in base ai colori (gioia, tristezza, rabbia, paura...). Un classico di base per l'educazione emotiva.",
+        "features": [
+            "Illustrazioni espressive",
+            "Formato in cartone robusto",
+            "Vocabolario emotivo di base",
+            "Spettacolare pop-up (opzionale)"
+        ],
+        "affiliateLink": "https://www.amazon.es/s?k=El+Monstruo+De+Los+Colores&tag=100bcb-21"
+    }
+]

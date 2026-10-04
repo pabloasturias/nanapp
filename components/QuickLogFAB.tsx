@@ -4,6 +4,7 @@ import { Plus, X, Baby, GlassWater } from 'lucide-react';
 import { useToolData } from '../services/hooks/useToolData';
 import { BreastfeedingLog, BottleLog } from './tools/types';
 import { useBaby } from '../services/BabyContext';
+import { useLanguage } from '../services/LanguageContext';
 
 interface QuickAction {
     id: string;
@@ -16,6 +17,7 @@ interface QuickAction {
 }
 
 export const QuickLogFAB: React.FC = () => {
+  const { t } = useLanguage();
     const [open, setOpen] = useState(false);
     const [flash, setFlash] = useState<string | null>(null);
     const { activeBaby } = useBaby();
@@ -35,7 +37,7 @@ export const QuickLogFAB: React.FC = () => {
     const actions: QuickAction[] = [
         {
             id: 'bottle',
-            label: 'Biberón registrado ✓',
+            label: t('bottle_logged_success'),
             icon: GlassWater,
             color: 'text-blue-300',
             bg: 'bg-blue-500/20 border-blue-500/30',
@@ -96,7 +98,7 @@ export const QuickLogFAB: React.FC = () => {
                                 <action.icon size={18} className={action.color} />
                             </div>
                             <span className="text-sm font-bold text-white whitespace-nowrap">
-                                Biberón
+                                {t('bottle_label')}
                             </span>
                         </motion.button>
                     ))}

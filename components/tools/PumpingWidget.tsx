@@ -1,9 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { Droplets, Minus, Plus, Activity, Calendar, Play, StopCircle, Clock, Package } from 'lucide-react';
+import { Droplets, Minus, Plus, Activity, Calendar, Play, StopCircle, Clock, Package, TrendingUp } from 'lucide-react';
 import { useToolData } from '../../services/hooks/useToolData';
 import { PumpingLog } from './types';
+import { useLanguage } from '../../services/LanguageContext';
 
 export const PumpingDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<PumpingLog>('pumping');
 
     // Recent 24h total
@@ -38,6 +40,7 @@ export const PumpingDashboard: React.FC = () => {
 };
 
 export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const { addLog, logs, removeLog } = useToolData<PumpingLog>('pumping');
     const [amount, setAmount] = useState(100);
     const [side, setSide] = useState<'left' | 'right' | 'double'>('double');
@@ -200,7 +203,7 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     <span className="text-lg font-bold text-white">{stat24h}<span className="text-xs text-slate-500 ml-0.5">ml</span></span>
                 </div>
                 <div className="bg-slate-900 border border-white/5 p-3 rounded-xl flex items-center justify-between">
-                    <span className="text-[10px] uppercase text-slate-500 font-bold">7 Días</span>
+                    <span className="text-[10px] uppercase text-slate-500 font-bold">{t('period_7_days_label')}</span>
                     <span className="text-lg font-bold text-white">{stat7d}<span className="text-xs text-slate-500 ml-0.5">ml</span></span>
                 </div>
                 <div className="col-span-2 bg-slate-900 border border-white/5 p-4 rounded-xl space-y-2">
@@ -222,7 +225,7 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
             {/* Chart */}
             <div className="flex-1 px-6 pb-6 min-h-[200px]">
-                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">Evolución (10 días)</h3>
+                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">{t('pumping_evolution_10_days')}</h3>
                 <div className="h-40 flex items-end justify-between gap-2">
                     {dailyChart.map((d, i) => {
                         const heightPct = d.total > 0 ? (d.total / maxChartVal) * 100 : 0;

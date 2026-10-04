@@ -1,97 +1,72 @@
-/**
- * nanapp - Google Drive Backup Service
- * Handles OAuth2 authentication and data sync with Google Drive.
- */
+import { NativeStorage } from './StorageService';
+import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 
-const CLIENT_ID = 'TU_CLIENT_ID.apps.googleusercontent.com'; // Placeholder
-const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const CLIENT_ID = 'TU_CLIENT_ID.apps.googleusercontent.com'; // Sustituir por el ID real
+const SCOPES = ['https://www.googleapis.com/auth/drive.file'];
 const BACKUP_FILENAME = 'nanapp_backup.json';
 
-let tokenClient: any;
-let gapiInited = false;
-let gsisInited = false;
+let isInitialized = false;
 
 export const GoogleDriveService = {
-    init: () => {
-        return new Promise<void>((resolve) => {
-            const checkReady = () => {
-                // @ts-ignore
-                if (window.gapi && window.google) {
-                    GoogleDriveService.initGapi().then(() => {
-                        GoogleDriveService.initGis();
-                        resolve();
-                    });
-                } else {
-                    setTimeout(checkReady, 100);
-                }
-            };
-            checkReady();
-        });
-    },
-
-    initGapi: async () => {
-        return new Promise<void>((resolve) => {
-            // @ts-ignore
-            window.gapi.load('client', async () => {
-                // @ts-ignore
-                await window.gapi.client.init({
-                    // No API key needed for drive.file scope usually if using GIS
-                    discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest'],
-                });
-                gapiInited = true;
-                resolve();
+    init: async () => {
+        if (isInitialized) return;
+        try {
+            await GoogleSignIn.initialize({
+                clientId: CLIENT_ID,
+                scopes: SCOPES,
             });
-        });
-    },
-
-    initGis: () => {
-        // @ts-ignore
-        tokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: CLIENT_ID,
-            scope: SCOPES,
-            callback: '', // defined at request time
-        });
-        gsisInited = true;
+            isInitialized = true;
+        } catch (e) {
+            console.error('Failed to init GoogleSignIn', e);
+        }
     },
 
     /**
      * Authenticate and get token
      */
     authenticate: async (): Promise<boolean> => {
-        return new Promise((resolve) => {
-            tokenClient.callback = async (resp: any) => {
-                if (resp.error !== undefined) {
-                    resolve(false);
-                    return;
-                }
-                localStorage.setItem('nanapp_gdrive_linked', 'true');
-                resolve(true);
-            };
-
-            if (// @ts-ignore
-                window.gapi.client.getToken() === null) {
-                tokenClient.requestAccessToken({ prompt: 'consent' });
-            } else {
-                tokenClient.requestAccessToken({ prompt: '' });
+        try {
+            if (!isInitialized) await GoogleDriveService.init();
+            const result = await GoogleSignIn.signIn();
+            if (result.user) {
+                NativeStorage.setItem('nanapp_gdrive_linked', 'true');
+                return true;
             }
-        });
+        } catch (e) {
+            console.error('Login Error', e);
+        }
+        return false;
+    },
+
+    getAccessToken: async (): Promise<string | null> => {
+        try {
+            const tokens = await GoogleSignIn.getCurrentUser();
+            // GoogleSignIn doesn't directly expose the raw access token via getCurrentUser in some versions,
+            // but normally it does on success or we can call signIn again implicitly.
+            // Let's ensure we get fresh tokens by calling getTokens
+            const current = await GoogleSignIn.getTokens();
+            return current.accessToken;
+        } catch (e) {
+            // If getTokens fails, maybe user is signed in but we need fresh tokens?
+            return null;
+        }
     },
 
     /**
-     * Collect all nanapp data from localStorage
+     * Collect all nanapp data from NativeStorage
      */
     collectData: () => {
         const data: Record<string, any> = {};
-        for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && (key.startsWith('nanapp_') || key.startsWith('baby_'))) {
+        const allStoredData = NativeStorage.getAllData();
+        Object.entries(allStoredData).forEach(([key, val]) => {
+            if (key.startsWith('nanapp_') || key.startsWith('baby_')) {
                 try {
-                    data[key] = JSON.parse(localStorage.getItem(key) || '{}');
+                    data[key] = JSON.parse(val || '{}');
                 } catch (e) {
-                    data[key] = localStorage.getItem(key);
+                    data[key] = val;
                 }
             }
-        }
+        });
         return data;
     },
 
@@ -99,38 +74,36 @@ export const GoogleDriveService = {
      * Save backup to Google Drive
      */
     saveBackup: async () => {
-        if (!localStorage.getItem('nanapp_gdrive_linked')) return;
+        if (NativeStorage.getItem('nanapp_gdrive_linked') !== 'true') return;
 
         try {
+            const token = await GoogleDriveService.getAccessToken();
+            if (!token) return;
+
             const data = GoogleDriveService.collectData();
             const content = JSON.stringify(data, null, 2);
 
-            // 1. Check if file exists
-            // @ts-ignore
-            const response = await window.gapi.client.drive.files.list({
-                q: `name = '${BACKUP_FILENAME}' and trashed = false`,
-                fields: 'files(id, name)',
+            const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${BACKUP_FILENAME}' and trashed=false&fields=files(id,name)`, {
+                headers: { 'Authorization': `Bearer ${token}` }
             });
-
-            const files = response.result.files;
+            const searchData = await searchRes.json();
+            const files = searchData.files;
             const fileId = files && files.length > 0 ? files[0].id : null;
 
             if (fileId) {
-                // Update existing
-                await GoogleDriveService.updateFile(fileId, content);
+                await GoogleDriveService.updateFile(fileId, content, token);
             } else {
-                // Create new
-                await GoogleDriveService.createFile(content);
+                await GoogleDriveService.createFile(content, token);
             }
             
-            localStorage.setItem('nanapp_last_backup', Date.now().toString());
+            NativeStorage.setItem('nanapp_last_backup', Date.now().toString());
             console.log('Backup saved to Google Drive');
         } catch (err) {
             console.error('Error saving to Drive', err);
         }
     },
 
-    createFile: async (content: string) => {
+    createFile: async (content: string, token: string) => {
         const metadata = {
             name: BACKUP_FILENAME,
             mimeType: 'application/json',
@@ -143,19 +116,17 @@ export const GoogleDriveService = {
         await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
             method: 'POST',
             headers: new Headers({ 
-                // @ts-ignore
-                Authorization: 'Bearer ' + window.gapi.client.getToken().access_token 
+                Authorization: 'Bearer ' + token 
             }),
             body: form,
         });
     },
 
-    updateFile: async (fileId: string, content: string) => {
+    updateFile: async (fileId: string, content: string, token: string) => {
         await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
             method: 'PATCH',
             headers: new Headers({ 
-                // @ts-ignore
-                Authorization: 'Bearer ' + window.gapi.client.getToken().access_token 
+                Authorization: 'Bearer ' + token 
             }),
             body: content,
         });
@@ -166,28 +137,29 @@ export const GoogleDriveService = {
      */
     restoreBackup: async () => {
         try {
-            // @ts-ignore
-            const response = await window.gapi.client.drive.files.list({
-                q: `name = '${BACKUP_FILENAME}' and trashed = false`,
-                fields: 'files(id, name)',
-            });
+            const token = await GoogleDriveService.getAccessToken();
+            if (!token) return false;
 
-            const files = response.result.files;
+            const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${BACKUP_FILENAME}' and trashed=false&fields=files(id,name)`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const searchData = await searchRes.json();
+            const files = searchData.files;
+
             if (!files || files.length === 0) return false;
 
             const fileId = files[0].id;
             const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
                 headers: new Headers({ 
-                    // @ts-ignore
-                    Authorization: 'Bearer ' + window.gapi.client.getToken().access_token 
+                    Authorization: 'Bearer ' + token 
                 }),
             });
 
             const data = await res.json();
             
-            // Apply data to localStorage
+            // Apply data directly to NativeStorage
             Object.entries(data).forEach(([key, value]) => {
-                localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+                NativeStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
             });
 
             return true;

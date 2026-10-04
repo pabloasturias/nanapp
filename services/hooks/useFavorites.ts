@@ -1,3 +1,4 @@
+import { NativeStorage } from '../StorageService';
 import { useState, useEffect } from 'react';
 import { SoundType } from '../../types';
 import { ToolId } from '../../components/tools/types';
@@ -11,7 +12,7 @@ const DEFAULT_FAV_TOOLS: ToolId[] = ['breastfeeding', 'meds', 'bottle', 'growth'
 export const useFavorites = () => {
     const [favoriteSounds, setFavoriteSounds] = useState<SoundType[]>(() => {
         try {
-            const saved = localStorage.getItem(STORAGE_KEY_FAV_SOUNDS);
+            const saved = NativeStorage.getItem(STORAGE_KEY_FAV_SOUNDS);
             return saved ? JSON.parse(saved) : DEFAULT_FAV_SOUNDS;
         } catch (e) {
             return DEFAULT_FAV_SOUNDS;
@@ -20,7 +21,7 @@ export const useFavorites = () => {
 
     const [favoriteTools, setFavoriteTools] = useState<ToolId[]>(() => {
         try {
-            const saved = localStorage.getItem(STORAGE_KEY_FAV_TOOLS);
+            const saved = NativeStorage.getItem(STORAGE_KEY_FAV_TOOLS);
             return saved ? JSON.parse(saved) : DEFAULT_FAV_TOOLS;
         } catch (e) {
             return DEFAULT_FAV_TOOLS;
@@ -28,11 +29,11 @@ export const useFavorites = () => {
     });
 
     useEffect(() => {
-        localStorage.setItem(STORAGE_KEY_FAV_SOUNDS, JSON.stringify(favoriteSounds));
+        NativeStorage.setItem(STORAGE_KEY_FAV_SOUNDS, JSON.stringify(favoriteSounds));
     }, [favoriteSounds]);
 
     useEffect(() => {
-        localStorage.setItem(STORAGE_KEY_FAV_TOOLS, JSON.stringify(favoriteTools));
+        NativeStorage.setItem(STORAGE_KEY_FAV_TOOLS, JSON.stringify(favoriteTools));
     }, [favoriteTools]);
 
     const toggleFavoriteSound = (id: SoundType) => {

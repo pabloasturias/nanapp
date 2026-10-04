@@ -3,6 +3,7 @@ import { Syringe, Check, Calendar, ChevronRight, Plus, FlaskConical } from 'luci
 import { useToolData } from '../../services/hooks/useToolData';
 import { VaccineLog } from './types';
 import { useBaby } from '../../services/BabyContext';
+import { useLanguage } from '../../services/LanguageContext';
 
 const COMMON_VACCINES = [
     { id: '2m_sys', label: 'Hexavalente + Neumococo (2m)', desc: '2 Meses (Sistemática)' },
@@ -30,6 +31,7 @@ const COMMON_VACCINES = [
 ];
 
 export const VaccinesDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<VaccineLog>('vaccines');
     const { activeBaby } = useBaby();
 
@@ -59,7 +61,7 @@ export const VaccinesDashboard: React.FC = () => {
                 </span>
                 {next && (
                     <div className="text-[8px] font-black bg-purple-500/10 text-purple-400 px-1 rounded flex items-center gap-1 border border-purple-500/20">
-                        <Calendar size={8} /> Próx: {next.id.match(/^(\d+)m/)?.[1]}m
+                        <Calendar size={8} /> {t('next_vaccine_abbreviation')} {next.id.match(/^(\d+)m/)?.[1]}m
                     </div>
                 )}
             </div>
@@ -71,6 +73,7 @@ export const VaccinesDashboard: React.FC = () => {
 };
 
 export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const { logs, addLog, removeLog } = useToolData<VaccineLog>('vaccines');
     const { activeBaby, babies, setActiveBabyId } = useBaby();
 
@@ -127,7 +130,7 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                 </div>
                 <div className="px-4 py-2 overflow-x-auto no-scrollbar">
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase mr-1">Bebé:</span>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase mr-1">{t('baby_label')}</span>
                         {babies.map(baby => (
                             <button
                                 key={baby.id}
@@ -172,7 +175,7 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                         </div>
 
                         <div>
-                            <label className="text-[10px] uppercase text-slate-500 font-bold mb-1 block">Fecha de administración</label>
+                            <label className="text-[10px] uppercase text-slate-500 font-bold mb-1 block">{t('vaccine_administration_date')}</label>
                             <input
                                 type="datetime-local"
                                 value={date}
@@ -183,8 +186,8 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                         <div className="space-y-2">
                             <label className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1">{t('tool_vaccine_reactions')}</label>
                             <textarea
-                                value={reaction}
-                                onChange={e => setReaction(e.target.value)}
+                                value={reactionNote}
+                                onChange={e => setReactionNote(e.target.value)}
                                 placeholder={t('tool_vaccine_reaction_placeholder')}
                                 className="w-full bg-slate-900 border border-white/5 rounded-2xl p-4 text-sm text-slate-300 outline-none focus:border-rose-500/50 transition-colors resize-none h-24"
                             />
@@ -256,7 +259,7 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                                     </div>
                                     <button
                                         onClick={() => {
-                                            if (confirm('¿Eliminar registro?')) removeLog(l => l.timestamp === log.timestamp);
+                                            if (confirm(t('vaccine_delete_confirm'))) removeLog(l => l.timestamp === log.timestamp);
                                         }}
                                         className="p-2 text-slate-600 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-all"
                                     >

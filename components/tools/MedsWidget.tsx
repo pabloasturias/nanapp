@@ -1,3 +1,4 @@
+import { NativeStorage } from '../../services/StorageService';
 import React, { useState, useMemo } from 'react';
 import { Pill, Check, Clock, History, Plus, Trash2, TrendingUp, Bell, BellOff, Edit2, X, Calculator, AlertTriangle } from 'lucide-react';
 import { useToolData } from '../../services/hooks/useToolData';
@@ -5,10 +6,12 @@ import { MedsLog, GrowthLog } from './types';
 import { useBaby } from '../../services/BabyContext';
 import { LastDaysChart } from './visualizations/LastDaysChart';
 import { TimelineChart } from './visualizations/TimelineChart';
+import { useLanguage } from '../../services/LanguageContext';
 
 const VITAMIN_D_KEY = 'Vit D';
 
 export const MedsDashboard: React.FC = () => {
+  const { t } = useLanguage();
     const { logs } = useToolData<MedsLog>('meds');
     const { activeBaby } = useBaby();
 
@@ -21,7 +24,7 @@ export const MedsDashboard: React.FC = () => {
         const hasD = babyLogs.some(log => log.medName === VITAMIN_D_KEY && log.timestamp >= startOfDay);
 
         // Find next scheduled dose
-        const saved = localStorage.getItem('nanapp_treatments');
+        const saved = NativeStorage.getItem('nanapp_treatments');
         const treatments: Treatment[] = saved ? JSON.parse(saved) : [];
         
         let next: { name: string; time: number } | null = null;
@@ -82,6 +85,7 @@ const COLORS = [
 ];
 
 export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+    const { t } = useLanguage();
     const { addLog, logs, removeLog } = useToolData<MedsLog>('meds');
     const { activeBaby } = useBaby();
 
@@ -96,22 +100,19 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     // Initialize Treatments
     React.useEffect(() => {
-        const saved = localStorage.getItem('nanapp_treatments');
+        const saved = NativeStorage.getItem('nanapp_treatments');
         if (saved) {
             setTreatments(JSON.parse(saved));
         } else {
             // Default seed
-            setTreatments([
-                { id: 'vitd', name: 'Vitamina D', dose: '1 gota', notify: true, color: COLORS[2] },
-                { id: 'api', name: 'Apiretal', dose: 'Según peso', notify: false, color: COLORS[0] }
-            ]);
+            setTreatments([]);
         }
     }, []);
 
     // Save Treatments
     React.useEffect(() => {
         if (treatments.length > 0) {
-            localStorage.setItem('nanapp_treatments', JSON.stringify(treatments));
+            NativeStorage.setItem('nanapp_treatments', JSON.stringify(treatments));
         }
     }, [treatments]);
 
@@ -139,25 +140,7 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         }
     };
 
-    const [newFrequency, setNewFrequency] = useState('8h');
-    const [showCalc, setShowCalc] = useState(false);
-
-    const { logs: growthLogs } = useToolData<GrowthLog>('growth');
-
-    const calcDose = useMemo(() => {
-        if (!activeBaby) return null;
-        const babyGrowth = growthLogs.filter(l => !l.babyId || l.babyId === activeBaby.id);
-        const lastGrowth = babyGrowth.sort((a, b) => b.timestamp - a.timestamp)[0];
-        
-        const weight = lastGrowth?.weightKg || 8.5; // Fallback to 8.5 if not found
-        return {
-            weight,
-            apiretal: (weight * 0.15).toFixed(1) + ' ml',
-            dalsy: (weight / 3).toFixed(1) + ' ml',
-            isEstimated: !lastGrowth
-        };
-    }, [activeBaby, growthLogs]);
-
+    const [newFrequency, setNewFrequency] = useState('');
     const handleAddTreatment = () => {
         if (!newName) return;
         const newTreatment: Treatment = {
@@ -215,14 +198,14 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         <input
                             value={newName}
                             onChange={e => setNewName(e.target.value)}
-                            placeholder="Nombre (ej: Ibuprofeno)"
+                            placeholder="Nombre del tratamiento indicado"
                             className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:border-blue-500 outline-none"
                         />
                         <div className="flex gap-2">
                             <input
                                 value={newDose}
                                 onChange={e => setNewDose(e.target.value)}
-                                placeholder="Dosis (ej: 2.5ml)"
+                                placeholder="Dosis indicada por tu profesional"
                                 className="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:border-blue-500 outline-none"
                             />
                             <select 
@@ -257,29 +240,7 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         </button>
                     </div>
 
-                    {/* Calculator Toggle */}
-                    <button 
-                        onClick={() => setShowCalc(!showCalc)}
-                        className="w-full py-2 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2"
-                    >
-                        <Calculator size={14} /> Calculadora de Dosis por Peso
-                    </button>
-                    
-                    {showCalc && calcDose && (
-                        <div className="p-3 bg-slate-950 rounded-xl border border-white/5 grid grid-cols-2 gap-3 animate-in fade-in slide-in-from-top-1">
-                            <div className="text-center">
-                                <p className="text-[8px] text-slate-500 uppercase font-black">Apiretal</p>
-                                <p className="text-lg font-bold text-red-400">{calcDose.apiretal}</p>
-                            </div>
-                            <div className="text-center border-l border-white/5">
-                                <p className="text-[8px] text-slate-500 uppercase font-black">Dalsy (20mg/ml)</p>
-                                <p className="text-lg font-bold text-orange-400">{calcDose.dalsy}</p>
-                            </div>
-                            <p className="col-span-2 text-[8px] text-slate-600 italic text-center">
-                                Basado en {calcDose.weight}kg {calcDose.isEstimated ? '(estimado)' : '(sincronizado)'}. Consulta siempre a tu pediatra.
-                            </p>
-                        </div>
-                    )}
+                    <p className="text-xs text-slate-400">Anota únicamente las indicaciones de tu profesional sanitario. Nanapp no calcula dosis ni recomienda tratamientos.</p>
                 </div>
             )}
 
@@ -351,7 +312,7 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <div className="flex-1 overflow-hidden flex flex-col pt-4 border-t border-white/5 bg-slate-900/50">
                 <h3 className="px-4 text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-2">
                     <TrendingUp size={12} />
-                    Evolución (Últimas 48h)
+                    {t('meds_evolution_48h')}
                 </h3>
                 <div className="flex-1 px-4 min-h-[100px]">
                     <TimelineChart events={timelineEvents} height={120} />
