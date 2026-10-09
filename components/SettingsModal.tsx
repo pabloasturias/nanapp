@@ -172,7 +172,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                         </div>
                                     </div>
                                     <button
-                                        onClick={() => removeBaby(baby.id)}
+                                        onClick={() => {
+                                            if (window.confirm(`¿Quitar el perfil de ${baby.name}? Sus registros se conservarán, pero dejarán de aparecer asociados a un perfil disponible.`)) removeBaby(baby.id);
+                                        }}
+                                        aria-label={`Quitar el perfil de ${baby.name}`}
                                         className="p-2 text-slate-600 hover:text-red-400 transition-colors"
                                     >
                                         <Trash2 size={16} />

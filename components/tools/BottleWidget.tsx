@@ -15,8 +15,6 @@ export const BottleDashboard: React.FC = () => {
     const babyLogs = useMemo(() => activeBaby ? logs.filter(l => !l.babyId || l.babyId === activeBaby.id) : logs, [logs, activeBaby]);
     const latest = babyLogs.length > 0 ? babyLogs[0] : null;
 
-    if (!latest) return <span className="opacity-60">Sin registros</span>;
-
     const dailyTotal = useMemo(() => {
         const now = new Date();
         const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -24,6 +22,8 @@ export const BottleDashboard: React.FC = () => {
             .filter(l => l.timestamp >= startOfDay && (l.type === 'formula' || l.type === 'breastmilk' || l.type === 'cow'))
             .reduce((sum, l) => sum + (l.amount || 0), 0);
     }, [babyLogs]);
+
+    if (!latest) return <span className="opacity-60">Sin registros</span>;
 
     return (
         <div className="flex flex-col">

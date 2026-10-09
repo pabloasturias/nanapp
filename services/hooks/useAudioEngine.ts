@@ -28,7 +28,8 @@ export const useAudioEngine = (initialVolume: number = 0.5) => {
   const [isMuted, setIsMuted] = useState(false);
   const [isWarmthActive, setIsWarmthActive] = useState(false);
   const [fadeDuration, setFadeDuration] = useState(1.5);
-  const [heartbeatLayer, setHeartbeatLayer] = useState(false);
+  const [heartbeatLayer, setHeartbeatLayer] = useState(() =>
+    (NativeStorage.getItem('dw_hb_layer') ?? NativeStorage.getItem('nanapp_hb_layer')) === 'true');
 
   // Sincronizar el ref con el estado para que el listener siempre tenga el valor actual
   useEffect(() => {
@@ -171,7 +172,7 @@ export const useAudioEngine = (initialVolume: number = 0.5) => {
   useEffect(() => {
      const savedWarmth = NativeStorage.getItem('dw_warmth') === 'true';
      const savedFade = parseFloat(NativeStorage.getItem('dw_fade') || '1.5');
-     const savedHb = NativeStorage.getItem('nanapp_hb_layer') === 'true';
+     const savedHb = (NativeStorage.getItem('dw_hb_layer') ?? NativeStorage.getItem('nanapp_hb_layer')) === 'true';
      
      setIsWarmthActive(savedWarmth);
      setFadeDuration(savedFade);

@@ -1,91 +1,52 @@
 import { NativeStorage } from '../StorageService';
-import { useState, useCallback } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { ToolId } from '../../components/tools/types';
+import { belongsToBaby, parseLogs, selectLogs, StoredLog } from '../toolLogs';
 
-export const useToolData = <T extends { timestamp: number }>(toolId: ToolId) => {
-    const STORAGE_KEY = `dw_tool_data_${toolId}`;
+export const useToolData = <T extends StoredLog>(toolId: ToolId, options?: { babyId: string | null }) => {
+    const key = `dw_tool_data_${toolId}`;
+    const babyId = options?.babyId;
+    const subscribe = useCallback((notify: () => void) => {
+        const handler = (event: Event) => {
+            if ((event as CustomEvent).detail?.toolId === toolId) notify();
+        };
+        window.addEventListener('nanapp_data_changed', handler);
+        return () => window.removeEventListener('nanapp_data_changed', handler);
+    }, [toolId]);
+    const snapshot = useSyncExternalStore(subscribe, () => NativeStorage.getItem(key), () => null);
+    const allLogs = useMemo(() => parseLogs<T>(snapshot), [snapshot]);
+    const logs = useMemo(() => selectLogs(allLogs, babyId), [allLogs, babyId]);
 
-    const [logs, setLogs] = useState<T[]>(() => {
-        try {
-            const saved = NativeStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed)) {
-                    return parsed;
-                }
-            }
-            return [];
-        } catch (e) {
-            console.error(`Error loading data for ${toolId}`, e);
-            return [];
-        }
-    });
+    // All instances write against current shared data, never a stale component snapshot.
+    const mutate = useCallback((change: (current: T[]) => T[]) => {
+        const updated = parseLogs<T>(JSON.stringify(change(parseLogs<T>(NativeStorage.getItem(key)))));
+        NativeStorage.setItem(key, JSON.stringify(updated));
+        window.dispatchEvent(new CustomEvent('nanapp_data_changed', { detail: { toolId } }));
+    }, [key, toolId]);
 
     const addLog = useCallback((newLog: Omit<T, 'timestamp'> & { timestamp?: number }) => {
-        setLogs(prev => {
-            const logEntry = {
-                ...newLog,
-                timestamp: newLog.timestamp || Date.now()
-            } as T;
-
-            // Prepend new log (newest first)
-            const updated = [logEntry, ...prev];
-            NativeStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-            window.dispatchEvent(new CustomEvent('nanapp_data_changed', { detail: { toolId } }));
-            return updated;
+        const entry = { ...newLog, timestamp: newLog.timestamp ?? Date.now() } as T;
+        if (babyId !== undefined) {
+            if (babyId === null) delete entry.babyId;
+            else entry.babyId = babyId;
+        }
+        mutate(current => parseLogs<T>(JSON.stringify([...current, entry])));
+    }, [babyId, mutate]);
+    const updateLog = useCallback((predicate: (log: T) => boolean, updates: Partial<T>) => {
+        mutate(current => {
+            const index = current.findIndex(log => belongsToBaby(log, babyId) && predicate(log));
+            return current.map((log, i) => i === index ? { ...log, ...updates, babyId: log.babyId } : log);
         });
-    }, [STORAGE_KEY]);
-
-    const getLatestLog = useCallback(() => {
-        return logs.length > 0 ? logs[0] : null;
-    }, [logs]);
-
+    }, [babyId, mutate]);
+    const updateLatestLog = useCallback((updates: Partial<T>) => updateLog(() => true, updates), [updateLog]);
+    const removeLog = useCallback((predicate: (log: T) => boolean) => {
+        mutate(current => current.filter(log => !belongsToBaby(log, babyId) || !predicate(log)));
+    }, [babyId, mutate]);
+    const getLatestLog = useCallback(() => logs[0] ?? null, [logs]);
     const getLogsByDate = useCallback((date: Date = new Date()) => {
         const start = new Date(date).setHours(0, 0, 0, 0);
         const end = new Date(date).setHours(23, 59, 59, 999);
-        return logs.filter(l => l.timestamp >= start && l.timestamp <= end);
+        return logs.filter(log => log.timestamp >= start && log.timestamp <= end);
     }, [logs]);
-
-    const updateLatestLog = useCallback((updates: Partial<T>) => {
-        setLogs(prev => {
-            if (prev.length === 0) return prev;
-            const newLogs = [...prev];
-            newLogs[0] = { ...newLogs[0], ...updates };
-            NativeStorage.setItem(STORAGE_KEY, JSON.stringify(newLogs));
-            return newLogs;
-        });
-    }, [STORAGE_KEY]);
-
-    const updateLog = useCallback((predicate: (log: T) => boolean, updates: Partial<T>) => {
-        setLogs(prev => {
-            const index = prev.findIndex(predicate);
-            if (index === -1) return prev;
-
-            const newLogs = [...prev];
-            newLogs[index] = { ...newLogs[index], ...updates };
-            NativeStorage.setItem(STORAGE_KEY, JSON.stringify(newLogs));
-            return newLogs;
-        });
-    }, [STORAGE_KEY]);
-
-
-    const removeLog = useCallback((predicate: (log: T) => boolean) => {
-        setLogs(prev => {
-            const updated = prev.filter(log => !predicate(log));
-            NativeStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-            window.dispatchEvent(new CustomEvent('nanapp_data_changed', { detail: { toolId } }));
-            return updated;
-        });
-    }, [STORAGE_KEY]);
-
-    return {
-        logs,
-        addLog,
-        updateLatestLog,
-        updateLog,
-        getLatestLog,
-        getLogsByDate,
-        removeLog
-    };
-
+    return { logs, addLog, updateLog, updateLatestLog, removeLog, getLatestLog, getLogsByDate };
 };

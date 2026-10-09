@@ -37,13 +37,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSettings, onOpenSupport, o
             </button>
 
             <div className="flex items-center gap-2">
-                <button onClick={onOpenStats} className="p-2 rounded-full bg-slate-950/50 text-orange-100/70 hover:text-white transition-colors border border-orange-100/5 hover:bg-slate-800">
+                <button onClick={onOpenStats} aria-label="Estadísticas" className="p-2 rounded-full bg-slate-950/50 text-orange-100/70 hover:text-white transition-colors border border-orange-100/5 hover:bg-slate-800">
                     <BarChart2 size={18} />
                 </button>
-                <button onClick={onOpenSupport} className="p-2 rounded-full bg-slate-950/50 text-orange-100/70 hover:text-white transition-colors border border-orange-100/5 hover:bg-slate-800">
+                <button onClick={onOpenSupport} aria-label="Apoyar Nanapp" className="p-2 rounded-full bg-slate-950/50 text-orange-100/70 hover:text-white transition-colors border border-orange-100/5 hover:bg-slate-800">
                     <Heart size={18} />
                 </button>
-                <button onClick={onOpenSettings} className="p-2 rounded-full bg-slate-950/50 text-orange-100/70 hover:text-white transition-colors border border-orange-100/5 hover:bg-slate-800">
+                <button onClick={onOpenSettings} aria-label={t('settings_title')} className="p-2 rounded-full bg-slate-950/50 text-orange-100/70 hover:text-white transition-colors border border-orange-100/5 hover:bg-slate-800">
                     <Settings size={18} />
                 </button>
             </div>

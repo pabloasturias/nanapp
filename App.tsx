@@ -56,6 +56,12 @@ const AppContent: React.FC = () => {
         setShowToast(true);
     };
 
+    useEffect(() => {
+        const onStorageError = () => showNotification('No se han podido guardar todos los datos. Mantén la app abierta y vuelve a intentarlo.');
+        window.addEventListener('nanapp_storage_error', onStorageError);
+        return () => window.removeEventListener('nanapp_storage_error', onStorageError);
+    }, []);
+
     // Native Capacitor Setup
     useEffect(() => {
         const setupNative = async () => {
