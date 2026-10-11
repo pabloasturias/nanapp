@@ -1,34 +1,30 @@
-# nanapp - Ruido Blanco para Bebés
+# Nanapp para Android
 
-Una aplicación web progresiva (PWA) diseñada para ayudar a los bebés a dormir usando ruido blanco y sonidos relajantes.
+Aplicación Android de sonidos y registro familiar, construida con React, TypeScript y Capacitor.
+La interfaz se empaqueta dentro de Android: no requiere una web publicada ni un servidor propio.
 
-## Características
+## Datos y privacidad
 
-- Múltiples tipos de sonido: ruido blanco, rosa, marrón, océano, secador, shh rítmico, olas y nanas
-- Funciona completamente offline una vez instalada
-- Controles de volumen y temporizador
-- Guía de sueño para bebés
-- Soporte para 6 idiomas: Español, English, Français, Italiano, Deutsch, Português
-- Optimizada para Android (TWA/APK)
+Los perfiles y registros se guardan en el dispositivo. No hay cuentas de Nanapp ni base de datos remota.
+La integración incompleta de Google Drive se ha retirado. No se deben presentar servicios o copias no verificados como disponibles.
+Los enlaces externos pueden abrir servicios de terceros. Las copias manuales deben tratarse como datos personales.
 
-## Ejecutar Localmente
+## Desarrollo y verificación
 
-**Requisitos:** Node.js
+Requisitos: Node.js, JDK 21, Android SDK y Android Studio.
 
-1. Instalar dependencias:
-   ```
-   npm install
-   ```
+- `npm ci`: instalar dependencias.
+- `npm test`: pruebas de regresión.
+- `npm run typecheck`: comprobación de tipos.
+- `npm run build`: generar la interfaz que se incorpora a Android.
+- `npx cap sync android`: sincronizar recursos y plugins.
+- Desde `android`, `gradlew.bat assembleDebug`: generar APK de desarrollo.
+- `npx cap open android`: abrir el proyecto Android.
 
-2. Ejecutar la app:
-   ```
-   npm run dev
-   ```
+`npm run dev` y `npm run preview` son herramientas locales de desarrollo. No publican una web ni sustituyen las pruebas Android.
+La aplicación usa el identificador `com.pabloasturias.nanapp`. Las versiones de producción requieren firma y validación independiente.
 
-## Tecnologías
+## Antes de publicar
 
-- React 19 + TypeScript
-- Vite
-- Tailwind CSS
-- Web Audio API (generación de sonido procedural)
-- Service Worker para funcionamiento offline
+Validar audio con pantalla bloqueada, temporizador, permisos, almacenamiento, actualización y recuperación de datos en Android real.
+Completar las declaraciones de Google Play y una política de privacidad coherente con el paquete final.

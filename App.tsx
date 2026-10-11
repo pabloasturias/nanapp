@@ -35,7 +35,6 @@ import { useTimer } from './services/hooks/useTimer';
 import { useStatistics } from './services/hooks/useStatistics';
 import { useSoundPreferences } from './services/hooks/useSoundPreferences';
 import { QuickLogFAB } from './components/QuickLogFAB';
-import { GoogleDriveService } from './services/GoogleDriveService';
 import { NativeStorage } from './services/StorageService';
 import { SplashScreen } from './components/SplashScreen';
 

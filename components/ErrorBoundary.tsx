@@ -32,25 +32,20 @@ export class ErrorBoundary extends Component<Props, State> {
             <AlertTriangle size={24} />
           </div>
           <div>
-            <h3 className="text-white font-bold text-lg mb-2">{this.props.fallbackTitle || 'Critical Error'}</h3>
+            <h3 className="text-white font-bold text-lg mb-2">{this.props.fallbackTitle || 'No hemos podido abrir esta pantalla'}</h3>
             <p className="text-sm text-slate-300">
-              We are experiencing a technical problem.
+              Ha ocurrido un problema al mostrar esta pantalla.
             </p>
             <p className="text-sm text-slate-400 mt-2 mb-4">
-              Please wait a moment while our team fixes it.
+              Puedes volver a intentarlo. Si el problema continúa, cierra y vuelve a abrir Nanapp.
             </p>
-            <div className="w-full text-left bg-slate-950 p-3 rounded-lg overflow-auto max-h-48 text-xs text-red-400 font-mono">
-              <p className="font-bold mb-1">{this.state.error?.message}</p>
-              <pre className="whitespace-pre-wrap opacity-70">{this.state.error?.stack}</pre>
-            </div>
-            {/* Mostramos el error técnico a la vista del usuario para debug */}
           </div>
           <button 
-            onClick={() => this.setState({ hasError: false })}
+            onClick={() => this.setState({ hasError: false, error: undefined })}
             className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold hover:bg-slate-700 transition-colors"
           >
             <RefreshCw size={14} />
-            Retry
+            Volver a intentar
           </button>
         </div>
       );

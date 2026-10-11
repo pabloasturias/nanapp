@@ -103,8 +103,8 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
             dayLogs.forEach(l => {
                 const val = l.amountMl;
-                if (l.side === 'left') left += val;
-                else if (l.side === 'right') right += val;
+                if (l.side === 'left' || l.side === 'L') left += val;
+                else if (l.side === 'right' || l.side === 'R') right += val;
                 else {
                     left += val / 2;
                     right += val / 2;

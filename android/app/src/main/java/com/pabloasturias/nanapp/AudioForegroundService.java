@@ -33,6 +33,11 @@ public class AudioForegroundService extends Service {
     public static final String ACTION_DISMISS = "com.pabloasturias.nanapp.ACTION_DISMISS";
     
     private static final String TAG = "NanappAudioService";
+    private static volatile boolean running = false;
+
+    public static boolean isRunning() {
+        return running;
+    }
     private MediaSessionCompat mediaSession;
     private NotificationManager notificationManager;
     private String currentLabel = "Sonido activo";
@@ -71,6 +76,7 @@ public class AudioForegroundService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        running = true;
         notificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         mediaSession = new MediaSessionCompat(this, "NanappSession");
         
@@ -140,12 +146,14 @@ public class AudioForegroundService extends Service {
 
     private Bitmap loadArtBitmap() {
         try {
-            InputStream is = getAssets().open("public/premium_artwork.png");
-            return BitmapFactory.decodeStream(is);
+            try (InputStream is = getAssets().open("public/premium_artwork.png")) {
+                return BitmapFactory.decodeStream(is);
+            }
         } catch (Exception e) {
             try {
-                InputStream is = getAssets().open("public/moon_logo.png");
-                return BitmapFactory.decodeStream(is);
+                try (InputStream is = getAssets().open("public/moon_logo.png")) {
+                    return BitmapFactory.decodeStream(is);
+                }
             } catch (Exception e2) {
                 return BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
             }
@@ -178,6 +186,10 @@ public class AudioForegroundService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         String action = intent.getStringExtra("action");
         if ("set_volume".equals(action)) {
             currentVolume = intent.getFloatExtra("volume", 0.5f);
@@ -203,10 +215,6 @@ public class AudioForegroundService extends Service {
         createNotificationChannel();
         promoteToForeground();
 
-        if (wakeLock != null && !wakeLock.isHeld()) {
-            wakeLock.acquire();
-        }
-
         playAudio();
 
         return START_NOT_STICKY;
@@ -229,6 +237,9 @@ public class AudioForegroundService extends Service {
                 setupPingPong(currentPlayer, nextPlayer);
                 setupPingPong(nextPlayer, currentPlayer);
                 currentPlayer.start();
+                if (wakeLock != null && !wakeLock.isHeld()) {
+                    wakeLock.acquire();
+                }
             }
         } catch (Exception e) {
             Log.e(TAG, "Error playing gapless audio: " + e.getMessage());
@@ -241,11 +252,12 @@ public class AudioForegroundService extends Service {
             public void onCompletion(MediaPlayer mp) {
                 primary.reset();
                 try {
-                    AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + currentSoundFile);
-                    primary.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-                    primary.setVolume(currentVolume, currentVolume);
-                    primary.prepare();
-                    secondary.setNextMediaPlayer(primary);
+                    try (AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + currentSoundFile)) {
+                        primary.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                        primary.setVolume(currentVolume, currentVolume);
+                        primary.prepare();
+                        secondary.setNextMediaPlayer(primary);
+                    }
                 } catch (Exception e) {
                     Log.e(TAG, "Error in gapless loop: " + e.getMessage());
                 }
@@ -255,14 +267,19 @@ public class AudioForegroundService extends Service {
 
     private MediaPlayer createPlayer() throws Exception {
         MediaPlayer player = new MediaPlayer();
-        AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + currentSoundFile);
-        player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-        player.setVolume(currentVolume, currentVolume);
-        player.prepare();
-        return player;
+        try (AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + currentSoundFile)) {
+            player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            player.setVolume(currentVolume, currentVolume);
+            player.prepare();
+            return player;
+        } catch (Exception e) {
+            player.release();
+            throw e;
+        }
     }
 
     private void pauseAudio() {
+        releaseWakeLock();
         if (currentPlayer != null && currentPlayer.isPlaying()) {
             currentPlayer.pause();
         }
@@ -272,6 +289,7 @@ public class AudioForegroundService extends Service {
     }
 
     private void stopAudio() {
+        releaseWakeLock();
         if (currentPlayer != null) {
             currentPlayer.stop();
             currentPlayer.release();
@@ -339,15 +357,14 @@ public class AudioForegroundService extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         stopAudio();
         if (mediaSession != null) {
             updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
             mediaSession.setActive(false);
             mediaSession.release();
         }
-        if (wakeLock != null && wakeLock.isHeld()) {
-            wakeLock.release();
-        }
+        releaseWakeLock();
         try { unregisterReceiver(buttonReceiver); } catch (Exception e) {}
         super.onDestroy();
     }
@@ -356,6 +373,12 @@ public class AudioForegroundService extends Service {
     @Override
     public IBinder onBind(Intent intent) {
         return null;
+    }
+
+    private void releaseWakeLock() {
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release();
+        }
     }
 
     private void createNotificationChannel() {

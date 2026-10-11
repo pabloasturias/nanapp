@@ -97,16 +97,17 @@ public class NativeAudioServicePlugin extends Plugin {
     @PluginMethod
     public void setVolume(PluginCall call) {
         try {
+            // Updating the initial UI volume must not start a foreground service without playback.
+            if (!AudioForegroundService.isRunning()) {
+                call.resolve();
+                return;
+            }
             Float volume = call.getFloat("volume", 0.5f);
             Intent serviceIntent = new Intent(getContext(), AudioForegroundService.class);
             serviceIntent.putExtra("action", "set_volume");
             serviceIntent.putExtra("volume", volume);
             
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                getContext().startForegroundService(serviceIntent);
-            } else {
-                getContext().startService(serviceIntent);
-            }
+            getContext().startService(serviceIntent);
             call.resolve();
         } catch (Exception e) {
             call.reject(e.getMessage());

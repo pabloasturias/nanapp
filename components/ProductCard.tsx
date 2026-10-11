@@ -24,7 +24,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         >
             <div className="flex items-start justify-between mb-3">
                 <div className="text-3xl p-2 bg-white/5 rounded-2xl group-hover:scale-110 transition-transform duration-300 shadow-inner">
-                    {product.icon}
+                    <ShoppingBag size={28} />
                 </div>
                 {isClickable && (
                     <ExternalLink size={16} className="text-slate-500 group-hover:text-indigo-300 transition-colors" />
@@ -36,7 +36,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             </h3>
 
             <p className="text-sm text-slate-400 leading-relaxed line-clamp-3">
-                {product.desc}
+                {product.shortDesc}
             </p>
 
             {isClickable && (

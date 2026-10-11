@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
 
 export const SplashScreen: React.FC<{ onComplete: () => void }> = ({ onComplete }) => {
     const [isVisible, setIsVisible] = useState(true);
@@ -13,7 +13,7 @@ export const SplashScreen: React.FC<{ onComplete: () => void }> = ({ onComplete 
         return () => clearTimeout(timer);
     }, [onComplete]);
 
-    const containerVariants = {
+    const containerVariants: Variants = {
         hidden: { opacity: 1 },
         exit: { 
             opacity: 0, 
@@ -22,7 +22,7 @@ export const SplashScreen: React.FC<{ onComplete: () => void }> = ({ onComplete 
         }
     };
 
-    const logoVariants = {
+    const logoVariants: Variants = {
         hidden: { scale: 0.5, opacity: 0, rotate: -20 },
         visible: { 
             scale: 1, 
@@ -37,7 +37,7 @@ export const SplashScreen: React.FC<{ onComplete: () => void }> = ({ onComplete 
         }
     };
 
-    const textVariants = {
+    const textVariants: Variants = {
         hidden: { opacity: 0, y: 20 },
         visible: { 
             opacity: 1, 
@@ -50,7 +50,7 @@ export const SplashScreen: React.FC<{ onComplete: () => void }> = ({ onComplete 
         }
     };
 
-    const subtitleVariants = {
+    const subtitleVariants: Variants = {
         hidden: { opacity: 0, letterSpacing: "0.1em" },
         visible: { 
             opacity: 1, 

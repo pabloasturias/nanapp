@@ -1,4 +1,5 @@
 import { LucideIcon } from 'lucide-react';
+import { StoredLog } from '../../services/toolLogs';
 
 export type ToolId =
     | 'breastfeeding'
@@ -40,14 +41,14 @@ export interface ToolData {
 
 // --- Specific Log Types ---
 
-export interface BreastfeedingLog {
+export interface BreastfeedingLog extends StoredLog {
     timestamp: number; // Start time
     side: 'L' | 'R';
     durationSeconds: number;
     manual?: boolean; // true if added manually (not timer)
 }
 
-export interface BottleLog {
+export interface BottleLog extends StoredLog {
     timestamp: number;
     amount: number; // ml
     unit: 'ml' | 'oz'; // default ml
@@ -55,7 +56,7 @@ export interface BottleLog {
     babyId?: string;
 }
 
-export interface DiaperLog {
+export interface DiaperLog extends StoredLog {
     timestamp: number;
     type: 'wet' | 'dirty' | 'mixed'; // mixed = wet + dirty
     color?: string; // Hex code or label for stool
@@ -64,7 +65,7 @@ export interface DiaperLog {
     babyId?: string;
 }
 
-export interface MedsLog {
+export interface MedsLog extends StoredLog {
     timestamp: number;
     medName: string; // 'Vitamin D' | 'Apiretal' etc
     dose?: string;
@@ -72,7 +73,7 @@ export interface MedsLog {
 
 // --- Batch 2: Tracking ---
 
-export interface SleepLog {
+export interface SleepLog extends StoredLog {
     timestamp: number; // Start of sleep
     endTime?: number; // If finished
     durationMinutes?: number;
@@ -80,7 +81,7 @@ export interface SleepLog {
     quality?: 'good' | 'bad' | 'ok';
 }
 
-export interface GrowthLog {
+export interface GrowthLog extends StoredLog {
     timestamp: number;
     weightKg?: number;
     heightCm?: number;
@@ -91,14 +92,14 @@ export interface GrowthLog {
 
 // --- Batch 3: Activity & Feeding ---
 
-export interface PumpingLog {
+export interface PumpingLog extends StoredLog {
     timestamp: number;
     amountMl: number;
     durationSeconds: number;
-    side: 'L' | 'R' | 'double';
+    side: 'left' | 'right' | 'L' | 'R' | 'double';
 }
 
-export interface SolidsLog {
+export interface SolidsLog extends StoredLog {
     timestamp: number;
     food: string;
     reaction: 'love' | 'ok' | 'hate' | 'allergy';
@@ -109,48 +110,51 @@ export interface SolidsLog {
 
 // --- Batch 4: Lists & Memories ---
 
-export interface VaccineLog {
+export interface VaccineLog extends StoredLog {
     timestamp: number; // Date administered
     vaccineName: string;
+    note?: string;
     doseNumber?: number;
     completed?: boolean;
     babyId?: string;
 }
 
-export interface MilestoneLog {
+export interface MilestoneLog extends StoredLog {
     timestamp: number;
     milestoneId: string; // 'smile', 'roll', etc
     note?: string;
     babyId?: string;
 }
 
-export interface TeethingLog {
+export interface TeethingLog extends StoredLog {
     timestamp: number;
     toothId: string; // 'incisor_upper_left', etc
 }
 
-export interface NoteLog {
+export interface NoteLog extends StoredLog {
     timestamp: number;
     title?: string;
     content: string;
+    category?: 'doubt' | 'symptom' | 'instruction' | 'general';
 }
 
-export interface AppointmentLog {
+export interface AppointmentLog extends StoredLog {
     timestamp: number; // Date of appointment
     doctorName?: string;
     reason: string;
+    location?: string;
     completed: boolean;
     babyId?: string;
 }
 
-export interface FirstWordsLog {
+export interface FirstWordsLog extends StoredLog {
     timestamp: number;
     word: string; // "Agua"
     pronunciation?: string; // "Aba"
     notes?: string; // "Dicho en la bañera"
 }
 
-export interface RoutineLog {
+export interface RoutineLog extends StoredLog {
     timestamp: number; // Created timestamp
     startTime: string; // "08:00"
     activity: string; // "Desayuno"
@@ -158,7 +162,7 @@ export interface RoutineLog {
     babyId?: string;
 }
 
-export interface HeadPositionLog {
+export interface HeadPositionLog extends StoredLog {
     timestamp: number;
     side: 'left' | 'right' | 'back';
     babyId?: string;
@@ -166,7 +170,7 @@ export interface HeadPositionLog {
 
 
 
-export interface SoundLog {
+export interface SoundLog extends StoredLog {
     timestamp: number;
     title: string;
     durationSeconds: number;

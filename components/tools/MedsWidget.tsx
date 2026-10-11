@@ -315,7 +315,7 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     {t('meds_evolution_48h')}
                 </h3>
                 <div className="flex-1 px-4 min-h-[100px]">
-                    <TimelineChart events={timelineEvents} height={120} />
+                    <TimelineChart events={timelineEvents} />
                 </div>
 
                 {/* Raw History List */}
