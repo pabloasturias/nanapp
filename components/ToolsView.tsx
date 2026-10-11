@@ -3,6 +3,7 @@ import { useTools } from '../services/hooks/useTools';
 import { useLanguage } from '../services/LanguageContext';
 import { ToolDefinition, ToolId } from './tools/types';
 import { ErrorBoundary } from './ErrorBoundary';
+import { QuickLogFAB } from './QuickLogFAB';
 import {
     Baby, GlassWater, Layers, Moon, Pill, Ruler, Smile, Utensils,
     Timer, Droplets, Syringe, Thermometer, Activity, FileText, Trophy,
@@ -167,6 +168,7 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
 
     return (
         <div className="flex-1 pb-8 px-1 relative animate-[fade-in_0.5s_ease-out]">
+            {!selectedToolId && !isManageMode && <QuickLogFAB onOpen={() => handleOpenTool('bottle')} />}
 
             {/* Tool Detail Modal */}
             {selectedToolId && (
@@ -175,6 +177,7 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
                     <div className="p-4 flex items-center gap-4 border-b border-white/5 bg-slate-900/50 backdrop-blur-md">
                         <button
                             onClick={handleCloseTool}
+                            aria-label="Volver a herramientas"
                             className="p-2 -ml-2 text-slate-400 hover:text-white transition-colors"
                         >
                             <ChevronRight className="rotate-180" size={24} />

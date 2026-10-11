@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useStatistics } from '../services/hooks/useStatistics';
 import { useLanguage } from '../services/LanguageContext';
 import { useToolData } from '../services/hooks/useToolData';
-import { ArrowLeft, Clock, Play, Trophy, Activity, Moon, GlassWater, Ruler, Layers, Baby } from 'lucide-react';
+import { ArrowLeft, Clock, Play, Trophy, Activity, GlassWater, Ruler, Baby } from 'lucide-react';
 import { SOUNDS } from '../constants';
-import { BottleLog, SleepLog, DiaperLog, GrowthLog, BreastfeedingLog } from './tools/types';
+import { BottleLog, GrowthLog, BreastfeedingLog } from './tools/types';
+import { useBaby } from '../services/BabyContext';
+import { feedingToday } from '../services/feedingSummary';
 
 
 interface StatsViewProps {
@@ -13,23 +15,21 @@ interface StatsViewProps {
 
 export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
     const { t } = useLanguage();
-    const { stats } = useStatistics();
+    const { stats, unavailable } = useStatistics();
+    const { activeBaby } = useBaby();
+    const scope = { babyId: activeBaby?.id ?? null };
 
     // --- Tools Data ---
-    const { logs: growthLogs } = useToolData<GrowthLog>('growth');
-    const { logs: bfLogs } = useToolData<BreastfeedingLog>('breastfeeding');
-    const { logs: bottleLogs } = useToolData<BottleLog>('bottle');
+    const { logs: growthLogs } = useToolData<GrowthLog>('growth', scope);
+    const { logs: bfLogs } = useToolData<BreastfeedingLog>('breastfeeding', scope);
+    const { logs: bottleLogs } = useToolData<BottleLog>('bottle', scope);
 
     // --- Calculations ---
 
-    const todayStats = useMemo(() => {
-        const startOfDay = new Date().setHours(0,0,0,0);
-        const bfToday = bfLogs.filter(l => l.timestamp >= startOfDay).length;
-        const bottleToday = bottleLogs.filter(l => l.timestamp >= startOfDay && l.type !== 'water').reduce((s, l) => s + (l.amount || 0), 0);
-        return { bfToday, bottleToday };
-    }, [bfLogs, bottleLogs]);
+    const todayStats = feedingToday(bottleLogs, bfLogs);
 
-    const latestGrowth = useMemo(() => growthLogs.length > 0 ? growthLogs[0] : null, [growthLogs]);
+    const latestWeight = growthLogs.find(log => log.timestamp <= Date.now() && Number.isFinite(log.weightKg));
+    const latestHeight = growthLogs.find(log => log.timestamp <= Date.now() && Number.isFinite(log.heightCm));
 
     // --- Helpers ---
 
@@ -45,21 +45,21 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
     }
 
     const FavIcon = getSoundIcon(stats.mostUsedSound);
-    const chartHeight = [40, 65, 30, 85, 50, 95, 60]; // Static visual for now
 
     return (
-        <div className="flex flex-col h-full bg-slate-900 text-white pb-8 absolute inset-0 z-20 animate-[slide-left_0.3s_ease-out]">
+        <div className="flex flex-col min-h-full bg-slate-900 text-white pb-8 relative z-20 animate-[slide-left_0.3s_ease-out]">
             {/* Header with Back Button */}
             <div className="p-6 pt-12 pb-2 flex items-center gap-4">
                 <button
                     onClick={onBack}
+                    aria-label="Volver a herramientas"
                     className="p-2 rounded-full bg-slate-800/50 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
                 >
                     <ArrowLeft size={20} />
                 </button>
                 <div>
-                    <h1 className="text-2xl font-bold text-orange-50 leading-none">Dashboard</h1>
-                    <p className="text-slate-400 text-xs">Resumen de actividad</p>
+                    <h1 className="text-2xl font-bold text-orange-50 leading-none">Estadísticas</h1>
+                    <p className="text-slate-400 text-xs">Registros de {activeBaby?.name ?? 'Sin asignar'}</p>
                 </div>
             </div>
 
@@ -82,10 +82,11 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
                                 <span className="text-[10px] font-bold text-emerald-200 uppercase opacity-60">Peso</span>
                             </div>
                             <div>
-                                {latestGrowth ? (
+                                {latestWeight || latestHeight ? (
                                     <>
-                                        <div className="text-lg font-bold text-white">{latestGrowth.weightKg} <span className="text-xs text-emerald-300">kg</span></div>
-                                        <div className="text-sm text-emerald-200/70">{latestGrowth.heightCm} cm</div>
+                                        <div className="text-lg font-bold text-white">{latestWeight ? `${latestWeight.weightKg} kg` : 'Sin peso registrado'}</div>
+                                        {latestWeight && <div className="text-[10px] text-emerald-200/70">{new Date(latestWeight.timestamp).toLocaleDateString()}</div>}
+                                        <div className="text-sm text-emerald-200/70">{latestHeight ? `${latestHeight.heightCm} cm · ${new Date(latestHeight.timestamp).toLocaleDateString()}` : 'Sin talla registrada'}</div>
                                     </>
                                 ) : (
                                     <span className="text-xs text-emerald-500 italic">Sin datos</span>
@@ -117,11 +118,13 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
                             </div>
                             <div>
                                 <div className="text-lg font-bold text-white">{todayStats.bottleToday} <span className="text-xs text-blue-300">ml</span></div>
-                                <div className="text-xs text-blue-200/70">Total hoy</div>
+                                <div className="text-xs text-blue-200/70">Leche registrada hoy</div>
                             </div>
                         </div>
                     </div>
                 </section>
+
+                <p className="text-xs text-slate-400">Solo se cuentan los registros de este perfil. El peso y la talla muestran las últimas medidas disponibles, con su fecha.</p>
 
 
                 {/* --- AUDIO STATS --- */}
@@ -129,6 +132,8 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
                         {t('sounds_and_relaxation_title')}
                     </h3>
+                    <p className="text-xs text-slate-400 mb-4">Uso acumulado en este dispositivo, compartido entre todos los perfiles.</p>
+                    {unavailable ? <p role="alert" className="text-sm text-amber-200">No se han podido leer las estadísticas de audio. Los datos guardados se conservan.</p> : <>
 
                     {/* Main Dashboard Card */}
                     <div className="bg-gradient-to-br from-slate-800 to-slate-900 p-6 rounded-[2rem] border border-white/5 relative overflow-hidden shadow-xl mb-4">
@@ -138,7 +143,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
                                 <div className="flex items-baseline gap-2">
                                     <span className="text-5xl font-bold text-white tracking-tighter">{Math.floor(stats.totalPlayTimeMinutes / 60)}</span>
                                     <span className="text-sm text-slate-400">h</span>
-                                    <span className="text-5xl font-bold text-white tracking-tighter">{stats.totalPlayTimeMinutes % 60}</span>
+                                    <span className="text-5xl font-bold text-white tracking-tighter">{Math.floor(stats.totalPlayTimeMinutes) % 60}</span>
                                     <span className="text-sm text-slate-400">m</span>
                                 </div>
                             </div>
@@ -147,26 +152,6 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
                             </div>
                         </div>
 
-                        {/* Visual Chart */}
-                        <div className="flex items-end justify-between gap-2 h-24 mt-4 border-b border-white/5 pb-2">
-                            {chartHeight.map((h, i) => (
-                                <div key={i} className="w-full bg-slate-700/30 rounded-t-sm relative group">
-                                    <div
-                                        className="absolute bottom-0 left-0 right-0 bg-indigo-500/50 rounded-t-sm group-hover:bg-indigo-400 transition-colors"
-                                        style={{ height: `${h}%` }}
-                                    ></div>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
-                            <span>L</span>
-                            <span>M</span>
-                            <span>X</span>
-                            <span>J</span>
-                            <span>V</span>
-                            <span>S</span>
-                            <span>D</span>
-                        </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4 mb-4">
@@ -191,6 +176,7 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
                         </div>
                     </div>
 
+                    </>}
                     {/* Motivation / Tip */}
                     <div className="p-6 rounded-[2rem] bg-slate-800/30 border border-white/5 flex gap-4 items-center">
                         <div className="shrink-0 p-2 bg-amber-500/10 rounded-full text-amber-400">

@@ -34,7 +34,6 @@ import { useAudioEngine } from './services/hooks/useAudioEngine';
 import { useTimer } from './services/hooks/useTimer';
 import { useStatistics } from './services/hooks/useStatistics';
 import { useSoundPreferences } from './services/hooks/useSoundPreferences';
-import { QuickLogFAB } from './components/QuickLogFAB';
 import { NativeStorage } from './services/StorageService';
 import { SplashScreen } from './components/SplashScreen';
 
@@ -277,15 +276,11 @@ const AppContent: React.FC = () => {
         }
     }, [audio.isPlaying, audio.isPaused, audio.currentSound, t, handlePlay, handlePause, handleStop, handlePrevSound, handleNextSound]);
 
-    const startTimeRef = useRef<number | null>(null);
     useEffect(() => {
-        if (audio.isPlaying) {
-            startTimeRef.current = Date.now();
-        } else if (startTimeRef.current && audio.currentSound) {
-            const durationSeconds = (Date.now() - startTimeRef.current) / 1000;
-            logSession(durationSeconds, audio.currentSound);
-            startTimeRef.current = null;
-        }
+        if (!audio.isPlaying || !audio.currentSound) return;
+        const startedAt = Date.now();
+        const sound = audio.currentSound;
+        return () => { logSession((Date.now() - startedAt) / 1000, sound); };
     }, [audio.isPlaying, audio.currentSound, logSession]);
 
     useEffect(() => {

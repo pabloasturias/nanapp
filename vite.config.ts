@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   return {
     base: './',
+    optimizeDeps: { entries: ['index.html'] },
     server: {
       port: 5000,
       host: '0.0.0.0',

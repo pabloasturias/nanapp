@@ -32,7 +32,92 @@ function loader(mocks = {}) {
 }
 const { readFamily, removeProfile, persistFamily } = loader()('services/babyProfiles.ts');
 const { parseLogs, selectLogs, hoursSinceLastWet } = loader()('services/toolLogs.ts');
+const { parseBottleAmount, feedingToday, bottleHistory } = loader()('services/feedingSummary.ts');
+const { readStatistics, addAudioSession } = loader()('services/audioStatistics.ts');
 const baby = id => ({ id, name: id, birthDate: 0, gender: 'unknown' });
+
+test('bottle entry accepts decimal amounts but rejects missing, zero and invalid amounts', () => {
+    assert.equal(parseBottleAmount(' 60 '), 60);
+    assert.equal(parseBottleAmount('2,5'), 2.5);
+    assert.equal(parseBottleAmount('2.5'), 2.5);
+    for (const value of ['', ' ', '0', '-1', 'NaN', 'Infinity', '1e3', '1,2,3', '120ml']) {
+        assert.equal(parseBottleAmount(value), null);
+    }
+});
+
+test('daily feeding totals isolate profiles, convert ounces and exclude water, yesterday and future', () => {
+    const now = new Date(2026, 9, 11, 12).getTime();
+    const logs = [
+        { timestamp: now, babyId: 'a', amount: 60, unit: 'ml', type: 'formula' },
+        { timestamp: now - 1000, babyId: 'a', amount: 2, unit: 'oz', type: 'mixed' },
+        { timestamp: now, babyId: 'a', amount: 100, unit: 'ml', type: 'water' },
+        { timestamp: now, babyId: 'b', amount: 500, unit: 'ml', type: 'formula' },
+        { timestamp: now, amount: 500, unit: 'ml', type: 'formula' },
+        { timestamp: now - 86400000, babyId: 'a', amount: 500, unit: 'ml', type: 'formula' },
+        { timestamp: now + 1000, babyId: 'a', amount: 500, unit: 'ml', type: 'formula' },
+    ];
+    const bf = [{ timestamp: now }, { timestamp: now + 1 }, { timestamp: now - 86400000 }];
+    assert.deepEqual(feedingToday(selectLogs(logs, 'a'), bf, now), { bfToday: 1, bottleToday: 119 });
+    assert.equal(feedingToday(selectLogs(logs, 'b'), [], now).bottleToday, 500);
+});
+
+test('bottle history uses chronological local calendar days, preserves empty days and midnight boundaries', () => {
+    const now = new Date(2026, 9, 26, 12).getTime(); // Includes Madrid daylight saving change.
+    const today = new Date(2026, 9, 26).getTime();
+    const yesterday = new Date(2026, 9, 25).getTime();
+    const logs = [
+        {timestamp: today, amount: 120, unit: 'ml', type: 'formula'},
+        {timestamp: yesterday, amount: 60, unit: 'ml', type: 'formula'},
+        {timestamp: today - 1, amount: 30, unit: 'ml', type: 'mixed'},
+        {timestamp: now + 1, amount: 999, unit: 'ml', type: 'formula'},
+    ];
+    const history = bottleHistory(logs, 3, now);
+    assert.deepEqual(history.map(day => day.totalMl), [0, 90, 120]);
+    assert.deepEqual(history.map(day => day.count), [0, 2, 1]);
+    assert.equal(history[2].timestamp, today);
+    assert.equal(bottleHistory([], 14, now).length, 14);
+    assert.equal(bottleHistory([], 14, now).every(day => day.totalMl === 0), true);
+});
+
+test('audio sessions do not mutate earlier snapshots or round every short session to a minute', () => {
+    const previous = readStatistics(null);
+    const next = addAudioSession(previous, 30, 'RAIN');
+    const later = addAudioSession(next, 30, 'RAIN');
+    assert.equal(later.totalPlayTimeMinutes, 1);
+    assert.equal(later.totalSessions, 2);
+    assert.deepEqual(previous.soundUsage, {});
+    assert.equal(next.soundUsage.RAIN, 0.5);
+    for (const seconds of [0, 9, -1, NaN, Infinity]) assert.equal(addAudioSession(later, seconds, 'RAIN'), later);
+});
+
+test('existing audio totals remain readable; malformed totals are preserved by rejecting writes', () => {
+    const saved = { totalSessions: 4, totalPlayTimeMinutes: 15, mostUsedSound: 'RAIN', soundUsage: { RAIN: 15 } };
+    assert.deepEqual(readStatistics(JSON.stringify(saved)), saved);
+    for (const raw of ['{', '{}', 'null', JSON.stringify({ ...saved, totalPlayTimeMinutes: -1 })]) {
+        assert.throws(() => readStatistics(raw));
+    }
+});
+
+test('audio statistics consumers append to the latest shared totals', () => {
+    const storage = mirror();
+    global.window = { dispatchEvent() {}, addEventListener() {}, removeEventListener() {} };
+    const { useStatistics } = loader({
+        '../StorageService': { NativeStorage: storage },
+        react: { useCallback: fn => fn, useMemo: fn => fn(), useSyncExternalStore: (_subscribe, get) => get() },
+    })('services/hooks/useStatistics.ts');
+    const first = useStatistics();
+    const second = useStatistics();
+    first.logSession(60, 'RAIN');
+    second.logSession(120, 'OCEAN');
+    assert.equal(useStatistics().stats.totalSessions, 2);
+    assert.equal(useStatistics().stats.totalPlayTimeMinutes, 3);
+    assert.equal(useStatistics().stats.mostUsedSound, 'OCEAN');
+    storage.setItem('nanapp_stats', '{broken');
+    assert.equal(first.logSession(60, 'RAIN'), false);
+    assert.equal(useStatistics().unavailable, true);
+    assert.equal(storage.getItem('nanapp_stats'), '{broken');
+    delete global.window;
+});
 
 function mirror(seed = {}) {
     const data = new Map(Object.entries(seed));
