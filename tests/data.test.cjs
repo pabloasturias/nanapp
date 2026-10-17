@@ -39,12 +39,59 @@ const baby = id => ({ id, name: id, birthDate: 0, gender: 'unknown' });
 const { createBackup, validateBackup, encryptBackup, decryptBackup } = loader()('services/backup.ts');
 const { parseSoundHistory, summarizeSounds } = loader()('services/soundHistory.ts');
 const { keepsakeSvg } = loader()('services/keepsake.ts');
+const { postcardSvg } = loader()('services/keepsakePostcard.ts');
+const { babyZodiac, wrapKeepsakeText, KEEPSAKE_PHRASES } = loader()('services/keepsakeDetails.ts');
+const { imagePdf, prepareKeepsakePhoto } = loader()('services/keepsakeExport.ts');
 const { WHO_WEIGHT } = loader()('services/data/whoWeightOfficial.ts');
 const { readAudioLedger, mergeSoundSessions } = loader()('services/audioLedger.ts');
 const { WHO_DATA, getPercentiles } = loader()('services/data/whoGrowthData.ts');
 const { localInputDate, parseRecordDate } = loader()('services/recordDates.ts');
 const { parseGrowthEntry } = loader()('services/growthEntry.ts');
 const { retainDeletedRecords, restoreDeletedRecords, readDeletedRecords } = loader()('services/deletedRecords.ts');
+
+test('decorative zodiac follows local birthdays, including leap day and year boundaries', () => {
+    const boundaries=[[1,20,'Acuario'],[2,19,'Piscis'],[3,21,'Aries'],[4,20,'Tauro'],[5,21,'Géminis'],[6,21,'Cáncer'],[7,23,'Leo'],[8,23,'Virgo'],[9,23,'Libra'],[10,23,'Escorpio'],[11,22,'Sagitario'],[12,22,'Capricornio']];
+    for(let i=0;i<boundaries.length;i++) {
+        const [month,day,name]=boundaries[i];
+        assert.equal(babyZodiac(new Date(2026,month-1,day,0,1).getTime()).name,name);
+        assert.equal(babyZodiac(new Date(2026,month-1,day-1,23,59).getTime()).name,boundaries[(i+11)%12][2]);
+    }
+    assert.equal(babyZodiac(new Date(2024,1,29).getTime()).name,'Piscis');
+    assert.equal(babyZodiac(new Date(2026,0,1).getTime()).name,'Capricornio');
+    assert.equal(babyZodiac(NaN),null);
+});
+
+test('postcard respects privacy, family boundaries, empty history and image safety in both formats', () => {
+    const birth=new Date(2026,6,11).getTime();
+    const options={baby:{id:'a',name:'Lucía <&>',birthDate:birth,gender:'girl'},sessions:[],growth:[],start:birth,end:birth+86400000,dedication:'Mamá <te quiere> & siempre',showName:true,showGrowth:false,soundName:id=>id,layout:'post',showZodiac:true,showBirthDate:true,showListening:true};
+    const empty=postcardSvg(options);
+    assert.match(empty,/width="1080" height="1350"/);assert.match(empty,/CÁNCER/);
+    assert.match(empty,/Lucía &lt;&amp;&gt;/);assert.match(empty,/Mamá &lt;te quiere&gt; &amp; siempre/);
+    assert.doesNotMatch(empty,/0 minutos|LA BANDA SONORA|<image/);
+    const privateCard=postcardSvg({...options,layout:'story',showName:false,showZodiac:false,showBirthDate:false,photo:'https://tracker.invalid/photo.svg'});
+    assert.match(privateCard,/width="1080" height="1920"/);
+    assert.doesNotMatch(privateCard,/Lucía|CÁNCER|Desde que llegaste|tracker|<image/);
+    const sessions=[{id:'one',babyId:'a',timestamp:birth,durationSeconds:120,sound:'Lluvia'},{id:'other',babyId:'b',timestamp:birth,durationSeconds:6000,sound:'Oculto'}];
+    const card=postcardSvg({...options,sessions,photo:'data:image/jpeg;base64,YWJj',photoPosition:0});
+    assert.match(card,/2 minutos de nana · 1 sesión/);assert.match(card,/Lluvia/);assert.doesNotMatch(card,/Oculto/);
+    assert.match(card,/preserveAspectRatio="xMidYMin slice"/);
+    assert.doesNotMatch(postcardSvg({...options,sessions,showListening:false}),/LA BANDA SONORA|2 minutos/);
+});
+
+test('dedication wrapping preserves long words and whole Unicode characters', () => {
+    const value='🙂'.repeat(40)+' '+ 'A'.repeat(80);
+    const lines=wrapKeepsakeText(value,35);
+    assert.ok(lines.every(line=>Array.from(line).length<=35));
+    assert.equal(lines.join('').replaceAll(' ',''),value.replaceAll(' ',''));
+    for(const phrase of KEEPSAKE_PHRASES) assert.ok(phrase.text.length<=120);
+});
+
+test('PDF page proportions follow the selected image and photos reject unsupported or huge files', async () => {
+    const pdf=new TextDecoder().decode(imagePdf(new Uint8Array([1,2,3]),2160,3840));
+    assert.match(pdf,/MediaBox \[0 0 432 768\]/);assert.match(pdf,/q 432 0 0 768 0 0 cm/);
+    await assert.rejects(prepareKeepsakePhoto({type:'image/svg+xml',size:10}),/JPG/);
+    await assert.rejects(prepareKeepsakePhoto({type:'image/jpeg',size:21*1024*1024}),/20 MB/);
+});
 
 test('native checkpoints add only new seconds, preserve historical totals and reject identity changes', () => {
     const old={totalSessions:4,totalPlayTimeMinutes:10,mostUsedSound:'RAIN',soundUsage:{RAIN:10}};

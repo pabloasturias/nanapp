@@ -10,12 +10,14 @@ Las nanas y el ruido blanco son la función principal. Los registros familiares 
 - Reproducción y temporizador nativos; historial de escucha por bebé con puntos de guardado periódicos y recuperación de registros pendientes.
 - Copias locales cifradas con contraseña, vista previa antes de recuperar y copia anterior al reemplazo. No existe recuperación de contraseña en un servidor.
 - Recuerdo personalizable en PDF y PNG vertical: nanas, horarios y peso registrado. Los totales antiguos del dispositivo no se atribuyen automáticamente a perfiles.
+- Postal emotiva para Instagram en publicación 4:5 o historia 9:16: foto local opcional, frases editables y detalle del zodiaco. La vista previa aparece primero y el guardado permanece visible.
 - Edición de tomas y medidas, fechas anteriores y recuperación de registros retirados desde Ajustes.
 - Tablas mensuales oficiales OMS: peso y perímetro de 0 a 60 meses; longitud tumbado de 0 a 24 meses. No se extrapolan percentiles sin referencia.
 
 ## Datos y privacidad
 
 Los perfiles y registros se guardan en el dispositivo. No hay cuentas de Nanapp ni base de datos remota.
+Las fotos de las postales se preparan en memoria, se vuelven a codificar sin metadatos de origen y no se guardan en el perfil ni en las copias. Al cambiar de bebé o cerrar el recuerdo se descartan. La imagen o PDF exportados sí incluyen los datos que la persona haya elegido compartir.
 La integración incompleta de Google Drive se ha retirado. No se deben presentar servicios o copias no verificados como disponibles.
 Los enlaces externos pueden abrir servicios de terceros. Las copias manuales deben tratarse como datos personales.
 
