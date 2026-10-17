@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Moon, Sun, Clock, History, Play, StopCircle, Pause, Calendar, ChevronLeft, ChevronRight, X, AlertCircle, Trash2, CheckCircle2, Music, Volume2 } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { SleepLog } from './types';
 import { useBaby } from '../../services/BabyContext';
 import { TimelineChart } from './visualizations/TimelineChart';
@@ -195,7 +195,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         if (!latest) return;
         const end = Date.now();
         const duration = Math.floor((end - latest.timestamp) / 60000);
-        updateLog(l => l === latest, {
+        updateLog(l => l.timestamp === latest.timestamp && l.babyId === latest.babyId, {
             endTime: end,
             durationMinutes: duration,
             quality: reason as any // We use quality field to store reason for now or add new field

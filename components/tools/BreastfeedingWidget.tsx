@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Play, Pause, Square, History, Clock, Zap, Timer, Trash2, CheckCircle2, RefreshCw } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { BreastfeedingLog } from './types';
 import { useLanguage } from '../../services/LanguageContext';
 import { TimelineChart } from './visualizations/TimelineChart';

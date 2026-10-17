@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Droplets, Minus, Plus, Activity, Calendar, Play, StopCircle, Clock, Package, TrendingUp } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { PumpingLog } from './types';
 import { useLanguage } from '../../services/LanguageContext';
 

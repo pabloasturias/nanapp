@@ -15,6 +15,12 @@ import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.media.AudioManager;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
 import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
@@ -24,6 +30,9 @@ import androidx.core.app.NotificationCompat;
 import java.io.InputStream;
 import android.media.MediaPlayer;
 import android.content.res.AssetFileDescriptor;
+import com.getcapacitor.JSObject;
+import java.util.UUID;
+import java.util.Locale;
 
 public class AudioForegroundService extends Service {
     public static final String CHANNEL_ID = "NanappAudioServiceChannel";
@@ -34,9 +43,49 @@ public class AudioForegroundService extends Service {
     
     private static final String TAG = "NanappAudioService";
     private static volatile boolean running = false;
+    private static volatile AudioForegroundService instance;
+    private static volatile long requestedDeadline = 0;
+    private static volatile boolean timerRequested = false;
+
+    public static void scheduleTimer(double seconds) {
+        requestedDeadline = seconds >= 0 ? SystemClock.elapsedRealtime() + (long) (seconds * 1000) : 0;
+        timerRequested = true;
+        AudioForegroundService target = instance;
+        if (target != null) target.timerHandler.post(() -> {
+            if (instance == target) target.applyRequestedTimer();
+        });
+    }
 
     public static boolean isRunning() {
         return running;
+    }
+    static void finishPlayback() {
+        if (instance != null) instance.stopAudio();
+    }
+    static void checkpointPlayback() {
+        if (instance != null && instance.playing) instance.checkpointHistory(true);
+    }
+    static void pausePlayback() {
+        AudioForegroundService target = instance;
+        if (target == null) return;
+        target.pauseAudio();
+        target.updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+        target.updateNotification(target.currentLabel, false);
+        target.stopForeground(false);
+    }
+    static void selectBaby(String id) {
+        AudioForegroundService target = instance;
+        if (target == null || java.util.Objects.equals(target.babyId,id)) return;
+        target.checkpointHistory(false);
+        target.babyId = id;
+        if (target.playing) target.beginHistory();
+    }
+    static void changeVolume(float volume) {
+        AudioForegroundService target = instance;
+        if (target == null) return;
+        target.currentVolume = volume;
+        if (target.currentPlayer != null) target.currentPlayer.setVolume(volume,volume);
+        if (target.nextPlayer != null) target.nextPlayer.setVolume(volume,volume);
     }
     private MediaSessionCompat mediaSession;
     private NotificationManager notificationManager;
@@ -44,6 +93,44 @@ public class AudioForegroundService extends Service {
     private PowerManager.WakeLock wakeLock;
     private String currentSoundFile = null;
     private float currentVolume = 0.5f;
+    private AudioManager audioManager;
+    private AudioFocusRequest focusRequest;
+    private MediaPlayer pausedPlayer;
+    private boolean playing = false;
+    private String babyId;
+    private String sessionId;
+    private long sessionStartedAt;
+    private long sessionElapsedAt;
+    private final Runnable historyCheckpoint = new Runnable() { @Override public void run() {
+        checkpointHistory(true);
+        if (playing) timerHandler.postDelayed(this, 15000);
+    }};
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private long timerDeadline = 0;
+    private long pausedTimerMs = -1;
+    private final Runnable expireTimer = new Runnable() { @Override public void run() {
+        if (timerDeadline > 0 && SystemClock.elapsedRealtime() >= timerDeadline) {
+            stopSelf();
+        } else if (timerDeadline > 0) timerHandler.postDelayed(this, timerDeadline - SystemClock.elapsedRealtime());
+    }};
+    private final AudioManager.OnAudioFocusChangeListener focusListener = change -> {
+        if (change < 0) {
+            pauseAudio();
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+            updateNotification(currentLabel, false);
+            stopForeground(false);
+            NativeAudioServicePlugin.onNotificationAction(ACTION_PAUSE);
+        }
+    };
+    private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            pauseAudio();
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+            updateNotification(currentLabel, false);
+            stopForeground(false);
+            NativeAudioServicePlugin.onNotificationAction(ACTION_PAUSE);
+        }
+    };
 
     private final BroadcastReceiver buttonReceiver = new BroadcastReceiver() {
         @Override
@@ -51,22 +138,16 @@ public class AudioForegroundService extends Service {
             String action = intent.getAction();
             Log.d(TAG, "Botón pulsado: " + action);
             
-            NativeAudioServicePlugin.onNotificationAction(action);
-            
             if (ACTION_PAUSE.equals(action)) {
                 pauseAudio();
                 updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
                 updateNotification(currentLabel, false);
                 stopForeground(false);
             } else if (ACTION_PLAY.equals(action)) {
-                playAudio();
-                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                 promoteToForeground();
+                playAudio();
             } else if (ACTION_STOP.equals(action)) {
-                stopAudio();
-                updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
-                updateNotification(currentLabel, false);
-                stopForeground(false);
+                stopSelf();
             } else if (ACTION_DISMISS.equals(action)) {
                 stopSelf();
             }
@@ -77,7 +158,9 @@ public class AudioForegroundService extends Service {
     public void onCreate() {
         super.onCreate();
         running = true;
+        instance = this;
         notificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
         mediaSession = new MediaSessionCompat(this, "NanappSession");
         
         mediaSession.setCallback(new MediaSessionCompat.Callback() {
@@ -85,17 +168,14 @@ public class AudioForegroundService extends Service {
             public void onPlay() {
                 super.onPlay();
                 Log.d(TAG, "MediaSession callback: onPlay");
-                NativeAudioServicePlugin.onNotificationAction(ACTION_PLAY);
-                playAudio();
-                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                 promoteToForeground();
+                playAudio();
             }
 
             @Override
             public void onPause() {
                 super.onPause();
                 Log.d(TAG, "MediaSession callback: onPause");
-                NativeAudioServicePlugin.onNotificationAction(ACTION_PAUSE);
                 pauseAudio();
                 updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
                 updateNotification(currentLabel, false);
@@ -106,11 +186,7 @@ public class AudioForegroundService extends Service {
             public void onStop() {
                 super.onStop();
                 Log.d(TAG, "MediaSession callback: onStop");
-                NativeAudioServicePlugin.onNotificationAction(ACTION_STOP);
-                stopAudio();
-                updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
-                updateNotification(currentLabel, false);
-                stopForeground(false);
+                stopSelf();
             }
         });
 
@@ -132,6 +208,9 @@ public class AudioForegroundService extends Service {
         } else {
             registerReceiver(buttonReceiver, filter);
         }
+        IntentFilter noisy = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(noisyReceiver, noisy, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(noisyReceiver, noisy);
     }
 
     private void updateMetadata(String title) {
@@ -190,31 +269,26 @@ public class AudioForegroundService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        String action = intent.getStringExtra("action");
-        if ("set_volume".equals(action)) {
-            currentVolume = intent.getFloatExtra("volume", 0.5f);
-            if (currentPlayer != null) {
-                currentPlayer.setVolume(currentVolume, currentVolume);
-            }
-            if (nextPlayer != null) {
-                nextPlayer.setVolume(currentVolume, currentVolume);
-            }
-            return START_NOT_STICKY;
-        }
-
         String input = intent.getStringExtra("inputExtra");
         if (input != null) currentLabel = input;
         
         String soundFile = intent.getStringExtra("soundFile");
-        if (soundFile != null) currentSoundFile = soundFile;
+        if (soundFile != null && !soundFile.equals(currentSoundFile)) {
+            stopAudio();
+            currentSoundFile = soundFile;
+        }
 
         currentVolume = intent.getFloatExtra("volume", currentVolume);
         
-        updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+        String nextBaby = intent.getStringExtra("babyId");
+        if (!java.util.Objects.equals(babyId, nextBaby)) checkpointHistory(false);
+        babyId = nextBaby;
         updateMetadata(currentLabel);
         createNotificationChannel();
         promoteToForeground();
 
+        scheduleTimer(intent.getDoubleExtra("timerSeconds", -1));
+        applyRequestedTimer();
         playAudio();
 
         return START_NOT_STICKY;
@@ -227,6 +301,24 @@ public class AudioForegroundService extends Service {
         if (currentSoundFile == null) return;
         
         try {
+            if (!requestFocus()) {
+                NativeAudioServicePlugin.onNotificationAction(ACTION_PAUSE);
+                updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                updateNotification(currentLabel, false);
+                stopForeground(false);
+                return;
+            }
+            if (pausedPlayer != null) {
+                pausedPlayer.start();
+                pausedPlayer = null;
+                playing = true;
+                beginHistory();
+                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+                if (wakeLock != null && !wakeLock.isHeld()) wakeLock.acquire();
+                resumeTimer();
+                NativeAudioServicePlugin.onNotificationAction(ACTION_PLAY);
+                return;
+            }
             stopAudio();
             
             currentPlayer = createPlayer();
@@ -237,12 +329,18 @@ public class AudioForegroundService extends Service {
                 setupPingPong(currentPlayer, nextPlayer);
                 setupPingPong(nextPlayer, currentPlayer);
                 currentPlayer.start();
+                playing = true;
+                beginHistory();
+                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                 if (wakeLock != null && !wakeLock.isHeld()) {
                     wakeLock.acquire();
                 }
+                resumeTimer();
+                NativeAudioServicePlugin.onNotificationAction(ACTION_PLAY);
             }
         } catch (Exception e) {
             Log.e(TAG, "Error playing gapless audio: " + e.getMessage());
+            stopSelf();
         }
     }
 
@@ -260,6 +358,7 @@ public class AudioForegroundService extends Service {
                     }
                 } catch (Exception e) {
                     Log.e(TAG, "Error in gapless loop: " + e.getMessage());
+                    stopSelf();
                 }
             }
         });
@@ -279,16 +378,31 @@ public class AudioForegroundService extends Service {
     }
 
     private void pauseAudio() {
+        checkpointHistory(false);
+        playing = false;
+        if (timerDeadline > 0) pausedTimerMs = Math.max(0, timerDeadline - SystemClock.elapsedRealtime());
+        timerDeadline = 0;
+        timerHandler.removeCallbacks(expireTimer);
         releaseWakeLock();
         if (currentPlayer != null && currentPlayer.isPlaying()) {
+            pausedPlayer = currentPlayer;
             currentPlayer.pause();
         }
         if (nextPlayer != null && nextPlayer.isPlaying()) {
+            pausedPlayer = nextPlayer;
             nextPlayer.pause();
         }
+        if (audioManager != null) {
+            if (Build.VERSION.SDK_INT >= 26 && focusRequest != null) audioManager.abandonAudioFocusRequest(focusRequest);
+            else audioManager.abandonAudioFocus(focusListener);
+        }
+        NativeAudioServicePlugin.onNotificationAction(ACTION_PAUSE);
     }
 
     private void stopAudio() {
+        checkpointHistory(false);
+        playing = false;
+        pausedPlayer = null;
         releaseWakeLock();
         if (currentPlayer != null) {
             currentPlayer.stop();
@@ -357,7 +471,18 @@ public class AudioForegroundService extends Service {
 
     @Override
     public void onDestroy() {
+        checkpointHistory(false);
+        playing = false;
+        pausedPlayer = null;
+        NativeAudioServicePlugin.onNotificationAction(ACTION_STOP);
+        stopForeground(true);
+        if (notificationManager != null) notificationManager.cancel(1);
+        timerHandler.removeCallbacks(expireTimer);
+        timerDeadline = 0;
         running = false;
+        instance = null;
+        requestedDeadline = 0;
+        timerRequested = false;
         stopAudio();
         if (mediaSession != null) {
             updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
@@ -366,6 +491,11 @@ public class AudioForegroundService extends Service {
         }
         releaseWakeLock();
         try { unregisterReceiver(buttonReceiver); } catch (Exception e) {}
+        try { unregisterReceiver(noisyReceiver); } catch (Exception e) {}
+        if (audioManager != null) {
+            if (Build.VERSION.SDK_INT >= 26 && focusRequest != null) audioManager.abandonAudioFocusRequest(focusRequest);
+            else audioManager.abandonAudioFocus(focusListener);
+        }
         super.onDestroy();
     }
 
@@ -393,5 +523,67 @@ public class AudioForegroundService extends Service {
                 manager.createNotificationChannel(serviceChannel);
             }
         }
+    }
+
+    private boolean requestFocus() {
+        if (audioManager == null) return false;
+        int result;
+        if (Build.VERSION.SDK_INT >= 26) {
+            if (focusRequest == null) focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                .setOnAudioFocusChangeListener(focusListener).build();
+            result = audioManager.requestAudioFocus(focusRequest);
+        } else result = audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+        return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+    }
+
+    private void resumeTimer() {
+        timerHandler.removeCallbacks(expireTimer);
+        if (pausedTimerMs >= 0) {
+            timerDeadline = SystemClock.elapsedRealtime() + pausedTimerMs;
+            timerHandler.postDelayed(expireTimer, pausedTimerMs);
+        }
+    }
+
+    private void applyRequestedTimer() {
+        if (!timerRequested) return;
+        timerRequested = false;
+        timerHandler.removeCallbacks(expireTimer);
+        timerDeadline = requestedDeadline;
+        pausedTimerMs = timerDeadline > 0 ? Math.max(0, timerDeadline - SystemClock.elapsedRealtime()) : -1;
+        if (playing && timerDeadline > 0) timerHandler.postDelayed(expireTimer, pausedTimerMs);
+        else timerDeadline = 0;
+    }
+
+    static JSObject playbackState() {
+        AudioForegroundService target = instance;
+        JSObject state = new JSObject();
+        state.put("playing", target != null && target.playing);
+        state.put("paused", target != null && target.pausedPlayer != null);
+        state.put("sound", target == null || (!target.playing && target.pausedPlayer == null) || target.currentSoundFile == null ? JSONObjectNull() : target.currentSoundFile.replace(".wav", "").toUpperCase(Locale.ROOT));
+        long remaining = target == null ? -1 : target.playing && target.timerDeadline > 0
+            ? Math.max(0, target.timerDeadline - SystemClock.elapsedRealtime()) : target.pausedTimerMs;
+        state.put("remaining", remaining < 0 ? JSONObjectNull() : Math.ceil(remaining / 1000.0));
+        return state;
+    }
+    private static Object JSONObjectNull() { return org.json.JSONObject.NULL; }
+    private void beginHistory() {
+        if (sessionId != null) return;
+        sessionId = UUID.randomUUID().toString();
+        sessionStartedAt = System.currentTimeMillis();
+        sessionElapsedAt = SystemClock.elapsedRealtime();
+        checkpointHistory(true);
+        timerHandler.removeCallbacks(historyCheckpoint);
+        timerHandler.postDelayed(historyCheckpoint, 15000);
+    }
+    private void checkpointHistory(boolean active) {
+        if (sessionId == null) return;
+        try {
+            NativeSoundHistory.get(this).checkpoint(sessionId, sessionStartedAt,
+                Math.max(0, SystemClock.elapsedRealtime() - sessionElapsedAt) / 1000.0,
+                currentSoundFile.replace(".wav", "").toUpperCase(Locale.ROOT), babyId, active);
+        } catch (Exception error) { Log.e(TAG, "Cannot checkpoint sound history", error); }
+        if (!active) { sessionId = null; timerHandler.removeCallbacks(historyCheckpoint); }
     }
 }

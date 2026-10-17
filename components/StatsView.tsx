@@ -11,9 +11,10 @@ import { feedingToday } from '../services/feedingSummary';
 
 interface StatsViewProps {
     onBack: () => void;
+    onOpenKeepsake: () => void;
 }
 
-export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
+export const StatsView: React.FC<StatsViewProps> = ({ onBack, onOpenKeepsake }) => {
     const { t } = useLanguage();
     const { stats, unavailable } = useStatistics();
     const { activeBaby } = useBaby();
@@ -64,6 +65,10 @@ export const StatsView: React.FC<StatsViewProps> = ({ onBack }) => {
             </div>
 
             <div className="p-6 space-y-6">
+                <button onClick={onOpenKeepsake} className="w-full p-5 rounded-2xl bg-orange-100 text-slate-900 text-left">
+                    <span className="block font-bold">Las nanas de {activeBaby?.name ?? 'tu bebé'}</span>
+                    <span className="block text-sm mt-1">Crear un recuerdo · PDF e imagen para compartir</span>
+                </button>
 
                 {/* --- DAILY SUMMARY ROW --- */}
                 <section>

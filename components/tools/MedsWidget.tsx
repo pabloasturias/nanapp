@@ -1,31 +1,28 @@
 import { NativeStorage } from '../../services/StorageService';
 import React, { useState, useMemo } from 'react';
 import { Pill, Check, Clock, History, Plus, Trash2, TrendingUp, Bell, BellOff, Edit2, X, Calculator, AlertTriangle } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { MedsLog, GrowthLog } from './types';
 import { useBaby } from '../../services/BabyContext';
 import { LastDaysChart } from './visualizations/LastDaysChart';
 import { TimelineChart } from './visualizations/TimelineChart';
 import { useLanguage } from '../../services/LanguageContext';
+import { useTreatments } from '../../services/hooks/useTreatments';
+import { Treatment } from '../../services/treatments';
 
-const VITAMIN_D_KEY = 'Vit D';
 
 export const MedsDashboard: React.FC = () => {
   const { t } = useLanguage();
     const { logs } = useToolData<MedsLog>('meds');
     const { activeBaby } = useBaby();
+    const { treatments } = useTreatments();
 
-    const { latest, hasVitD, nextDose } = useMemo(() => {
+    const { latest, nextDose } = useMemo(() => {
         const babyLogs = !activeBaby ? logs : logs.filter(l => !l.babyId || l.babyId === activeBaby.id);
         const l = babyLogs.length > 0 ? babyLogs[0] : null;
 
-        const now = new Date();
-        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        const hasD = babyLogs.some(log => log.medName === VITAMIN_D_KEY && log.timestamp >= startOfDay);
 
         // Find next scheduled dose
-        const saved = NativeStorage.getItem('nanapp_treatments');
-        const treatments: Treatment[] = saved ? JSON.parse(saved) : [];
         
         let next: { name: string; time: number } | null = null;
         treatments.forEach(t => {
@@ -41,15 +38,14 @@ export const MedsDashboard: React.FC = () => {
             }
         });
 
-        return { latest: l, hasVitD: hasD, nextDose: next };
-    }, [logs, activeBaby]);
+        return { latest: l, nextDose: next };
+    }, [logs, activeBaby, treatments]);
 
     return (
         <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between">
-                <div className={`flex items-center gap-1 text-[10px] font-bold ${hasVitD ? 'text-emerald-400' : 'text-red-300'}`}>
-                    {hasVitD ? <Check size={10} strokeWidth={3} /> : <div className="w-2.5 h-2.5 rounded-full border border-current" />}
-                    Vit D
+                <div className="text-[10px] text-slate-400">
+                    {latest ? 'Última anotación' : 'Sin registros'}
                 </div>
                 {nextDose && nextDose.time > Date.now() && (
                     <div className="text-[9px] font-black text-blue-400 bg-blue-500/10 px-1.5 rounded flex items-center gap-1">
@@ -67,14 +63,6 @@ export const MedsDashboard: React.FC = () => {
 };
 
 
-interface Treatment {
-    id: string;
-    name: string;
-    dose: string;
-    frequency?: string; // e.g. "8h"
-    notify: boolean;
-    color: string;
-}
 
 const COLORS = [
     'text-pink-400 bg-pink-500/10 border-pink-500/20',
@@ -90,31 +78,13 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { activeBaby } = useBaby();
 
     // Treatments Configuration State
-    const [treatments, setTreatments] = useState<Treatment[]>([]);
+    const { treatments, setTreatments } = useTreatments();
     const [showConfig, setShowConfig] = useState(false);
 
     // New Treatment Form
     const [newName, setNewName] = useState('');
     const [newDose, setNewDose] = useState('');
-    const [newNotify, setNewNotify] = useState(false);
 
-    // Initialize Treatments
-    React.useEffect(() => {
-        const saved = NativeStorage.getItem('nanapp_treatments');
-        if (saved) {
-            setTreatments(JSON.parse(saved));
-        } else {
-            // Default seed
-            setTreatments([]);
-        }
-    }, []);
-
-    // Save Treatments
-    React.useEffect(() => {
-        if (treatments.length > 0) {
-            NativeStorage.setItem('nanapp_treatments', JSON.stringify(treatments));
-        }
-    }, [treatments]);
 
     // Filter logs for active baby
     const babyLogs = useMemo(() => {
@@ -131,13 +101,6 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         });
         if (navigator.vibrate) navigator.vibrate(50);
 
-        // If notify enabled, we could schedule next... (Browser Push API needed ideally)
-        if (t.notify && 'Notification' in window && Notification.permission === 'granted') {
-            // Example placeholder for future notification logic
-            // new Notification(`Próxima dosis de ${t.name} en...`);
-        } else if (t.notify && 'Notification' in window && Notification.permission !== 'denied') {
-            Notification.requestPermission();
-        }
     };
 
     const [newFrequency, setNewFrequency] = useState('');
@@ -148,10 +111,10 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             name: newName,
             dose: newDose,
             frequency: newFrequency,
-            notify: newNotify,
+            notify: false,
             color: COLORS[treatments.length % COLORS.length]
         };
-        setTreatments([...treatments, newTreatment]);
+        setTreatments(current => [...current, newTreatment]);
         setNewName('');
         setNewDose('');
         setShowConfig(false);
@@ -224,13 +187,7 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     </div>
                     
                     <div className="flex items-center justify-between">
-                        <button
-                            onClick={() => setNewNotify(!newNotify)}
-                            className={`flex items-center gap-2 text-xs font-bold px-3 py-2 rounded-lg border transition-all ${newNotify ? 'bg-blue-500/20 border-blue-500 text-blue-300' : 'bg-slate-900 border-slate-700 text-slate-500'}`}
-                        >
-                            {newNotify ? <Bell size={14} /> : <BellOff size={14} />}
-                            {newNotify ? 'Avisos ON' : 'Sin avisos'}
-                        </button>
+                        <p className="text-xs text-slate-400">Registro manual, sin avisos automáticos.</p>
                         <button
                             onClick={handleAddTreatment}
                             disabled={!newName}
@@ -261,7 +218,6 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                     <h3 className="font-bold text-base">{t.name}</h3>
                                     <p className="text-xs opacity-70 flex items-center gap-1">
                                         {t.dose}
-                                        {t.notify && <Bell size={10} />}
                                     </p>
                                 </div>
                             </div>

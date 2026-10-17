@@ -1,205 +1,106 @@
-import { NativeStorage } from '../StorageService';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { NativeStorage } from '../StorageService';
 import { AudioEngine } from '../audioEngine';
 import { SoundType } from '../../types';
-import { KeepAwake } from '@capacitor-community/keep-awake';
-import { SOUNDS } from '../../constants';
-import { registerPlugin, Capacitor } from '@capacitor/core';
 import { useLanguage } from '../LanguageContext';
+import { NativeAudio, NativePlaybackState, syncNativeHistory } from '../nativeAudio';
 
-// Definimos la interfaz para nuestro plugin nativo personalizado
-interface NativeAudioServicePlugin {
-  startService(options: { label: string, soundFile: string, volume: number }): Promise<void>;
-  stopService(): Promise<void>;
-  setVolume(options: { volume: number }): Promise<void>;
-  addListener(eventName: 'notificationAction', listenerFunc: (data: { action: string }) => void): Promise<any>;
-}
+const android = () => Capacitor.getPlatform() === 'android';
+const toast = (message: string) => window.dispatchEvent(new CustomEvent('nanapp_toast', { detail: {message} }));
 
-const NativeAudioService = registerPlugin<NativeAudioServicePlugin>('NativeAudioService');
+export const useAudioEngine = (initialVolume = 0.5, babyId?: string) => {
+    const { t } = useLanguage();
+    const engineRef = useRef<AudioEngine | null>(null);
+    const request = useRef(0);
+    const [isPlaying, setIsPlaying] = useState(false);
+    const [isPaused, setIsPaused] = useState(false);
+    const [currentSound, setCurrentSound] = useState<SoundType | null>(null);
+    const [nativeState, setNativeState] = useState<NativePlaybackState | null>(null);
+    const [volume, setVolume] = useState(Number.isFinite(initialVolume) ? Math.max(0,Math.min(1,initialVolume)) : 0.4);
+    const [isMuted, setIsMuted] = useState(false);
+    const [isWarmthActive, setIsWarmthActive] = useState(false);
+    const [fadeDuration, setFadeDuration] = useState(() => Number(NativeStorage.getItem('dw_fade') ?? '1.5') || 1.5);
+    const [heartbeatLayer, setHeartbeatLayer] = useState(false);
 
-export const useAudioEngine = (initialVolume: number = 0.5) => {
-  const { t } = useLanguage();
-  const engineRef = useRef<AudioEngine | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-  const [currentSound, setCurrentSound] = useState<SoundType | null>(null);
-  const currentSoundRef = useRef<SoundType | null>(null);
-  const [volume, setVolume] = useState(initialVolume);
-  const [isMuted, setIsMuted] = useState(false);
-  const [isWarmthActive, setIsWarmthActive] = useState(false);
-  const [fadeDuration, setFadeDuration] = useState(1.5);
-  const [heartbeatLayer, setHeartbeatLayer] = useState(() =>
-    (NativeStorage.getItem('dw_hb_layer') ?? NativeStorage.getItem('nanapp_hb_layer')) === 'true');
+    const play = useCallback((sound: SoundType, timerSeconds: number | null = null) => {
+        const revision = ++request.current;
+        setCurrentSound(sound); setIsPlaying(true); setIsPaused(false);
+        if (!android()) { engineRef.current?.play(sound); return; }
+        void NativeAudio.startService({ label: `Nanapp: ${t(sound as any)}`, soundFile: `${sound.toLowerCase()}.wav`,
+            volume: isMuted ? 0 : volume, babyId, timerSeconds }).catch(() => {
+                if (revision !== request.current) return;
+                setIsPlaying(false); setIsPaused(true);
+                toast('No se pudo iniciar la nana. Vuelve a intentarlo.');
+            });
+    }, [t, volume, isMuted, babyId]);
+    const pause = useCallback(() => {
+        ++request.current;
+        setIsPlaying(false); setIsPaused(true);
+        if (android()) void NativeAudio.pauseService().catch(() => toast('No se pudo confirmar la pausa. Vuelve a intentarlo.'));
+        else engineRef.current?.stopAll(false);
+    }, []);
+    const stop = useCallback((longFade = false) => {
+        ++request.current;
+        setIsPlaying(false); setIsPaused(false); setCurrentSound(null);
+        if (android()) void NativeAudio.stopService().catch(() => toast('No se pudo confirmar la parada. Vuelve a intentarlo.'));
+        else engineRef.current?.stopAll(true,longFade);
+    }, []);
+    const setSleepTimer = useCallback(async (seconds: number | null) => {
+        if (android()) await NativeAudio.setTimer({seconds});
+    }, []);
+    useEffect(()=>{
+        const handleStop=()=>stop();
+        window.addEventListener('nanapp_stop_audio',handleStop);
+        return()=>window.removeEventListener('nanapp_stop_audio',handleStop);
+    },[stop]);
 
-  // Sincronizar el ref con el estado para que el listener siempre tenga el valor actual
-  useEffect(() => {
-    currentSoundRef.current = currentSound;
-  }, [currentSound]);
+    useEffect(() => {
+        if (!android()) {
+            const engine = new AudioEngine(); engineRef.current = engine;
+            engine.setVolume(volume); engine.setFadeTime(fadeDuration);
+            return () => {engine.stopAll(false);engineRef.current=null;};
+        }
+        let mounted = true;
+        let listener: {remove(): Promise<void>} | undefined;
+        const applyState = (state: NativePlaybackState) => {
+            if (!mounted) return;
+            setIsPlaying(state.playing); setIsPaused(state.paused);
+            if (state.sound && Object.values(SoundType).includes(state.sound)) setCurrentSound(state.sound);
+            else setCurrentSound(null);
+            setNativeState({...state});
+        };
+        const refresh = () => {
+            const revision = request.current;
+            void NativeAudio.getState().then(state=>{if(revision===request.current)applyState(state);}).catch(() => {});
+            void syncNativeHistory().catch(() => toast('No se ha podido actualizar el historial de nanas. Los registros pendientes se conservan.'));
+        };
+        void NativeAudio.addListener('notificationAction', state => {
+            applyState(state);
+            void syncNativeHistory().catch(() => {});
+        }).then(handle => {if (mounted) listener=handle;else void handle.remove();}).catch(() => toast('No se pudieron conectar los controles de audio. Vuelve a abrir Nanapp.'));
+        const onVisible = () => {if (!document.hidden) refresh();};
+        document.addEventListener('visibilitychange',onVisible);
+        const interval = setInterval(() => {if (!document.hidden) refresh();},15000);
+        refresh();
+        return () => {mounted=false;void listener?.remove();clearInterval(interval);document.removeEventListener('visibilitychange',onVisible);};
+    }, []);
 
-  const updateForegroundService = useCallback(async (active: boolean, soundLabel?: string, soundFile?: string) => {
-    if (Capacitor.getPlatform() !== 'android') return;
-    
-    try {
-      if (active) {
-        await NativeAudioService.startService({
-          label: soundLabel ? `Nanapp: ${soundLabel}` : 'Nanapp: Sonido activo',
-          soundFile: soundFile || 'white_noise.wav',
-          volume: isMuted ? 0 : volume
-        });
-      } else {
-        await NativeAudioService.stopService();
-      }
-    } catch (e: any) {
-      console.error('NativeAudioService error', e);
-    }
-  }, [volume, isMuted]);
-
-  const play = useCallback((sound: SoundType) => {
-    if (!engineRef.current) return;
-    
-    if (currentSoundRef.current === sound && isPaused) {
-        setIsPaused(false);
-    } 
-    
-    setCurrentSound(sound);
-    setIsPlaying(true);
-    setIsPaused(false);
-    if (Capacitor.getPlatform() !== 'android') {
-        engineRef.current.play(sound);
-    }
-    try { KeepAwake.keepAwake(); } catch(e){}
-
-    const soundLabel = t(sound as any) || sound;
-    const soundFile = sound.toLowerCase() + '.wav';
-    updateForegroundService(true, soundLabel, soundFile);
-  }, [t, updateForegroundService]);
-
-  const pause = useCallback((fromNotification = false) => {
-    if (Capacitor.getPlatform() !== 'android') {
-        engineRef.current?.stopAll(true);
-    }
-    setIsPlaying(false);
-    setIsPaused(true);
-    try { KeepAwake.allowSleep(); } catch(e){}
-    if (!fromNotification) {
-      updateForegroundService(false);
-    }
-  }, [updateForegroundService]);
-
-  const stop = useCallback((longFade = false, fromNotification = false) => {
-    if (Capacitor.getPlatform() !== 'android') {
-        engineRef.current?.stopAll(true, longFade);
-    }
-    setIsPlaying(false);
-    setIsPaused(false);
-    setCurrentSound(null);
-    try { KeepAwake.allowSleep(); } catch(e){}
-    if (!fromNotification) {
-      updateForegroundService(false);
-    }
-  }, [updateForegroundService]);
-
-  useEffect(() => {
-    engineRef.current = new AudioEngine();
-    engineRef.current.setVolume(volume);
-
-    // Escuchamos los botones de la notificación nativa una sola vez
-    if (Capacitor.isNativePlatform()) {
-        NativeAudioService.addListener('notificationAction', (data) => {
-            console.log("Action from notification:", data.action);
-            if (data.action.includes('ACTION_PAUSE')) {
-                pause(true);
-            } else if (data.action.includes('ACTION_PLAY')) {
-                const soundToPlay = currentSoundRef.current || SoundType.WHITE_NOISE;
-                play(soundToPlay);
-            } else if (data.action.includes('ACTION_STOP')) {
-                stop(false, true);
-            }
-        });
-    }
-
-    return () => {
-      engineRef.current?.stopAll(false);
-    };
-  }, []); // Sin dependencias para que el motor sea persistente
-
-  useEffect(() => {
-    if (engineRef.current) {
-        engineRef.current.setVolume(volume);
-    }
-    if (Capacitor.getPlatform() === 'android') {
-        NativeAudioService.setVolume({ volume: isMuted ? 0 : volume }).catch(() => {});
-    }
-  }, [volume, isMuted]);
-
-  // Persist settings
-  useEffect(() => { NativeStorage.setItem('dw_volume', volume.toString()); }, [volume]);
-  useEffect(() => { if (currentSound) NativeStorage.setItem('dw_sound', currentSound); }, [currentSound]);
-  useEffect(() => { NativeStorage.setItem('dw_warmth', isWarmthActive.toString()); }, [isWarmthActive]);
-  useEffect(() => { NativeStorage.setItem('dw_fade', fadeDuration.toString()); }, [fadeDuration]);
-  useEffect(() => { NativeStorage.setItem('dw_hb_layer', heartbeatLayer.toString()); }, [heartbeatLayer]);
-
-  const toggleMute = useCallback(() => {
-    setIsMuted(prev => {
-        const newVal = !prev;
-        engineRef.current?.toggleMute(newVal);
-        return newVal;
-    });
-  }, []);
-
-  const toggleWarmth = useCallback(() => {
-    setIsWarmthActive(prev => {
-        const newVal = !prev;
-        engineRef.current?.setWarmth(newVal);
-        return newVal;
-    });
-  }, []);
-
-  const changeFade = useCallback((val: number) => {
-    setFadeDuration(val);
-    engineRef.current?.setFadeTime(val);
-  }, []);
-  
-  const toggleHeartbeat = useCallback(() => {
-      setHeartbeatLayer(prev => {
-          const newVal = !prev;
-          engineRef.current?.toggleHeartbeatLayer(newVal);
-          return newVal;
-      });
-  }, []);
-
-  // Initialize from storage
-  useEffect(() => {
-     const savedWarmth = NativeStorage.getItem('dw_warmth') === 'true';
-     const savedFade = parseFloat(NativeStorage.getItem('dw_fade') || '1.5');
-     const savedHb = (NativeStorage.getItem('dw_hb_layer') ?? NativeStorage.getItem('nanapp_hb_layer')) === 'true';
-     
-     setIsWarmthActive(savedWarmth);
-     setFadeDuration(savedFade);
-     setHeartbeatLayer(savedHb);
-     
-     engineRef.current?.setWarmth(savedWarmth);
-     engineRef.current?.setFadeTime(savedFade);
-     engineRef.current?.toggleHeartbeatLayer(savedHb);
-  }, []);
-
-  return {
-    engine: engineRef.current,
-    currentSound,
-    isPlaying,
-    isPaused,
-    volume,
-    isMuted,
-    isWarmthActive,
-    fadeDuration,
-    heartbeatLayer,
-    play,
-    pause,
-    stop,
-    setVolume,
-    toggleMute,
-    toggleWarmth,
-    changeFade,
-    toggleHeartbeat
-  };
+    useEffect(() => {
+        if (android()) void NativeAudio.setBaby({babyId:babyId ?? null}).catch(() => toast('No se pudo cambiar el perfil de estas nanas.'));
+    }, [babyId]);
+    useEffect(() => {
+        engineRef.current?.setVolume(isMuted ? 0 : volume);
+        if (android()) void NativeAudio.setVolume({volume:isMuted ? 0 : volume}).catch(() => {});
+        NativeStorage.setItem('dw_volume',String(volume));
+    }, [volume,isMuted]);
+    useEffect(() => {if(currentSound)NativeStorage.setItem('dw_sound',currentSound);},[currentSound]);
+    const changeFade = useCallback((seconds:number) => {
+        setFadeDuration(seconds);engineRef.current?.setFadeTime(seconds);NativeStorage.setItem('dw_fade',String(seconds));
+    },[]);
+    const toggleWarmth = useCallback(()=>setIsWarmthActive(false),[]);
+    const toggleHeartbeat = useCallback(()=>setHeartbeatLayer(previous=>{engineRef.current?.toggleHeartbeatLayer(!previous);return !previous;}),[]);
+    const toggleMute = useCallback(()=>setIsMuted(previous=>!previous),[]);
+    return {engine:engineRef.current,currentSound,isPlaying,isPaused,nativeState,volume,isMuted,isWarmthActive,fadeDuration,heartbeatLayer,
+        play,pause,stop,setVolume,toggleMute,toggleWarmth,changeFade,toggleHeartbeat,setSleepTimer};
 };

@@ -69,6 +69,7 @@ export const ManageSoundsModal: React.FC<ManageSoundsModalProps> = ({
                         <h2 className="text-lg font-bold text-white font-['Quicksand']">{t('tab_sounds')}</h2>
                     </div>
                     <button
+                        aria-label="Cerrar selección de nanas"
                         onClick={onClose}
                         className="p-2 bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors"
                     >
@@ -96,6 +97,7 @@ export const ManageSoundsModal: React.FC<ManageSoundsModalProps> = ({
                                     <div className="flex items-center gap-1">
                                         <div className="flex flex-col gap-0.5 mr-2">
                                             <button
+                                                aria-label={`Subir ${sound.label}`}
                                                 onClick={() => handleMove(sound.id, 'up')}
                                                 disabled={index === 0}
                                                 className="p-1 hover:bg-white/10 rounded text-slate-400 disabled:opacity-30 disabled:hover:bg-transparent"
@@ -103,6 +105,7 @@ export const ManageSoundsModal: React.FC<ManageSoundsModalProps> = ({
                                                 <ChevronUp size={14} />
                                             </button>
                                             <button
+                                                aria-label={`Bajar ${sound.label}`}
                                                 onClick={() => handleMove(sound.id, 'down')}
                                                 disabled={index === activeSoundsObj.length - 1}
                                                 className="p-1 hover:bg-white/10 rounded text-slate-400 disabled:opacity-30 disabled:hover:bg-transparent"
@@ -114,7 +117,8 @@ export const ManageSoundsModal: React.FC<ManageSoundsModalProps> = ({
                                         <button
                                             onClick={() => onToggleSound(sound.id)}
                                             className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors"
-                                            title="Remove"
+                                            title="Quitar de mis nanas"
+                                            aria-label={`Quitar ${sound.label} de mis nanas`}
                                         >
                                             <X size={16} />
                                         </button>

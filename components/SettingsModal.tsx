@@ -5,6 +5,9 @@ import { SOUNDS } from '../constants';
 
 import { useLanguage } from '../services/LanguageContext';
 import { useBaby, BabyProfile } from '../services/BabyContext';
+import { BackupPanel } from './BackupPanel';
+import { DeletedRecordsPanel } from './DeletedRecordsPanel';
+import { Capacitor } from '@capacitor/core';
 
 
 
@@ -248,7 +251,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <div className="h-px bg-white/5" />
 
                             {/* Fade */}
-                            <div className="space-y-3">
+                            {Capacitor.getPlatform() !== 'android' && <div className="space-y-3">
                                 <div className="flex justify-between items-center">
                                     <div>
                                         <span className="text-sm font-semibold text-slate-300 block">{t('fade_duration')}</span>
@@ -261,7 +264,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     onChange={(e) => onFadeChange(parseFloat(e.target.value))}
                                     className="w-full h-1.5 bg-slate-700 rounded-full appearance-none cursor-pointer accent-pink-400"
                                 />
-                            </div>
+                            </div>}
                         </div>
                     </div>
 
@@ -294,39 +297,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <span>{t('settings_backup_title')}</span>
                         </div>
 
-                        <div className="bg-slate-800/30 p-5 rounded-3xl border border-slate-700/30 space-y-3">
-                            <h3 className="text-sm font-semibold text-slate-200">Conservación de tus datos</h3>
-                            <p className="text-xs text-slate-400 leading-relaxed">Nanapp guarda tus registros en este móvil y no los envía a un servidor propio. No necesitas una cuenta.</p>
-                            <p className="text-xs text-slate-400 leading-relaxed">Las copias del sistema Android pueden incluir datos de la app según la configuración de tu dispositivo. Nanapp no ofrece todavía una copia manual verificada.</p>
-                            <p className="text-xs text-amber-200 leading-relaxed">Si borras los datos, desinstalas la app o pierdes el móvil, podrías perder los registros. No dependas de Nanapp como única copia de información importante.</p>
-                        </div>
+                        <BackupPanel />
+                        <DeletedRecordsPanel />
                     </div>
                     {/* SECTION: LAYERS */}
-                    <div className="space-y-4">
+                    {Capacitor.getPlatform() !== 'android' && <div className="space-y-4">
                         <div className="flex items-center gap-2 text-slate-500 uppercase tracking-widest text-[10px] font-bold">
                             <Heart size={12} />
                             <span>Capas</span>
                         </div>
 
                         <div className="bg-slate-800/30 rounded-3xl border border-slate-700/30 overflow-hidden">
-                            {/* Warmth */}
-                            <div className="p-4 flex items-center justify-between border-b border-white/5">
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-orange-500/10 rounded-xl text-orange-400">
-                                        <Thermometer size={18} />
-                                    </div>
-                                    <div>
-                                        <span className="text-sm font-semibold text-slate-200 block">{t('warmth')}</span>
-                                        <span className="text-[10px] text-slate-500">{t('warmth_desc')}</span>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={onToggleWarmth}
-                                    className={`w-10 h-6 rounded-full transition-colors relative ${isWarmthActive ? 'bg-orange-500' : 'bg-slate-700'}`}
-                                >
-                                    <span className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${isWarmthActive ? 'translate-x-4' : ''}`} />
-                                </button>
-                            </div>
                             {/* Heartbeat */}
                             <div className="p-4 flex items-center justify-between">
                                 <div className="flex items-center gap-3">
@@ -346,7 +327,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div>}
                     <div className="space-y-4">
                         <div className="flex items-center gap-2 text-slate-500 uppercase tracking-widest text-[10px] font-bold">
                             <Globe size={12} />
@@ -410,7 +391,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
 
                 <div className="text-center pb-6 pt-2">
-                    <p className="text-[10px] text-slate-600">v4.1 · Final</p>
+                    <p className="text-[10px] text-slate-600">Nanapp 1.0 · En desarrollo</p>
                 </div>
             </div>
         </div>

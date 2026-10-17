@@ -11,6 +11,7 @@ interface GrowthChartProps {
 }
 
 export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gender, type }) => {
+    const [hover, setHover] = useState<{ x: number; age: number; userPoint?: {val:number;age:number}; percentiles: ReturnType<typeof getPercentiles> } | null>(null);
     // 1. Prepare Data Points
     const userPoints = useMemo(() => {
         return logs
@@ -19,7 +20,7 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
                 const val = type === 'weight' ? log.weightKg : (type === 'height' ? log.heightCm : log.headCm);
                 return { age: ageMonths, val, date: log.timestamp };
             })
-            .filter(p => p.val !== undefined && p.age >= 0)
+            .filter(p => p.val !== undefined && Number.isFinite(p.val) && p.val > 0 && p.age >= 0 && p.date <= Date.now())
             .sort((a, b) => a.age - b.age);
     }, [logs, birthDate, type]);
 
@@ -44,11 +45,10 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
         );
     }
 
-    const chartData = standard.filter(d => d[0] <= maxAge);
-    if (chartData.length === 0) return null;
+    const chartData = gender === 'unknown' ? [] : standard.filter(d => d[0] <= maxAge);
 
-    let minY = chartData[0][1];
-    let maxY = chartData[chartData.length - 1][5];
+    let minY = chartData[0]?.[1] ?? Math.min(0,...userPoints.map(p=>p.val!));
+    let maxY = chartData[chartData.length - 1]?.[5] ?? Math.max(1,...userPoints.map(p=>p.val!));
 
     userPoints.forEach(p => {
         if (p.val! < minY) minY = p.val!;
@@ -92,7 +92,6 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
     }
 
     // Interaction State
-    const [hover, setHover] = useState<{ x: number, age: number, userPoint?: { val: number, age: number }, percentiles: { p3: number, p50: number, p97: number } } | null>(null);
 
     const handleMouseMove = (e: React.MouseEvent<SVGSVGElement> | React.TouchEvent<SVGSVGElement>) => {
         const svg = e.currentTarget;
@@ -113,7 +112,7 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
         // Luckily I updated whoGrowthData.ts? No, I only updated the DATA export. 
         // Wait, getPercentiles implementation: const data = WHO_DATA[key][type];
         // It DOES support 'head' if passed! TS just complains.
-        const percentiles = getPercentiles(gender, whoProp as any, age);
+        const percentiles = getPercentiles(gender, whoProp, age);
 
         let userPoint = undefined;
         let minDist = Infinity;
@@ -133,7 +132,7 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
             x: userPoint ? scaleX(userPoint.age) : relX, // Snap line to point if close
             age: userPoint ? userPoint.age : age,
             userPoint: userPoint ? { val: userPoint.val!, age: userPoint.age } : undefined,
-            percentiles
+            percentiles: getPercentiles(gender,whoProp,userPoint ? userPoint.age : age)
         });
     };
 
@@ -177,7 +176,7 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
                     })}
 
                     {/* Percentile Area */}
-                    <path
+                    {chartData.length > 0 && <><path
                         d={`${lineP97} L ${scaleX(chartData[chartData.length - 1][0])} ${scaleY(chartData[chartData.length - 1][1])} ${createPath(chartData.slice().reverse().map(d => ({ x: scaleX(d[0]), y: scaleY(d[1]) }))).replace('M', 'L')} Z`}
                         fill={fillColor}
                         stroke="none"
@@ -188,7 +187,7 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
                     <path d={lineP97} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="1" strokeDasharray="2 2" />
                     <path d={lineP50} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
 
-                    <text x={scaleX(maxAge) - 5} y={scaleY(chartData[chartData.length - 1][3]) - 5} fill="rgba(255,255,255,0.2)" fontSize="8" textAnchor="end">P50</text>
+                    <text x={scaleX(chartData[chartData.length-1][0]) - 5} y={scaleY(chartData[chartData.length - 1][3]) - 5} fill="rgba(255,255,255,0.2)" fontSize="8" textAnchor="end">P50</text></>}
 
                     {/* User Line */}
                     {userPoints.length > 0 && (
@@ -225,20 +224,20 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
                                     <div className="font-bold text-white mb-1.5 border-b border-white/10 pb-1 text-center">
                                         {hover.age.toFixed(1)} meses
                                     </div>
-                                    <div className="space-y-0.5">
+                                    {hover.percentiles && <div className="space-y-0.5">
                                         <div className="flex justify-between">
                                             <span className="text-emerald-400">P97</span>
                                             <span>{hover.percentiles.p97.toFixed(1)}</span>
                                         </div>
                                         <div className="flex justify-between font-bold text-white bg-white/5 rounded px-0.5 -mx-0.5">
-                                            <span className="text-emerald-500">Media</span>
+                                            <span className="text-emerald-500">P50</span>
                                             <span>{hover.percentiles.p50.toFixed(1)}</span>
                                         </div>
                                         <div className="flex justify-between">
                                             <span className="text-emerald-400">P3</span>
                                             <span>{hover.percentiles.p3.toFixed(1)}</span>
                                         </div>
-                                    </div>
+                                    </div>}
 
                                     {hover.userPoint && (
                                         <div className="mt-2 pt-1.5 border-t border-white/10">
@@ -249,7 +248,7 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
                                                 {hover.userPoint.val.toFixed(2)}
                                             </div>
                                             <div className="text-[8px] text-slate-400 text-center mt-0.5">
-                                                {hover.userPoint.val > hover.percentiles.p50 ? '> Media' : '< Media'}
+                                                {hover.percentiles ? (hover.userPoint.val > hover.percentiles.p50 ? '> P50' : '< P50') : 'Sin referencia para esta edad'}
                                             </div>
                                         </div>
                                     )}
@@ -259,6 +258,7 @@ export const GrowthChart: React.FC<GrowthChartProps> = ({ logs, birthDate, gende
                     )}
                 </g>
             </svg>
+            <p className="text-[10px] text-slate-400 mt-2">{gender === 'unknown' ? 'Medidas registradas. Falta el sexo de referencia para mostrar percentiles.' : type === 'height' ? 'Longitud tumbado · referencia OMS de 0 a 24 meses.' : 'Referencia OMS de 0 a 60 meses.'} No se extrapolan percentiles fuera de la tabla.</p>
         </div>
     );
 };

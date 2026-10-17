@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Syringe, Check, Calendar, ChevronRight, Plus, FlaskConical } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { VaccineLog } from './types';
 import { useBaby } from '../../services/BabyContext';
 import { useLanguage } from '../../services/LanguageContext';
@@ -87,10 +87,10 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     });
 
     useEffect(() => {
-        if (activeBaby && !viewBabyId) setViewBabyId(activeBaby.id);
+        if (activeBaby) setViewBabyId(activeBaby.id);
     }, [activeBaby]);
 
-    const currentBaby = babies.find(b => b.id === viewBabyId) || babies[0];
+    const currentBaby = activeBaby || babies[0];
 
     const babyLogs = useMemo(() => {
         if (!currentBaby) return [];

@@ -3,6 +3,8 @@ import { useToolData } from '../../services/hooks/useToolData';
 import { BottleLog } from './types';
 import { useBaby } from '../../services/BabyContext';
 import { bottleHistory, feedingToday, parseBottleAmount } from '../../services/feedingSummary';
+import { localInputDate, parseRecordDate } from '../../services/recordDates';
+import { sameRecord } from '../../services/toolLogs';
 
 const TYPE_NAMES: Record<BottleLog['type'], string> = {
     formula: 'Fórmula', breastmilk: 'Leche materna', mixed: 'Mezcla', cow: 'Leche de vaca', water: 'Agua',
@@ -24,13 +26,17 @@ export const BottleDashboard: React.FC = () => {
 export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { activeBaby } = useBaby();
     const scope = activeBaby?.id ?? null;
-    const { logs, addLog } = useToolData<BottleLog>('bottle', { babyId: scope });
+    const { logs, addLog, updateLog, removeLog } = useToolData<BottleLog>('bottle', { babyId: scope });
     const { logs: unassigned } = useToolData<BottleLog>('bottle', { babyId: null });
     const [view, setView] = useState<'log' | 'stats'>('log');
     const [amount, setAmount] = useState('');
     const [unit, setUnit] = useState<BottleLog['unit']>('ml');
     const [type, setType] = useState<BottleLog['type']>('formula');
     const [error, setError] = useState('');
+    const [date, setDate] = useState(()=>localInputDate(Date.now(),true));
+    const [editing, setEditing] = useState<BottleLog | null>(null);
+    const [saved, setSaved] = useState(false);
+    React.useEffect(()=>{setEditing(null);setAmount('');setSaved(false);setDate(localInputDate(Date.now(),true));},[scope]);
     const history = bottleHistory(logs);
     const recordedDays = history.filter(day => day.count > 0);
     const total = history.reduce((sum, day) => sum + day.totalMl, 0);
@@ -40,9 +46,12 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         event.preventDefault();
         const parsed = parseBottleAmount(amount);
         if (parsed === null) { setError('Introduce una cantidad mayor que cero.'); return; }
+        const timestamp = parseRecordDate(date);
+        if (timestamp === null) {setError('Introduce una fecha y hora válidas, anteriores o iguales a ahora.');return;}
         try {
-            addLog({ amount: parsed, unit, type });
-            onClose();
+            if(editing)updateLog(log=>sameRecord(log,editing),{amount:parsed,unit,type,timestamp});
+            else addLog({ amount: parsed, unit, type, timestamp });
+            setEditing(null);setAmount('');setSaved(true);setView('stats');
         } catch {
             setError('No se ha podido guardar la toma. Los registros existentes se han conservado.');
         }
@@ -73,11 +82,15 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         {Object.entries(TYPE_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                     </select>
                 </label>
-                <p className="text-xs text-slate-400">Se registrará con la fecha y hora actuales. La cantidad corresponde a lo que ha tomado.</p>
+                <label className="block text-sm font-bold" htmlFor="bottle-date">Fecha y hora de la toma
+                    <input id="bottle-date" type="datetime-local" value={date} max={localInputDate(Date.now(),true)} onChange={event=>setDate(event.target.value)} className={fieldClass}/>
+                </label>
+                <p className="text-xs text-slate-400">La cantidad corresponde a lo que ha tomado. Puedes registrar una toma anterior.</p>
                 {error && <p id="bottle-error" role="alert" className="text-sm text-red-300">{error}</p>}
-                <button type="submit" className="w-full py-4 rounded-2xl bg-blue-600 font-bold">Guardar toma</button>
+                <button type="submit" className="w-full py-4 rounded-2xl bg-blue-600 font-bold">{editing?'Guardar cambios':'Guardar toma'}</button>
                 <button type="button" onClick={onClose} className="w-full py-3 text-slate-300">Cancelar</button>
             </form> : <>
+                {saved && <p role="status" className="text-sm text-emerald-200">Toma guardada.</p>}
                 <section className="p-4 bg-slate-900 rounded-2xl space-y-3">
                     <h3 className="font-bold">Leche registrada · últimos 14 días</h3>
                     <p className="text-sm text-slate-300">{Math.round(total)} ml en {recordedDays.length} días con registros.</p>
@@ -96,8 +109,11 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <section><h3 className="font-bold mb-3">Tomas guardadas</h3>
                     {logs.length ? <ul className="space-y-2">{logs.map((log, i) => <li key={`${log.timestamp}-${i}`} className="p-3 bg-slate-900 rounded-xl text-sm">
                         <p>{recordLabel(log)}</p><p className="text-xs text-slate-400 mt-1">{new Date(log.timestamp).toLocaleString()}</p>
+                        <button type="button" className="mt-2 p-2 text-blue-200" onClick={()=>{setEditing(log);setAmount(String(log.amount));setUnit(log.unit);setType(log.type);setDate(localInputDate(log.timestamp,true));setView('log');setError('');setSaved(false);}}>Editar toma</button>
+                        <button type="button" className="mt-2 p-2 text-slate-400" onClick={()=>{removeLog(record=>sameRecord(record,log));setSaved(false);}}>Retirar toma</button>
                     </li>)}</ul> : <p className="text-sm text-slate-400">Todavía no hay tomas registradas.</p>}
                 </section>
+                <p className="text-xs text-slate-400">Puedes recuperar las tomas retiradas en Ajustes.</p>
                 {activeBaby && unassigned.length > 0 && <details className="p-4 border border-slate-700 rounded-xl">
                     <summary className="text-sm cursor-pointer">Registros sin asignar ({unassigned.length})</summary>
                     <p className="text-xs text-slate-400 my-3">Se conservan aparte y no se suman a los de {activeBaby.name}.</p>

@@ -4,6 +4,7 @@ import { useLanguage } from '../services/LanguageContext';
 import { ToolDefinition, ToolId } from './tools/types';
 import { ErrorBoundary } from './ErrorBoundary';
 import { QuickLogFAB } from './QuickLogFAB';
+import { UnassignedHistory } from './UnassignedHistory';
 import {
     Baby, GlassWater, Layers, Moon, Pill, Ruler, Smile, Utensils,
     Timer, Droplets, Syringe, Thermometer, Activity, FileText, Trophy,
@@ -168,6 +169,7 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
 
     return (
         <div className="flex-1 pb-8 px-1 relative animate-[fade-in_0.5s_ease-out]">
+            {!selectedToolId && !isManageMode && <UnassignedHistory />}
             {!selectedToolId && !isManageMode && <QuickLogFAB onOpen={() => handleOpenTool('bottle')} />}
 
             {/* Tool Detail Modal */}

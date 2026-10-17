@@ -50,7 +50,7 @@ export const Controls: React.FC<ControlsProps> = ({
     }
   };
 
-  const isCountingDown = isPlaying && timerRemaining !== null;
+  const isCountingDown = isTimerActive && timerRemaining !== null;
 
   const handleMainAction = () => {
       triggerHaptic(ImpactStyle.Heavy);
@@ -76,6 +76,7 @@ export const Controls: React.FC<ControlsProps> = ({
 
          <div className="flex items-center gap-4">
              <button 
+                aria-label="Reducir temporizador cinco minutos"
                 onClick={() => { triggerHaptic(ImpactStyle.Light); onAdjustTimer(-5); }}
                 disabled={timerDuration <= 10}
                 className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 text-slate-400 disabled:opacity-20 transition-all hover:bg-slate-700"
@@ -84,11 +85,13 @@ export const Controls: React.FC<ControlsProps> = ({
              </button>
 
              <button 
+                aria-label={isTimerActive ? 'Desactivar temporizador' : 'Activar temporizador'}
+                aria-pressed={isTimerActive}
                 onClick={() => { onToggleTimerActive(); triggerHaptic(); }}
                 className={`flex flex-col items-center justify-center min-w-[70px] transition-all duration-500 ${isTimerActive ? 'scale-110' : 'opacity-40'}`}
              >
                 <span className={`font-mono text-xl font-bold leading-none ${isCountingDown ? 'text-orange-400' : 'text-white'}`}>
-                    {isCountingDown ? formatTime(timerRemaining!) : `${timerDuration}m`}
+                    {!isTimerActive ? 'Sin límite' : isCountingDown ? formatTime(timerRemaining!) : `${timerDuration}m`}
                 </span>
                 {isCountingDown && (
                   <div className="flex gap-0.5 mt-1">
@@ -100,6 +103,7 @@ export const Controls: React.FC<ControlsProps> = ({
              </button>
 
              <button 
+                aria-label="Ampliar temporizador cinco minutos"
                 onClick={() => { triggerHaptic(ImpactStyle.Light); onAdjustTimer(5); }}
                 className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 text-slate-400 transition-all hover:bg-slate-700"
              >

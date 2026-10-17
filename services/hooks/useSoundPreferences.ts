@@ -1,65 +1,26 @@
+import { useEffect, useState } from 'react';
 import { NativeStorage } from '../StorageService';
-import { useState, useEffect } from 'react';
-
-// Default order of sounds
-export const DEFAULT_ACTIVE_SOUNDS = [
-    'WHITE_NOISE', 'RAIN', 'BROWN_NOISE', 'OCEAN',
-    'HAIR_DRYER', 'SHUSH', 'WAVES', 'LULLABY'
-];
-
-export const AVAILABLE_SOUNDS = [
-    // Original 8
-    'WHITE_NOISE', 'RAIN', 'BROWN_NOISE', 'OCEAN',
-    'HAIR_DRYER', 'SHUSH', 'WAVES', 'LULLABY',
-    // New 8 (Placeholders for now)
-    'TRAIN', 'CAT_PURR', 'FIREPLACE', 'FOREST',
-    'NIGHT_CRICKETS', 'STREAM', 'FAN', 'HEARTBEAT'
-];
+import { SoundType } from '../../types';
+import { DEFAULT_ACTIVE_SOUNDS, readSoundSelection } from '../soundPreferences';
+export { DEFAULT_ACTIVE_SOUNDS } from '../soundPreferences';
+export const AVAILABLE_SOUNDS=Object.values(SoundType);
 
 export function useSoundPreferences() {
-    const [activeSoundIds, setActiveSoundIds] = useState<string[]>(DEFAULT_ACTIVE_SOUNDS);
-
-    // Load from LocalStorage on mount
-    useEffect(() => {
-        try {
-            const saved = NativeStorage.getItem('nanapp_active_sounds');
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    setActiveSoundIds(parsed.slice(0, 8));
-                }
-            }
-        } catch (e) {
-            console.error("Failed to load sound prefs", e);
-        }
-    }, []);
-
-    // Save to LocalStorage whenever changes
-    useEffect(() => {
-        NativeStorage.setItem('nanapp_active_sounds', JSON.stringify(activeSoundIds));
-    }, [activeSoundIds]);
-
-    const toggleSoundVisibility = (soundId: string) => {
-        if (activeSoundIds.includes(soundId)) {
-            // Remove (if not the last one, to avoid empty screen)
-            if (activeSoundIds.length > 1) {
-                setActiveSoundIds(prev => prev.filter(id => id !== soundId));
-            }
-        } else {
-            // Add (Limit to 8)
-            if (activeSoundIds.length >= 8) return;
-            setActiveSoundIds(prev => [...prev, soundId]);
-        }
-    };
-
-    const reorderSounds = (newOrder: string[]) => {
-        setActiveSoundIds(newOrder);
-    };
-
-    return {
-        activeSoundIds,
-        availableSoundIds: AVAILABLE_SOUNDS,
-        toggleSoundVisibility,
-        reorderSounds
-    };
+    const [preferences,setPreferences]=useState(()=>{
+        try {return {ids:readSoundSelection(NativeStorage.getItem('nanapp_active_sounds')),unavailable:false};}
+        catch {return {ids:[...DEFAULT_ACTIVE_SOUNDS],unavailable:true};}
+    });
+    useEffect(()=>{
+        if(!preferences.unavailable)NativeStorage.setItem('nanapp_active_sounds',JSON.stringify(preferences.ids));
+    },[preferences]);
+    const toggleSoundVisibility=(soundId:string)=>setPreferences(current=>{
+        if(current.unavailable || !AVAILABLE_SOUNDS.includes(soundId as SoundType))return current;
+        if(current.ids.includes(soundId))return current.ids.length>1?{...current,ids:current.ids.filter(id=>id!==soundId)}:current;
+        return current.ids.length<8?{...current,ids:[...current.ids,soundId]}:current;
+    });
+    const reorderSounds=(ids:string[])=>setPreferences(current=>{
+        if(current.unavailable)return current;
+        try {const next=readSoundSelection(JSON.stringify(ids));return {...current,ids:next};}catch{return current;}
+    });
+    return {activeSoundIds:preferences.ids,availableSoundIds:AVAILABLE_SOUNDS,preferencesUnavailable:preferences.unavailable,toggleSoundVisibility,reorderSounds};
 }

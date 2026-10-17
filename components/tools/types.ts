@@ -132,6 +132,7 @@ export interface TeethingLog extends StoredLog {
 }
 
 export interface NoteLog extends StoredLog {
+    pinned?: boolean;
     timestamp: number;
     title?: string;
     content: string;

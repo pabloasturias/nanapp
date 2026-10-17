@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Utensils, AlertCircle, History, ChefHat, Check, X, Egg, Wheat, Fish, Milk as MilkIcon, Nut, Bean, Search } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { SolidsLog } from './types';
 import { useBaby } from '../../services/BabyContext';
 import { useLanguage } from '../../services/LanguageContext';

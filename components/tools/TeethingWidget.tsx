@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { TeethingLog } from './types';
 import { Info, X, Settings, Check, Calendar, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../services/LanguageContext';
@@ -194,10 +194,10 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
 
     // Sync view with active
     useEffect(() => {
-        if (activeBaby && !viewBabyId) setViewBabyId(activeBaby.id);
+        if (activeBaby) setViewBabyId(activeBaby.id);
     }, [activeBaby]);
 
-    const currentBaby = babies.find(b => b.id === viewBabyId) || babies[0];
+    const currentBaby = activeBaby || babies[0];
 
     // Filter logs for view baby
     const babyLogs = useMemo(() => {

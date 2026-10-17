@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Trophy, Check, Star, Plus, Search, Image as ImageIcon, Info, Calendar, Share2 } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { MilestoneLog } from './types';
 import { useBaby } from '../../services/BabyContext';
 
@@ -56,10 +56,10 @@ export const MilestonesFull: React.FC<{ onClose: () => void }> = ({ onClose }) =
     const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
-        if (activeBaby && !viewBabyId) setViewBabyId(activeBaby.id);
+        if (activeBaby) setViewBabyId(activeBaby.id);
     }, [activeBaby]);
 
-    const currentBaby = babies.find(b => b.id === viewBabyId) || babies[0];
+    const currentBaby = activeBaby || babies[0];
 
     // Filter logs for this baby
     const babyLogs = useMemo(() => {

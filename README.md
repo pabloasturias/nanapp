@@ -3,6 +3,16 @@
 Aplicación Android de sonidos y registro familiar, construida con React, TypeScript y Capacitor.
 La interfaz se empaqueta dentro de Android: no requiere una web publicada ni un servidor propio.
 
+Las nanas y el ruido blanco son la función principal. Los registros familiares y el recuerdo exportable son complementos.
+
+## Funciones de desarrollo
+
+- Reproducción y temporizador nativos; historial de escucha por bebé con puntos de guardado periódicos y recuperación de registros pendientes.
+- Copias locales cifradas con contraseña, vista previa antes de recuperar y copia anterior al reemplazo. No existe recuperación de contraseña en un servidor.
+- Recuerdo personalizable en PDF y PNG vertical: nanas, horarios y peso registrado. Los totales antiguos del dispositivo no se atribuyen automáticamente a perfiles.
+- Edición de tomas y medidas, fechas anteriores y recuperación de registros retirados desde Ajustes.
+- Tablas mensuales oficiales OMS: peso y perímetro de 0 a 60 meses; longitud tumbado de 0 a 24 meses. No se extrapolan percentiles sin referencia.
+
 ## Datos y privacidad
 
 Los perfiles y registros se guardan en el dispositivo. No hay cuentas de Nanapp ni base de datos remota.
@@ -24,7 +34,7 @@ Requisitos: Node.js, JDK 21, Android SDK y Android Studio.
 `npm run dev` y `npm run preview` son herramientas locales de desarrollo. No publican una web ni sustituyen las pruebas Android.
 La aplicación usa el identificador `com.pabloasturias.nanapp`. Las versiones de producción requieren firma y validación independiente.
 
-## Antes de publicar
+## Límites de la verificación de desarrollo
 
-Validar audio con pantalla bloqueada, temporizador, permisos, almacenamiento, actualización y recuperación de datos en Android real.
-Completar las declaraciones de Google Play y una política de privacidad coherente con el paquete final.
+Las pruebas automáticas y la compilación verifican lógica y compatibilidad de construcción. No demuestran el comportamiento en todos los móviles Android.
+El historial nativo guarda el avance cada 15 segundos y al pausar o parar. Si el proceso termina abruptamente, se recupera el último punto persistido; no se inventa el intervalo posterior.

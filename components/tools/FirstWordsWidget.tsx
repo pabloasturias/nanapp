@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Mic, Plus, Trash2, Calendar, WholeWord, Quote } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { useBaby } from '../../services/BabyContext';
 import { useLanguage } from '../../services/LanguageContext';
 import { FirstWordsLog } from './types';

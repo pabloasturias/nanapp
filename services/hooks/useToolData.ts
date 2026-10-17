@@ -2,6 +2,7 @@ import { NativeStorage } from '../StorageService';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { ToolId } from '../../components/tools/types';
 import { belongsToBaby, parseLogs, selectLogs, StoredLog } from '../toolLogs';
+import { retainDeletedRecords } from '../deletedRecords';
 
 export const useToolData = <T extends StoredLog>(toolId: ToolId, options?: { babyId: string | null }) => {
     const key = `dw_tool_data_${toolId}`;
@@ -25,7 +26,7 @@ export const useToolData = <T extends StoredLog>(toolId: ToolId, options?: { bab
     }, [key, toolId]);
 
     const addLog = useCallback((newLog: Omit<T, 'timestamp'> & { timestamp?: number }) => {
-        const entry = { ...newLog, timestamp: newLog.timestamp ?? Date.now() } as T;
+        const entry = { ...newLog, id: newLog.id ?? crypto.randomUUID(), timestamp: newLog.timestamp ?? Date.now() } as T;
         if (babyId !== undefined) {
             if (babyId === null) delete entry.babyId;
             else entry.babyId = babyId;
@@ -40,7 +41,11 @@ export const useToolData = <T extends StoredLog>(toolId: ToolId, options?: { bab
     }, [babyId, mutate]);
     const updateLatestLog = useCallback((updates: Partial<T>) => updateLog(() => true, updates), [updateLog]);
     const removeLog = useCallback((predicate: (log: T) => boolean) => {
-        mutate(current => current.filter(log => !belongsToBaby(log, babyId) || !predicate(log)));
+        mutate(current => {
+            const removed = current.filter(log => belongsToBaby(log,babyId) && predicate(log));
+            retainDeletedRecords(NativeStorage,toolId,removed);
+            return current.filter(log=>!removed.includes(log));
+        });
     }, [babyId, mutate]);
     const getLatestLog = useCallback(() => logs[0] ?? null, [logs]);
     const getLogsByDate = useCallback((date: Date = new Date()) => {

@@ -1,7 +1,7 @@
 import { NativeStorage } from '../../services/StorageService';
 import React, { useState } from 'react';
 import { FileText, Plus, Save, Trash2, Tag, Mic, AlertCircle, HelpCircle, CheckCircle, Pin } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { NoteLog } from './types';
 import { useLanguage } from '../../services/LanguageContext';
 
@@ -26,7 +26,7 @@ export const NotesDashboard: React.FC = () => {
 
 export const NotesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { t } = useLanguage();
-    const { logs, addLog, removeLog } = useToolData<NoteLog>('pediatrician_notes');
+    const { logs, addLog, removeLog, updateLog } = useToolData<NoteLog>('pediatrician_notes');
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [category, setCategory] = useState<'doubt' | 'symptom' | 'instruction' | 'general'>('general');
@@ -151,9 +151,7 @@ export const NotesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                     <span className="text-[10px] text-slate-500 uppercase tracking-wider">{new Date(log.timestamp).toLocaleDateString()}</span>
                                     <button
                                         onClick={() => {
-                                            const newLogs = logs.map(l => l.timestamp === log.timestamp ? { ...l, pinned: !(l as any).pinned } : l);
-                                            NativeStorage.setItem('nanapp_pediatrician_notes', JSON.stringify(newLogs));
-                                            window.location.reload(); // Simple state force for this logic
+                                            updateLog(l => l.timestamp === log.timestamp, { pinned: !log.pinned });
                                         }}
                                         className={`p-1 rounded hover:bg-white/5 transition-colors ${(log as any).pinned ? 'text-blue-400' : 'text-slate-600'}`}
                                     >

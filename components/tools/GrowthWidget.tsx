@@ -5,6 +5,9 @@ import { useBaby, BabyProfile } from '../../services/BabyContext';
 import { useLanguage } from '../../services/LanguageContext';
 import { GrowthLog } from './types';
 import { GrowthChart } from './visualizations/GrowthChart';
+import { sameRecord } from '../../services/toolLogs';
+import { localInputDate } from '../../services/recordDates';
+import { parseGrowthEntry } from '../../services/growthEntry';
 
 // --- Components ---
 
@@ -129,7 +132,7 @@ const CreateBabyForm: React.FC<{ onSave: (b: Omit<BabyProfile, 'id'>) => void }>
 // 3. Main Full View
 export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => void }> = ({ onClose, onOpenSettings }) => {
     const { t } = useLanguage();
-    const { addLog, logs, removeLog } = useToolData<GrowthLog>('growth');
+    const { addLog, logs, removeLog, updateLog } = useToolData<GrowthLog>('growth');
     const { babies, activeBaby, setActiveBabyId, addBaby, updateBaby } = useBaby();
 
     // View State
@@ -138,7 +141,9 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
     const [showAdd, setShowAdd] = useState(false);
 
     // Form State
-    const [formDate, setFormDate] = useState<string>(new Date().toISOString().split('T')[0]);
+    const [formDate, setFormDate] = useState<string>(()=>localInputDate());
+    const [editing,setEditing]=useState<GrowthLog|null>(null);
+    const [error,setError]=useState('');
     const [formWeight, setFormWeight] = useState('');
     const [formHeight, setFormHeight] = useState('');
     const [formHead, setFormHead] = useState('');
@@ -146,7 +151,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
 
     // Sync view with active (but allow independent viewing if we wanted)
     useEffect(() => {
-        if (activeBaby && !viewBabyId) setViewBabyId(activeBaby.id);
+        if (activeBaby) {setViewBabyId(activeBaby.id);setShowAdd(false);setEditing(null);}
     }, [activeBaby]);
 
     // Derived State
@@ -158,21 +163,20 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
 
     // Handlers
     const handleSave = () => {
-        if (!formWeight && !formHeight && !formHead) return;
-
-        addLog({
-            timestamp: new Date(formDate).getTime(),
-            weightKg: formWeight ? parseFloat(formWeight.replace(',', '.')) : undefined,
-            heightCm: formHeight ? parseFloat(formHeight.replace(',', '.')) : undefined,
-            headCm: formHead ? parseFloat(formHead.replace(',', '.')) : undefined,
-            babyId: formBabyId || currentBaby?.id // Use selected baby or current view
-        });
+        const baby=babies.find(baby=>baby.id===formBabyId);
+        if(!baby)return;
+        try {
+            const entry=parseGrowthEntry(formDate,formWeight,formHeight,formHead,baby.birthDate);
+            if(editing)updateLog(log=>sameRecord(log,editing),entry);
+            else addLog({...entry,babyId:baby.id});
+        } catch(error) {setError(error instanceof Error?error.message:'No se pudo guardar la medida.');return;}
 
         // Reset & Close
         setShowAdd(false);
         setFormWeight('');
         setFormHeight('');
         setFormHead('');
+        setEditing(null);setError('');
         // Keep date
     };
 
@@ -227,8 +231,10 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                     <button
                         onClick={() => {
                             setFormBabyId(currentBaby.id);
+                            setFormDate(localInputDate());setFormWeight('');setFormHeight('');setFormHead('');setEditing(null);setError('');
                             setShowAdd(true);
                         }}
+                        aria-label="Añadir medidas"
                         className="shrink-0 p-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-900/20 active:scale-95 transition-all"
                     >
                         <Plus size={20} />
@@ -244,8 +250,8 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                     <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-sm p-4 animate-in fade-in duration-200 flex items-start justify-center pt-10">
                         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl space-y-5 w-full max-w-sm">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-lg font-bold text-white">Nuevo Registro</h3>
-                                <button onClick={() => setShowAdd(false)} className="p-2 -mr-2 text-slate-500 hover:text-white"><X size={20} /></button>
+                                <h3 className="text-lg font-bold text-white">{editing?'Editar medidas':'Nuevo registro'}</h3>
+                                <button aria-label="Cerrar formulario de medidas" onClick={() => setShowAdd(false)} className="p-2 -mr-2 text-slate-500 hover:text-white"><X size={20} /></button>
                             </div>
 
                             {/* Baby Selector in Form */}
@@ -255,6 +261,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                     {babies.map(b => (
                                         <button
                                             key={b.id}
+                                            disabled={!!editing}
                                             onClick={() => setFormBabyId(b.id)}
                                             className={`flex items-center gap-2 p-2 rounded-xl border transition-all ${formBabyId === b.id ? 'bg-indigo-500/10 border-indigo-500 text-white' : 'bg-slate-800 border-transparent text-slate-500'}`}
                                         >
@@ -268,24 +275,25 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
 
                             <div className="space-y-1.5">
                                 <label className="text-[10px] font-bold text-slate-500 uppercase">Fecha</label>
-                                <input type="date" value={formDate} onChange={e => setFormDate(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-indigo-500" />
+                                <input aria-label="Fecha de las medidas" type="date" value={formDate} max={localInputDate()} onChange={e => setFormDate(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-indigo-500" />
                             </div>
 
                             <div className="grid grid-cols-3 gap-3">
                                 <div className="space-y-1.5">
                                     <label className="text-[10px] font-bold text-emerald-500 uppercase">Peso (kg)</label>
-                                    <input type="number" inputMode="decimal" placeholder="0.0" value={formWeight} onChange={e => setFormWeight(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-emerald-500 font-mono text-center" />
+                                    <input aria-label="Peso en kilogramos" type="text" inputMode="decimal" placeholder="0.0" value={formWeight} onChange={e => setFormWeight(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-emerald-500 font-mono text-center" />
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-[10px] font-bold text-teal-500 uppercase">Altura (cm)</label>
-                                    <input type="number" inputMode="decimal" placeholder="0" value={formHeight} onChange={e => setFormHeight(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-teal-500 font-mono text-center" />
+                                    <input aria-label="Longitud en centímetros" type="text" inputMode="decimal" placeholder="0" value={formHeight} onChange={e => setFormHeight(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-teal-500 font-mono text-center" />
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-[10px] font-bold text-cyan-500 uppercase">{t('head_circumference_unit')}</label>
-                                    <input type="number" inputMode="decimal" placeholder="0" value={formHead} onChange={e => setFormHead(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-cyan-500 font-mono text-center" />
+                                    <input aria-label="Perímetro craneal en centímetros" type="text" inputMode="decimal" placeholder="0" value={formHead} onChange={e => setFormHead(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-cyan-500 font-mono text-center" />
                                 </div>
                             </div>
 
+                            {error&&<p role="alert" className="text-sm text-red-200">{error}</p>}
                             <button onClick={handleSave} className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold shadow-lg shadow-indigo-500/20 active:scale-[0.98] transition-all">
                                 Guardar Registro
                             </button>
@@ -392,11 +400,13 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                         {(tab === 'all' || tab !== 'head') && log.headCm && <span className="text-cyan-500/70">HC:{log.headCm}</span>}
                                     </div>
 
-                                    <button
+                                    <button type="button" aria-label="Editar medidas" className="p-2 text-indigo-300 text-xs" onClick={()=>{
+                                        setEditing(log);setFormBabyId(log.babyId ?? currentBaby.id);setFormDate(localInputDate(log.timestamp));
+                                        setFormWeight(log.weightKg===undefined?'':String(log.weightKg));setFormHeight(log.heightCm===undefined?'':String(log.heightCm));setFormHead(log.headCm===undefined?'':String(log.headCm));setError('');setShowAdd(true);
+                                    }}>Editar</button>
+                                    <button aria-label="Retirar medidas"
                                         onClick={() => {
-                                            if (confirm('¿Eliminar registro?')) {
-                                                removeLog(l => l.timestamp === log.timestamp);
-                                            }
+                                            removeLog(l => sameRecord(l,log));
                                         }}
                                         className="p-2 text-slate-600 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-all ml-2"
                                     >

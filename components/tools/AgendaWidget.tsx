@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Calendar, Plus, Clock, Trash2, Settings, ClipboardList, CheckSquare, Square, MapPin, ExternalLink } from 'lucide-react';
-import { useToolData } from '../../services/hooks/useToolData';
+import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { AppointmentLog } from './types';
 import { useBaby } from '../../services/BabyContext';
 import { useLanguage } from '../../services/LanguageContext';
@@ -54,7 +54,7 @@ export const AgendaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const [eventBabyId, setEventBabyId] = useState<string | null>(null);
 
     useEffect(() => {
-        if (activeBaby && !viewBabyId) setViewBabyId(activeBaby.id);
+        if (activeBaby) setViewBabyId(activeBaby.id);
     }, [activeBaby]);
 
     // When opening add modal, set eventBabyId to current view
@@ -64,7 +64,7 @@ export const AgendaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         }
     }, [isAdding, viewBabyId]);
 
-    const currentBaby = babies.find(b => b.id === viewBabyId) || babies[0];
+    const currentBaby = activeBaby || babies[0];
 
     const babyLogs = useMemo(() => {
         if (!currentBaby) return [];

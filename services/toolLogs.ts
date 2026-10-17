@@ -1,8 +1,11 @@
-export interface StoredLog { timestamp: number; babyId?: string }
+export interface StoredLog { id?: string; timestamp: number; babyId?: string }
+export const sameRecord = (a: StoredLog, b: StoredLog) => a.id && b.id ? a.id === b.id : a.timestamp === b.timestamp && a.babyId === b.babyId;
 
 export function parseLogs<T extends StoredLog>(saved: string | null): T[] {
     const logs = saved === null ? [] : JSON.parse(saved);
-    if (!Array.isArray(logs) || logs.some(log => !log || !Number.isFinite(log.timestamp))) {
+    if (!Array.isArray(logs) || logs.some(log => !log || typeof log !== 'object' || Array.isArray(log)
+        || !Number.isFinite(log.timestamp) || Math.abs(log.timestamp) > 8.64e15
+        || (log.babyId !== undefined && typeof log.babyId !== 'string'))) {
         throw new Error('Invalid saved tool records');
     }
     return [...logs].sort((a, b) => b.timestamp - a.timestamp);

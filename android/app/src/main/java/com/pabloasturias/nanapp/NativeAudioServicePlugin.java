@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.util.Log;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -25,6 +26,9 @@ import com.getcapacitor.annotation.PermissionCallback;
 public class NativeAudioServicePlugin extends Plugin {
     private static final String TAG = "NativeAudioService";
     private static NativeAudioServicePlugin instance;
+    private int playbackRequest = 0;
+    private String selectedBabyId;
+    private boolean babySelected = false;
 
     @Override
     public void load() {
@@ -32,17 +36,24 @@ public class NativeAudioServicePlugin extends Plugin {
         instance = this;
     }
 
+    @Override
+    protected void handleOnDestroy() {
+        if (instance == this) instance = null;
+        super.handleOnDestroy();
+    }
+
     // Método estático para que el Servicio pueda avisar al Plugin
     public static void onNotificationAction(String action) {
         if (instance != null) {
-            JSObject ret = new JSObject();
+            JSObject ret = AudioForegroundService.playbackState();
             ret.put("action", action);
-            instance.notifyListeners("notificationAction", ret);
+            instance.notifyListeners("notificationAction", ret, true);
         }
     }
 
     @PluginMethod
     public void startService(PluginCall call) {
+        call.getData().put("requestId", ++playbackRequest);
         if (Build.VERSION.SDK_INT >= 33) {
             if (getPermissionState("notifications") != PermissionState.GRANTED) {
                 requestPermissionForAlias("notifications", call, "checkPermissionCallback");
@@ -54,14 +65,12 @@ public class NativeAudioServicePlugin extends Plugin {
 
     @PermissionCallback
     private void checkPermissionCallback(PluginCall call) {
-        if (getPermissionState("notifications") == PermissionState.GRANTED) {
-            executeStartService(call);
-        } else {
-            call.reject("Permission not granted");
-        }
+        // Android permits media playback with a foreground service even when drawer notifications are denied.
+        executeStartService(call);
     }
 
     private void executeStartService(PluginCall call) {
+        if (call.getInt("requestId", -1) != playbackRequest) { call.reject("Playback request cancelled"); return; }
         String label = call.getString("label", "Nanapp activo");
         String soundFile = call.getString("soundFile", "white_noise.wav");
         Float volume = call.getFloat("volume", 0.5f);
@@ -71,6 +80,9 @@ public class NativeAudioServicePlugin extends Plugin {
             serviceIntent.putExtra("inputExtra", label);
             serviceIntent.putExtra("soundFile", soundFile);
             serviceIntent.putExtra("volume", volume);
+            serviceIntent.putExtra("babyId", babySelected ? selectedBabyId : call.getString("babyId"));
+            Double seconds = call.getDouble("timerSeconds");
+            serviceIntent.putExtra("timerSeconds", seconds == null ? -1.0 : seconds);
             
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 getContext().startForegroundService(serviceIntent);
@@ -84,33 +96,80 @@ public class NativeAudioServicePlugin extends Plugin {
     }
 
     @PluginMethod
-    public void stopService(PluginCall call) {
+    public void getState(PluginCall call) {
+        getActivity().runOnUiThread(() -> call.resolve(AudioForegroundService.playbackState()));
+    }
+
+    @PluginMethod
+    public void getHistory(PluginCall call) {
+        getActivity().runOnUiThread(() -> { try {
+            AudioForegroundService.checkpointPlayback();
+            JSObject result = new JSObject();
+            result.put("sessions", NativeSoundHistory.get(getContext()).snapshot());
+            call.resolve(result);
+        } catch (Exception error) { call.reject("No se pudo leer el historial de nanas", error); } });
+    }
+
+    @PluginMethod
+    public void acknowledgeHistory(PluginCall call) {
         try {
+            JSArray sessions = call.getArray("sessions");
+            if (sessions == null) { call.reject("Missing sessions"); return; }
+            NativeSoundHistory.get(getContext()).acknowledge(sessions);
+            call.resolve();
+        } catch (Exception error) { call.reject("No se pudo confirmar el historial", error); }
+    }
+
+    @PluginMethod
+    public void setBaby(PluginCall call) {
+        getActivity().runOnUiThread(() -> { try {
+            selectedBabyId = call.getString("babyId");
+            babySelected = true;
+            AudioForegroundService.selectBaby(selectedBabyId);
+            call.resolve();
+        } catch (Exception error) { call.reject("No se pudo cambiar el perfil", error); } });
+    }
+
+    @PluginMethod
+    public void pauseService(PluginCall call) {
+        playbackRequest++;
+        getActivity().runOnUiThread(() -> { try {
+            AudioForegroundService.pausePlayback();
+            call.resolve();
+        } catch (Exception error) { call.reject("No se pudo pausar la nana", error); } });
+    }
+
+    @PluginMethod
+    public void stopService(PluginCall call) {
+        playbackRequest++;
+        getActivity().runOnUiThread(() -> { try {
+            AudioForegroundService.finishPlayback();
             Intent serviceIntent = new Intent(getContext(), AudioForegroundService.class);
             getContext().stopService(serviceIntent);
             call.resolve();
         } catch (Exception e) {
             call.reject(e.getMessage());
-        }
+        } });
     }
 
     @PluginMethod
     public void setVolume(PluginCall call) {
-        try {
-            // Updating the initial UI volume must not start a foreground service without playback.
-            if (!AudioForegroundService.isRunning()) {
-                call.resolve();
-                return;
-            }
+        getActivity().runOnUiThread(() -> { try {
             Float volume = call.getFloat("volume", 0.5f);
-            Intent serviceIntent = new Intent(getContext(), AudioForegroundService.class);
-            serviceIntent.putExtra("action", "set_volume");
-            serviceIntent.putExtra("volume", volume);
-            
-            getContext().startService(serviceIntent);
+            if (!Float.isFinite(volume) || volume < 0 || volume > 1) { call.reject("Invalid volume"); return; }
+            AudioForegroundService.changeVolume(volume);
             call.resolve();
         } catch (Exception e) {
             call.reject(e.getMessage());
-        }
+        } });
+    }
+
+    @PluginMethod
+    public void setTimer(PluginCall call) {
+        try {
+            Double seconds = call.getDouble("seconds");
+            AudioForegroundService.scheduleTimer(seconds == null ? -1.0 : seconds);
+            call.resolve();
+        } catch (Exception error) { call.reject("No se pudo ajustar el temporizador", error); }
     }
 }

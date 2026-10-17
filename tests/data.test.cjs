@@ -17,6 +17,7 @@ function loader(mocks = {}) {
         const normalRequire = mod.require.bind(mod);
         mod.require = request => {
             if (Object.hasOwn(mocks, request)) return mocks[request];
+            if (request === './StorageService' && Object.hasOwn(mocks,'../StorageService')) return mocks['../StorageService'];
             if (request.startsWith('.')) {
                 const candidate = path.resolve(path.dirname(filename), request) + '.ts';
                 if (fs.existsSync(candidate)) return load(path.relative(path.resolve(__dirname, '..'), candidate));
@@ -35,6 +36,222 @@ const { parseLogs, selectLogs, hoursSinceLastWet } = loader()('services/toolLogs
 const { parseBottleAmount, feedingToday, bottleHistory } = loader()('services/feedingSummary.ts');
 const { readStatistics, addAudioSession } = loader()('services/audioStatistics.ts');
 const baby = id => ({ id, name: id, birthDate: 0, gender: 'unknown' });
+const { createBackup, validateBackup, encryptBackup, decryptBackup } = loader()('services/backup.ts');
+const { parseSoundHistory, summarizeSounds } = loader()('services/soundHistory.ts');
+const { keepsakeSvg } = loader()('services/keepsake.ts');
+const { WHO_WEIGHT } = loader()('services/data/whoWeightOfficial.ts');
+const { readAudioLedger, mergeSoundSessions } = loader()('services/audioLedger.ts');
+const { WHO_DATA, getPercentiles } = loader()('services/data/whoGrowthData.ts');
+const { localInputDate, parseRecordDate } = loader()('services/recordDates.ts');
+const { parseGrowthEntry } = loader()('services/growthEntry.ts');
+const { retainDeletedRecords, restoreDeletedRecords, readDeletedRecords } = loader()('services/deletedRecords.ts');
+
+test('native checkpoints add only new seconds, preserve historical totals and reject identity changes', () => {
+    const old={totalSessions:4,totalPlayTimeMinutes:10,mostUsedSound:'RAIN',soundUsage:{RAIN:10}};
+    let ledger=readAudioLedger(null,JSON.stringify(old));
+    const session={id:'native',timestamp:1000,durationSeconds:15,sound:'WHITE_NOISE',babyId:'a'};
+    ledger=mergeSoundSessions(ledger,[session]);
+    ledger=mergeSoundSessions(ledger,[{...session,durationSeconds:60}]);
+    ledger=mergeSoundSessions(ledger,[{...session,durationSeconds:30}]);
+    ledger=mergeSoundSessions(ledger,[{...session,durationSeconds:60}]);
+    assert.equal(ledger.stats.totalSessions,5);assert.equal(ledger.stats.totalPlayTimeMinutes,11);
+    assert.equal(ledger.sessions.length,1);assert.equal(ledger.sessions[0].durationSeconds,60);
+    assert.equal(ledger.stats.mostUsedSound,'RAIN');
+    assert.throws(()=>mergeSoundSessions(ledger,[{...session,babyId:'b',durationSeconds:120}]));
+    assert.deepEqual(readAudioLedger(JSON.stringify(ledger)),ledger);
+    assert.throws(()=>readAudioLedger('{broken'));
+});
+
+test('native outbox is acknowledged only after durable writes, and a retry does not duplicate listening', async () => {
+    const storage=mirror();let fail=true,acknowledged=0;
+    storage.flush=async()=>{if(fail)throw Error('disk full');};
+    const sessions=[{id:'pending',timestamp:1000,durationSeconds:60,sound:'RAIN',babyId:'a'}];
+    global.window={dispatchEvent(){}};
+    const {syncNativeHistory}=loader({
+        '@capacitor/core':{Capacitor:{getPlatform:()=> 'android'},registerPlugin:()=>({getHistory:async()=>({sessions}),acknowledgeHistory:async()=>{acknowledged++;}})},
+        './StorageService':{NativeStorage:storage},
+    })('services/nativeAudio.ts');
+    await assert.rejects(syncNativeHistory());assert.equal(acknowledged,0);
+    fail=false;await syncNativeHistory();
+    assert.equal(acknowledged,1);
+    const ledger=readAudioLedger(storage.getItem('nanapp_audio_ledger'));
+    assert.equal(ledger.stats.totalSessions,1);assert.equal(ledger.stats.totalPlayTimeMinutes,1);
+    delete global.window;
+});
+
+test('official length and head tables replace approximate rows and never extrapolate unknown references', () => {
+    assert.deepEqual(WHO_DATA.boys.length[0],[0,46.3,47.9,49.9,51.8,53.4]);
+    assert.deepEqual(WHO_DATA.girls.head[0],[0,31.7,32.7,33.9,35.1,36.1]);
+    assert.equal(WHO_DATA.girls.length.length,25);assert.equal(WHO_DATA.boys.head.length,61);
+    assert.equal(getPercentiles('unknown','weight',3),null);
+    assert.equal(getPercentiles('girl','length',25),null);
+    assert.equal(getPercentiles('boy','head',61),null);
+    assert.equal(getPercentiles('boy','weight',-1),null);
+    const half=getPercentiles('boy','weight',0.5);
+    assert.equal(half.p50,(WHO_DATA.boys.weight[0][3]+WHO_DATA.boys.weight[1][3])/2);
+});
+
+test('manual record dates use local time and reject future and impossible dates', () => {
+    const now=new Date(2026,9,17,12).getTime();
+    assert.equal(localInputDate(new Date(2026,9,16,23,45).getTime(),true),'2026-10-16T23:45');
+    assert.equal(parseRecordDate('2026-10-16T23:45',now),new Date(2026,9,16,23,45).getTime());
+    assert.equal(parseRecordDate('2026-02-30',now),null);
+    assert.equal(parseRecordDate('2026-10-18T00:00',now),null);
+    assert.equal(parseRecordDate('',now),null);
+});
+
+test('growth forms accept partial decimal measurements and reject invalid numbers or dates', () => {
+    const now=new Date(2026,9,17,12).getTime(),birth=new Date(2026,8,1).getTime();
+    const entry=parseGrowthEntry('2026-10-16','4,5','','38.2',birth,now);
+    assert.equal(entry.weightKg,4.5);assert.equal(entry.heightCm,undefined);assert.equal(entry.headCm,38.2);
+    for (const values of [['','',''],['-1','',''],['4abc','',''],['0','','']])assert.throws(()=>parseGrowthEntry('2026-10-16',...values,birth,now));
+    assert.throws(()=>parseGrowthEntry('2026-08-31','4','','',birth,now));
+    assert.throws(()=>parseGrowthEntry('2026-10-18','4','','',birth,now));
+});
+
+test('removed records can be recovered after reopening without losing subsequent entries or changing baby', () => {
+    const original={id:'old',timestamp:1,babyId:'a',amount:120,unit:'ml',type:'formula'};
+    const later={id:'new',timestamp:2,babyId:'b',amount:60,unit:'ml',type:'formula'};
+    const storage=mirror({'dw_tool_data_bottle':JSON.stringify([later])});
+    retainDeletedRecords(storage,'bottle',[original]);
+    const batch=readDeletedRecords(storage.getItem('nanapp_deleted_records'))[0];
+    restoreDeletedRecords(storage,batch.id);restoreDeletedRecords(storage,batch.id);
+    assert.deepEqual(JSON.parse(storage.getItem('dw_tool_data_bottle')),[later,original]);
+    assert.deepEqual(readDeletedRecords(storage.getItem('nanapp_deleted_records')),[]);
+});
+
+test('chosen nanas survive initialization and unreadable preferences are not overwritten', () => {
+    for(const original of ['["RAIN","WHITE_NOISE"]','{broken']) {
+        const storage=mirror({nanapp_active_sounds:original});
+        const {useSoundPreferences}=loader({
+            '../StorageService':{NativeStorage:storage},
+            react:{useState:initial=>[typeof initial==='function'?initial():initial,()=>{}],useEffect:effect=>effect()},
+        })('services/hooks/useSoundPreferences.ts');
+        const preferences=useSoundPreferences();
+        assert.equal(storage.getItem('nanapp_active_sounds'),original);
+        assert.equal(preferences.preferencesUnavailable,original==='{broken');
+        if(original!=='{broken')assert.deepEqual(preferences.activeSoundIds,['RAIN','WHITE_NOISE']);
+    }
+});
+
+test('when restore and rollback both fail, writes stay blocked until startup recovery succeeds', async () => {
+    global.localStorage=mirror({nanapp_old:'old'});
+    const native=mirror({nanapp_old:'old'});let failing=false;
+    const Preferences={keys:async()=>({keys:[...Array(native.length)].map((_,i)=>native.key(i))}),get:async({key})=>({value:native.getItem(key)}),
+        set:async({key,value})=>{if(failing&&key!=='nanapp_restore_journal')throw Error('disk unavailable');native.setItem(key,value);},remove:async({key})=>native.removeItem(key)};
+    const {SyncStorage}=loader({'@capacitor/preferences':{Preferences}})('services/StorageService.ts');
+    const storage=new SyncStorage();await storage.init();failing=true;
+    await assert.rejects(storage.restoreData({nanapp_new:'new'}));
+    assert.throws(()=>storage.setItem('nanapp_more','more'));
+    assert.ok(native.getItem('nanapp_restore_journal'));
+    failing=false;
+    const reopened=new SyncStorage();await reopened.init();
+    assert.equal(reopened.getItem('nanapp_old'),'old');assert.equal(native.getItem('nanapp_restore_journal'),null);
+});
+
+test('a local restore journal prevents using a mixed mirror when the native bridge cannot be read', async () => {
+    global.localStorage=mirror({nanapp_new:'partial',nanapp_restore_journal:JSON.stringify({nanapp_old:'old'})});
+    const {SyncStorage}=loader({'@capacitor/preferences':{Preferences:{keys:async()=>{throw Error('bridge unavailable');}}}})('services/StorageService.ts');
+    await assert.rejects(new SyncStorage().init());
+    assert.ok(global.localStorage.getItem('nanapp_restore_journal'));
+});
+
+test('a local journal can finish recovery even if the native journal removal was the last completed write', async () => {
+    const {native,storage}=nativeHarness({nanapp_new:'new'});
+    global.localStorage.setItem('nanapp_restore_journal',JSON.stringify({nanapp_old:'old'}));
+    await storage.init();
+    assert.equal(storage.getItem('nanapp_old'),'old');assert.equal(native.getItem('nanapp_new'),null);
+    assert.equal(global.localStorage.getItem('nanapp_restore_journal'),null);
+});
+
+test('encrypted backup round trip preserves data and never exports unrelated keys', async () => {
+    const backup = createBackup({nanapp_babies:JSON.stringify([baby('a')]),dw_tool_data_bottle:'[{"timestamp":1,"amount":120,"unit":"ml","type":"formula"}]', unrelated:'secret',nanapp_restore_journal:'secret'});
+    assert.equal(Object.hasOwn(backup.entries,'unrelated'),false);
+    assert.equal(Object.hasOwn(backup.entries,'nanapp_restore_journal'),false);
+    const text = await encryptBackup(backup,'test-password');
+    assert.equal(Object.hasOwn(JSON.parse(text),'entries'),false);
+    assert.equal(text.includes('dw_tool_data_bottle'),false);
+    assert.deepEqual(await decryptBackup(text,'test-password'),backup);
+    await assert.rejects(decryptBackup(text,'wrong-password'));
+    const damaged=JSON.parse(text); damaged.data=damaged.data.slice(0,-10)+'AAAAAAAAAA';
+    await assert.rejects(decryptBackup(JSON.stringify(damaged),'test-password'));
+    await assert.rejects(encryptBackup(backup,'short'));
+});
+
+test('backup preview rejects unsafe keys, unknown format versions and invalid records', () => {
+    for(const backup of [null,{}, {format:'nanapp',version:2,createdAt:0,entries:{}},
+        {format:'nanapp',version:1,createdAt:0,entries:{unrelated:'value'}},
+        createBackup({nanapp_babies:'null'}),createBackup({dw_tool_data_bottle:'[{"timestamp":"invalid"}]'}),
+        createBackup({nanapp_sound_history:'[null]'})]) assert.throws(()=>validateBackup(backup));
+});
+
+test('sound history splits listening minutes between hours and isolates babies and legacy totals', () => {
+    const start=new Date(2026,9,11,9,30).getTime();
+    const sessions=[{id:'1',timestamp:start,sound:'RAIN',durationSeconds:3600,babyId:'a'},
+        {id:'2',timestamp:start,sound:'OCEAN',durationSeconds:7200,babyId:'b'},
+        {id:'3',timestamp:start,sound:'WHITE_NOISE',durationSeconds:7200}];
+    const result=summarizeSounds(sessions,'a',start,start+3600000);
+    assert.equal(result.seconds,3600);assert.equal(result.hours[9],30);assert.equal(result.hours[10],30);
+    assert.equal(result.favorite,'RAIN');assert.equal(result.sessions,1);
+    assert.equal(summarizeSounds([], 'a',start,start+1000).favorite,null);
+    assert.equal(summarizeSounds(sessions,null,start,start+3600000).favorite,'WHITE_NOISE');
+});
+
+test('sound sessions are clipped to the selected dates and do not invent listening before or after them', () => {
+    const sessions=[{id:'1',timestamp:0,sound:'RAIN',durationSeconds:120,babyId:'a'}];
+    assert.equal(summarizeSounds(sessions,'a',30000,90000).seconds,60);
+    assert.equal(summarizeSounds(sessions,'a',120000,180000).sessions,0);
+    for(const text of ['null','[null]','[{"id":"1","timestamp":0,"durationSeconds":-1,"sound":"RAIN"}]'])assert.throws(()=>parseSoundHistory(text));
+});
+
+test('official WHO weight table matches published anchor rows and has all 61 months', () => {
+    assert.equal(WHO_WEIGHT.girls.length,61);assert.equal(WHO_WEIGHT.boys.length,61);
+    assert.deepEqual(WHO_WEIGHT.girls[0],[0,2.4,2.8,3.2,3.7,4.2]);
+    assert.deepEqual(WHO_WEIGHT.girls[2],[2,4,4.5,5.1,5.9,6.5]);
+    assert.deepEqual(WHO_WEIGHT.boys[0],[0,2.5,2.9,3.3,3.9,4.3]);
+});
+
+test('keepsake escapes personal text and uses only real data for the chosen baby', () => {
+    const options={baby:{...baby('a'),name:'Ana & <Leo>',gender:'girl'},sessions:[],growth:[],start:0,end:86400000,showName:true,showGrowth:true,dedication:'<script>hello</script>',soundName:id=>id};
+    const empty=keepsakeSvg(options);
+    assert.match(empty,/Ana &amp; &lt;Leo&gt;/);assert.doesNotMatch(empty,/<script>/);assert.match(empty,/Todavía no hay medidas/);
+    const populated=keepsakeSvg({...options,growth:[{timestamp:1000,babyId:'a',weightKg:3.2},{timestamp:1000,babyId:'b',weightKg:55}]});
+    assert.match(populated,/curvas OMS/);assert.match(populated,/P97/);
+    const privateCard=keepsakeSvg({...options,showName:false,showGrowth:false});
+    assert.doesNotMatch(privateCard,/Ana/);assert.doesNotMatch(privateCard,/curvas OMS/);
+    const unknown=keepsakeSvg({...options,baby: {...options.baby,gender:'unknown'},growth:[{timestamp:1000,babyId:'a',weightKg:3.2}]});
+    assert.doesNotMatch(unknown,/curvas OMS/);assert.match(unknown,/sin referencia de percentiles/);
+});
+
+function nativeHarness(seed={}) {
+    const native=mirror(seed);global.localStorage=mirror(seed);
+    let failingKey=null;
+    const Preferences={keys:async()=>({keys:[...Array(native.length)].map((_,i)=>native.key(i))}),get:async({key})=>({value:native.getItem(key)}),
+        set:async({key,value})=>{if(key===failingKey){failingKey=null;throw Error('simulated write failure');}native.setItem(key,value);},remove:async({key})=>native.removeItem(key)};
+    const {SyncStorage}=loader({'@capacitor/preferences':{Preferences}})('services/StorageService.ts');
+    return {native,storage:new SyncStorage(),failOnce:key=>{failingKey=key;}};
+}
+
+test('restoring replaces app data but preserves unrelated preferences', async () => {
+    const {native,storage}=nativeHarness({nanapp_old:'old',unrelated:'kept'});await storage.init();
+    await storage.restoreData({nanapp_new:'new'});
+    assert.equal(native.getItem('nanapp_old'),null);assert.equal(storage.getItem('nanapp_new'),'new');
+    assert.equal(native.getItem('unrelated'),'kept');assert.equal(native.getItem('nanapp_restore_journal'),null);
+});
+
+test('a failing restore rolls back all app values and retains earlier cache', async () => {
+    const {native,storage,failOnce}=nativeHarness({nanapp_old:'old'});await storage.init();failOnce('nanapp_new');
+    await assert.rejects(storage.restoreData({nanapp_other:'partial',nanapp_new:'new'}));
+    assert.equal(native.getItem('nanapp_old'),'old');assert.equal(native.getItem('nanapp_other'),null);
+    assert.equal(storage.getItem('nanapp_old'),'old');assert.equal(native.getItem('nanapp_restore_journal'),null);
+});
+
+test('an interrupted restore is recovered before the app opens', async () => {
+    const {native,storage}=nativeHarness({nanapp_new:'partial',nanapp_restore_journal:JSON.stringify({nanapp_old:'previous'})});
+    await storage.init();
+    assert.equal(native.getItem('nanapp_new'),null);assert.equal(storage.getItem('nanapp_old'),'previous');
+    assert.equal(native.getItem('nanapp_restore_journal'),null);
+});
 
 test('bottle entry accepts decimal amounts but rejects missing, zero and invalid amounts', () => {
     assert.equal(parseBottleAmount(' 60 '), 60);
@@ -112,10 +329,10 @@ test('audio statistics consumers append to the latest shared totals', () => {
     assert.equal(useStatistics().stats.totalSessions, 2);
     assert.equal(useStatistics().stats.totalPlayTimeMinutes, 3);
     assert.equal(useStatistics().stats.mostUsedSound, 'OCEAN');
-    storage.setItem('nanapp_stats', '{broken');
+    storage.setItem('nanapp_audio_ledger', '{broken');
     assert.equal(first.logSession(60, 'RAIN'), false);
     assert.equal(useStatistics().unavailable, true);
-    assert.equal(storage.getItem('nanapp_stats'), '{broken');
+    assert.equal(storage.getItem('nanapp_audio_ledger'), '{broken');
     delete global.window;
 });
 
@@ -243,4 +460,80 @@ test('a stale callback cannot overwrite an unreadable stored history', () => {
     storage.setItem('dw_tool_data_diapers', '{broken');
     assert.throws(() => hook.addLog({type:'wet'}));
     assert.equal(storage.getItem('dw_tool_data_diapers'), '{broken');
+});
+
+test('baby tool wrapper preserves explicit agenda selection and closes sleep from a fresh snapshot', () => {
+    const storage = mirror();
+    global.window = { dispatchEvent() {}, addEventListener() {}, removeEventListener() {} };
+    const { useBabyToolData } = loader({
+        '../StorageService': { NativeStorage: storage },
+        '../BabyContext': { useBaby: () => ({ activeBaby: baby('a') }) },
+        react: { useCallback: fn=>fn, useMemo: fn=>fn(), useSyncExternalStore: (_subscribe,get)=>get() },
+    })('services/hooks/useBabyToolData.ts');
+    useBabyToolData('medical_agenda').addLog({ timestamp: 10, reason: 'Visit', babyId: 'b' });
+    assert.equal(JSON.parse(storage.getItem('dw_tool_data_medical_agenda'))[0].babyId,'b');
+    useBabyToolData('sleep').addLog({ timestamp: 20, type: 'nap' });
+    const sleep = useBabyToolData('sleep');
+    const latest = sleep.logs[0];
+    sleep.updateLog(log=>log.timestamp === latest.timestamp && log.babyId === latest.babyId,{endTime:30});
+    assert.equal(useBabyToolData('sleep').logs[0].endTime,30);
+    delete global.window;
+});
+
+test('treatments stay separate per baby and deleting the last treatment persists an empty list', () => {
+    const storage = mirror({ nanapp_treatments: '[{"id":"old","name":"Legacy","dose":"old dose","notify":false,"color":"color"}]' });
+    let active = baby('a');
+    global.window = { dispatchEvent() {}, addEventListener() {}, removeEventListener() {} };
+    const { useTreatments } = loader({
+        '../StorageService': { NativeStorage: storage },
+        '../BabyContext': { useBaby: () => ({activeBaby:active}) },
+        react: { useCallback: fn=>fn, useMemo: fn=>fn(), useSyncExternalStore: (_subscribe,get)=>get() },
+    })('services/hooks/useTreatments.ts');
+    assert.deepEqual(useTreatments().treatments,[]);
+    useTreatments().setTreatments([{id:'new',name:'A',dose:'Recorded',notify:false,color:'color'}]);
+    active=baby('b');
+    assert.deepEqual(useTreatments().treatments,[]);
+    active=baby('a');
+    useTreatments().setTreatments(current=>current.filter(t=>t.id!=='new'));
+    assert.equal(storage.getItem('nanapp_treatments_a'),'[]');
+    assert.equal(JSON.parse(storage.getItem('nanapp_treatments'))[0].id,'old');
+    delete global.window;
+});
+
+test('a damaged per-baby sound history never gets overwritten or crashes audio cleanup', () => {
+    const storage = mirror({nanapp_sound_history:'{broken'});
+    const { useStatistics } = loader({
+        '../StorageService': { NativeStorage: storage },
+        react: { useCallback:fn=>fn,useMemo:fn=>fn(),useSyncExternalStore:(_subscribe,get)=>get() },
+    })('services/hooks/useStatistics.ts');
+    assert.equal(useStatistics().logSession(60,'RAIN','a'),false);
+    assert.equal(storage.getItem('nanapp_sound_history'),'{broken');
+    assert.equal(storage.getItem('nanapp_stats'),null);
+});
+
+test('timer uses elapsed time after suspension and freezes its countdown while paused', () => {
+    const realNow=Date.now, realSet=global.setInterval, realClear=global.clearInterval;
+    let now=1000, tick;
+    Date.now=()=>now;
+    global.setInterval=callback=>{tick=callback;return 1;};
+    global.clearInterval=()=>{};
+    const states=[],refs=[];let stateIndex=0,refIndex=0;
+    const { useTimer } = loader({
+        '../StorageService':{NativeStorage:mirror()},
+        react:{
+            useCallback:fn=>fn,useEffect(){},
+            useState:initial=>{const index=stateIndex++;if(!(index in states))states[index]=initial;return [states[index],value=>{states[index]=typeof value==='function'?value(states[index]):value;}];},
+            useRef:initial=>{const index=refIndex++;return refs[index]??(refs[index]={current:initial});},
+        },
+    })('services/hooks/useTimer.ts');
+    const render=()=>{stateIndex=0;refIndex=0;return useTimer(1);};
+    try {
+        let timer=render();timer.start(true);
+        now+=45000;tick();timer=render();assert.equal(timer.remaining,15);
+        timer.stop();now+=120000;timer=render();timer.start(false);
+        now+=10000;tick();timer=render();assert.equal(timer.remaining,5);
+        timer.toggleActive(true);timer=render();assert.equal(timer.isActive,false);
+        timer.toggleActive(true);timer=render();assert.equal(timer.remaining,60);
+        now+=65000;tick();assert.equal(render().remaining,null);
+    } finally {Date.now=realNow;global.setInterval=realSet;global.clearInterval=realClear;}
 });

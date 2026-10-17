@@ -24,7 +24,6 @@ import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App as CapacitorApp } from '@capacitor/app';
 import { SplashScreen as NativeSplashScreen } from '@capacitor/splash-screen';
-import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 import { SOUNDS } from './constants';
 import { SoundType } from './types';
@@ -36,9 +35,12 @@ import { useStatistics } from './services/hooks/useStatistics';
 import { useSoundPreferences } from './services/hooks/useSoundPreferences';
 import { NativeStorage } from './services/StorageService';
 import { SplashScreen } from './components/SplashScreen';
+import { useBaby } from './services/BabyContext';
+import { KeepsakeModal } from './components/KeepsakeModal';
 
 const AppContent: React.FC = () => {
     const { t } = useLanguage();
+    const { activeBaby, babies, setActiveBabyId } = useBaby();
     const [toastMessage, setToastMessage] = useState('');
     const [showToast, setShowToast] = useState(false);
     const [isAppReady, setIsAppReady] = useState(false);
@@ -56,8 +58,13 @@ const AppContent: React.FC = () => {
 
     useEffect(() => {
         const onStorageError = () => showNotification('No se han podido guardar todos los datos. Mantén la app abierta y vuelve a intentarlo.');
+        const onToast = (event: Event) => showNotification((event as CustomEvent<{message: string}>).detail.message);
         window.addEventListener('nanapp_storage_error', onStorageError);
-        return () => window.removeEventListener('nanapp_storage_error', onStorageError);
+        window.addEventListener('nanapp_toast', onToast);
+        return () => {
+            window.removeEventListener('nanapp_storage_error', onStorageError);
+            window.removeEventListener('nanapp_toast', onToast);
+        };
     }, []);
 
     // Native Capacitor Setup
@@ -69,10 +76,6 @@ const AppContent: React.FC = () => {
                     await ScreenOrientation.lock({ orientation: 'portrait' });
                     await StatusBar.setStyle({ style: Style.Dark });
                     
-                    const perm = await LocalNotifications.requestPermissions();
-                    if (perm.display !== 'granted') {
-                        showNotification(t('notification_permission_required'));
-                    }
                 } catch (err) {
                     console.error('Native setup error:', err);
                 }
@@ -82,10 +85,10 @@ const AppContent: React.FC = () => {
     }, []);
 
     // Custom Hooks
-    const audio = useAudioEngine(parseFloat(NativeStorage.getItem('dw_volume') || '0.4'));
+    const audio = useAudioEngine(parseFloat(NativeStorage.getItem('dw_volume') || '0.4'), activeBaby?.id);
     const timer = useTimer(parseInt(NativeStorage.getItem('dw_duration') || '40', 10));
     const { logSession } = useStatistics();
-    const { activeSoundIds, toggleSoundVisibility, reorderSounds } = useSoundPreferences();
+    const { activeSoundIds, toggleSoundVisibility, reorderSounds, preferencesUnavailable } = useSoundPreferences();
 
 
 
@@ -108,19 +111,19 @@ const AppContent: React.FC = () => {
         if (audio.currentSound === soundId && audio.isPlaying) {
             handlePause();
         } else {
-            audio.play(soundId);
+            audio.play(soundId, timer.isActive ? timer.duration * 60 : null);
             timer.start(true);
         }
-    }, [audio.currentSound, audio.isPlaying, audio.play, timer.start, handlePause]);
+    }, [audio.currentSound, audio.isPlaying, audio.play, timer.start, timer.isActive, timer.duration, handlePause]);
 
     const handlePlay = useCallback(() => {
         if (audio.currentSound) {
-            audio.play(audio.currentSound);
+            audio.play(audio.currentSound, timer.isActive ? timer.remaining ?? timer.duration * 60 : null);
             timer.start(false);
         } else {
             handleSoundSelect(SOUNDS[0].id);
         }
-    }, [audio.currentSound, audio.play, timer.start, handleSoundSelect]);
+    }, [audio.currentSound, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handleSoundSelect]);
 
     const handleNextSound = useCallback(() => {
         if (!audio.currentSound) return;
@@ -141,11 +144,11 @@ const AppContent: React.FC = () => {
     const [showWhyModal, setShowWhyModal] = useState(false);
     const [showSupportModal, setShowSupportModal] = useState(false);
     const [showLegalModal, setShowLegalModal] = useState(false);
+    const [showKeepsake, setShowKeepsake] = useState(false);
     const [quickInfoType, setQuickInfoType] = useState<'colic' | 'arsenic' | null>(null);
 
     const [isPageVisible, setIsPageVisible] = useState(true);
     const [isOffline, setIsOffline] = useState(!navigator.onLine);
-    const wakeLockRef = useRef<WakeLockSentinel | null>(null);
 
     useEffect(() => {
         const handlePopState = (event: PopStateEvent) => {
@@ -157,6 +160,7 @@ const AppContent: React.FC = () => {
             setShowWhyModal(state.modal === 'why');
             setShowSupportModal(state.modal === 'support');
             setShowLegalModal(state.modal === 'legal');
+            setShowKeepsake(state.modal === 'keepsake');
             if (state.modal === 'info_colic') setQuickInfoType('colic');
             else if (state.modal === 'info_arsenic') setQuickInfoType('arsenic');
             else setQuickInfoType(null);
@@ -173,6 +177,7 @@ const AppContent: React.FC = () => {
         setShowWhyModal(false);
         setShowSupportModal(false);
         setShowLegalModal(false);
+        setShowKeepsake(false);
         setQuickInfoType(null);
         window.history.pushState({ tab, modal: undefined }, '');
     };
@@ -183,6 +188,7 @@ const AppContent: React.FC = () => {
         if (modalName === 'why') setShowWhyModal(true);
         if (modalName === 'support') setShowSupportModal(true);
         if (modalName === 'legal') setShowLegalModal(true);
+        if (modalName === 'keepsake') setShowKeepsake(true);
         if (modalName === 'info_colic') setQuickInfoType('colic');
         if (modalName === 'info_arsenic') setQuickInfoType('arsenic');
         window.history.pushState({ tab: activeTab, modal: modalName }, '');
@@ -197,7 +203,7 @@ const AppContent: React.FC = () => {
         let sub: any;
         const initBackButton = async () => {
             sub = await CapacitorApp.addListener('backButton', () => {
-                if (showSettings || showManageSounds || showWhyModal || showSupportModal || showLegalModal || quickInfoType !== null) {
+                if (showSettings || showManageSounds || showWhyModal || showSupportModal || showLegalModal || showKeepsake || quickInfoType !== null || window.history.state?.toolId || window.history.state?.guideId) {
                     closeModal();
                 } else if (activeTab !== 'audio') {
                     navigateToTab('audio');
@@ -211,11 +217,12 @@ const AppContent: React.FC = () => {
         return () => {
             if (sub) sub.remove();
         };
-    }, [showSettings, showManageSounds, showWhyModal, showSupportModal, showLegalModal, quickInfoType, activeTab]);
+    }, [showSettings, showManageSounds, showWhyModal, showSupportModal, showLegalModal, showKeepsake, quickInfoType, activeTab]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.code === 'Space') {
+                if ((e.target as HTMLElement)?.closest('input, textarea, select, button, [contenteditable="true"]')) return;
                 e.preventDefault();
                 if (audio.isPlaying) handlePause();
                 else handlePlay();
@@ -233,20 +240,9 @@ const AppContent: React.FC = () => {
         return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
     }, []);
 
-    const requestWakeLock = async () => {
-        if ('wakeLock' in navigator) {
-            try { wakeLockRef.current = await navigator.wakeLock.request('screen'); } catch (err) { }
-        }
-    };
-    const releaseWakeLock = async () => {
-        if (wakeLockRef.current) {
-            try { await wakeLockRef.current.release(); wakeLockRef.current = null; } catch (err) { }
-        }
-    };
-    useEffect(() => { if (audio.isPlaying) requestWakeLock(); else releaseWakeLock(); }, [audio.isPlaying]);
 
     useEffect(() => {
-        if ('mediaSession' in navigator && audio.currentSound) {
+        if (Capacitor.getPlatform() !== 'android' && 'mediaSession' in navigator && audio.currentSound) {
             const soundLabel = t(audio.currentSound as any);
             if (audio.isPlaying) {
                 navigator.mediaSession.playbackState = 'playing';
@@ -277,17 +273,36 @@ const AppContent: React.FC = () => {
     }, [audio.isPlaying, audio.isPaused, audio.currentSound, t, handlePlay, handlePause, handleStop, handlePrevSound, handleNextSound]);
 
     useEffect(() => {
-        if (!audio.isPlaying || !audio.currentSound) return;
+        if (Capacitor.getPlatform() === 'android' || !audio.isPlaying || !audio.currentSound) return;
         const startedAt = Date.now();
         const sound = audio.currentSound;
-        return () => { logSession((Date.now() - startedAt) / 1000, sound); };
-    }, [audio.isPlaying, audio.currentSound, logSession]);
+        const babyId = activeBaby?.id;
+        return () => { logSession((Date.now() - startedAt) / 1000, sound, babyId, startedAt); };
+    }, [audio.isPlaying, audio.currentSound, activeBaby?.id, logSession]);
 
     useEffect(() => {
-        if (timer.remaining === null && audio.isPlaying && timer.isActive) {
+        if (Capacitor.getPlatform() === 'android') return;
+        if (audio.isPlaying) timer.start(false);
+        else timer.stop();
+    }, [audio.isPlaying]);
+
+    useEffect(() => {
+        if (audio.nativeState?.sound) timer.syncNative(audio.nativeState.remaining,audio.nativeState.playing);
+        else if (audio.nativeState) timer.stop();
+    },[audio.nativeState]);
+
+    useEffect(() => {
+        if (Capacitor.getPlatform() !== 'android' && timer.remaining === null && audio.isPlaying && timer.isActive) {
             handleStop(true);
         }
     }, [timer.remaining, audio.isPlaying, timer.isActive, handleStop]);
+
+    useEffect(() => {
+        if (Capacitor.getPlatform() !== 'android' || !audio.currentSound) return;
+        // Only send timer changes; Android keeps the deadline while the UI is suspended.
+        void audio.setSleepTimer(timer.isActive ? timer.remaining : null)
+            .catch(() => showNotification('No se pudo ajustar el apagado automático. Vuelve a intentarlo.'));
+    }, [timer.revision]);
 
 
 
@@ -318,7 +333,7 @@ const AppContent: React.FC = () => {
                         timerRemaining={timer.remaining}
                         onAdjustTimer={(delta) => { timer.adjust(delta); showNotification(`${t('timer')}: ${Math.max(10, timer.duration + delta)}m`); }}
                         isTimerActive={timer.isActive}
-                        onToggleTimerActive={timer.toggleActive}
+                        onToggleTimerActive={() => timer.toggleActive(audio.isPlaying)}
                         hapticsEnabled={true}
                     />
                 </div>
@@ -342,11 +357,19 @@ const AppContent: React.FC = () => {
 
             return (
                 <div className="flex-1 flex flex-col min-h-0 justify-between">
+                    <div className="px-6 flex items-center gap-3 mt-2 mb-1">
+                        {babies.length ? <label className="flex-1 flex items-center gap-2 text-xs text-orange-100/70">Nanas de
+                            <select aria-label="Bebé para estas nanas" value={activeBaby?.id ?? ''} onChange={event => setActiveBabyId(event.target.value)} className="bg-slate-900 rounded-lg px-2 py-1 max-w-[150px] text-orange-50">
+                                {babies.map(baby=><option key={baby.id} value={baby.id}>{baby.name}</option>)}
+                            </select></label> : <button onClick={() => openModal('settings')} className="flex-1 text-left text-xs text-orange-100/70">Guardar sus nanas · Crear perfil</button>}
+                        <button onClick={() => openModal('keepsake')} className="text-xs px-3 py-2 rounded-xl bg-orange-100/10 text-orange-100">Su recuerdo</button>
+                    </div>
+                    {preferencesUnavailable && <p role="alert" className="px-6 text-xs text-amber-200">No se pueden leer tus nanas elegidas. Se muestran las iniciales; tus preferencias guardadas se conservan.</p>}
                     <div className="shrink-0 flex items-center justify-between px-6 mb-1 mt-2">
                         <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider">{t('tab_sounds')}</h2>
                         <div className="flex items-center gap-2">
-                            <button onClick={() => openModal('legal')} className="p-1.5 rounded-full bg-slate-800/60 text-amber-500/70 border border-slate-700"><ShieldAlert size={14} /></button>
-                            <button onClick={() => openModal('manage')} className="p-1.5 rounded-full bg-slate-800/60 text-slate-400 border border-slate-700"><SlidersHorizontal size={14} /></button>
+                            <button aria-label="Información de uso" onClick={() => openModal('legal')} className="p-1.5 rounded-full bg-slate-800/60 text-amber-500/70 border border-slate-700"><ShieldAlert size={14} /></button>
+                            <button aria-label="Elegir y ordenar nanas" onClick={() => openModal('manage')} className="p-1.5 rounded-full bg-slate-800/60 text-slate-400 border border-slate-700"><SlidersHorizontal size={14} /></button>
                             <button onClick={() => openModal('why')} className="p-1.5 rounded-full bg-slate-800/60 text-slate-400 border border-slate-700 flex items-center gap-1.5 pr-3">
                                 <HelpCircle size={14} />
                                 <span className="text-[10px] font-bold">{t('why_works')}</span>
@@ -386,7 +409,7 @@ const AppContent: React.FC = () => {
             );
         }
         if (activeTab === 'story') return <StoryView onBack={closeModal} />;
-        if (activeTab === 'stats') return <StatsView onBack={() => navigateToTab('tools')} />;
+        if (activeTab === 'stats') return <StatsView onBack={() => navigateToTab('audio')} onOpenKeepsake={() => openModal('keepsake')} />;
         if (activeTab === 'tools') return <ToolsView onOpenSettings={() => openModal('settings')} />;
         if (activeTab === 'academy') return <AcademyView onOpenSettings={() => openModal('settings')} />;
         if (activeTab === 'discover') return <DiscoverView />;
@@ -412,6 +435,7 @@ const AppContent: React.FC = () => {
                 <LegalModal isOpen={showLegalModal} onClose={closeModal} />
                 <Toast message={toastMessage} isVisible={showToast} onHide={() => setShowToast(false)} />
                 <ManageSoundsModal isOpen={showManageSounds} onClose={closeModal} activeSoundIds={activeSoundIds} onToggleSound={toggleSoundVisibility} onReorderSounds={reorderSounds} />
+                {showKeepsake && <KeepsakeModal onClose={closeModal} onCreateProfile={() => { setShowKeepsake(false); window.history.replaceState({tab:activeTab,modal:'settings'},''); setShowSettings(true); }} />}
                 <div className="print:hidden"><Header onOpenSettings={() => openModal('settings')} onOpenSupport={() => openModal('support')} onOpenStats={() => navigateToTab('stats')} onGoToStory={() => navigateToTab('story')} isOffline={isOffline} /></div>
                 <main className={`flex-1 min-h-0 relative bg-slate-950 ${activeTab === 'audio' ? 'overflow-hidden flex flex-col' : 'overflow-y-auto scrollbar-hide'}`}>
                     <div className="absolute inset-0 pointer-events-none overflow-hidden print:hidden">{isPageVisible && <Visualizer isActive={audio.isPlaying} type="calm" />}</div>

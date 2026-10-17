@@ -57,6 +57,7 @@ export const SoundButton: React.FC<SoundButtonProps> = ({ sound, isActive, onCli
 
   return (
     <button
+      aria-pressed={isActive}
       onClick={(e) => {
         e.stopPropagation();
         onClick();

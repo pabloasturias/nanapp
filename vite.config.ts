@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
     base: './',
     optimizeDeps: { entries: ['index.html'] },
     server: {
+      watch: { ignored: ['**/android/**','**/dist/**','**/tmp/**','**/output/**'] },
       port: 5000,
       host: '0.0.0.0',
       allowedHosts: true as any,

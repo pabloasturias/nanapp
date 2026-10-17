@@ -31,4 +31,9 @@ NativeStorage.init().then(() => {
         <App />
       </React.StrictMode>
     );
+}).catch(() => {
+    root.render(<div role="alert" style={{ padding: 24, color: 'white', background: '#0B0F19' }}>
+        <h1>No hemos podido recuperar los datos</h1>
+        <p>La copia anterior se ha conservado. Cierra y vuelve a abrir Nanapp. No borres los datos ni reinstales la app.</p>
+    </div>);
 });
