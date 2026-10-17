@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+:focus-visible { outline: 2px solid #e5c69d; outline-offset: 3px; }
+button, select, input, summary { -webkit-tap-highlight-color: transparent; }
+.nana-volume { height: 32px; accent-color: #e5c69d; cursor: pointer; }
+.nana-library { overscroll-behavior: contain; scrollbar-width: thin; }
+.nana-library { scrollbar-color: #465064 transparent; }
+@media (max-width: 360px) { .nana-header .nana-slogan { display: none; } }
+@media (max-height: 700px) {
+    .nana-player { padding: 10px; }
+    .nana-player .nana-heading, .nana-player .nana-actions { margin-bottom: 8px; }
+    .nana-player .nana-volume-row { margin-top: 0; }
+    .nana-player .nana-volume-row button { height: 32px; }
+    .nana-context { padding-top: 8px; padding-bottom: 8px; }
+    .nana-player .nana-description { display: none; }
+    .nana-player .nana-emblem { width: 44px; height: 44px; }
+    .sound-tile { min-height: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 @theme {
   /* Override default slate to our deep midnight blue */
   --color-slate-950: #0B0F19;
@@ -16,6 +41,7 @@
 }
 
 :root {
+    color-scheme: dark;
     /* Midnight Lullaby Palette */
     --color-sleep-bg: #0B0F19; /* Deep Midnight Blue */
     --color-sleep-surface: rgba(18, 25, 43, 0.7); /* Slightly lighter midnight blue */

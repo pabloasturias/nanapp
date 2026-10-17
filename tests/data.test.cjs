@@ -42,12 +42,30 @@ const { keepsakeSvg } = loader()('services/keepsake.ts');
 const { postcardSvg } = loader()('services/keepsakePostcard.ts');
 const { babyZodiac, wrapKeepsakeText, KEEPSAKE_PHRASES } = loader()('services/keepsakeDetails.ts');
 const { imagePdf, prepareKeepsakePhoto } = loader()('services/keepsakeExport.ts');
+const { preferredSound, adjacentSound } = loader()('services/playbackChoice.ts');
 const { WHO_WEIGHT } = loader()('services/data/whoWeightOfficial.ts');
 const { readAudioLedger, mergeSoundSessions } = loader()('services/audioLedger.ts');
 const { WHO_DATA, getPercentiles } = loader()('services/data/whoGrowthData.ts');
 const { localInputDate, parseRecordDate } = loader()('services/recordDates.ts');
 const { parseGrowthEntry } = loader()('services/growthEntry.ts');
 const { retainDeletedRecords, restoreDeletedRecords, readDeletedRecords } = loader()('services/deletedRecords.ts');
+
+test('quick listening recovers a valid last nana and falls back to the chosen visible order', () => {
+    assert.equal(preferredSound('RAIN',['SHUSH','RAIN']),'RAIN');
+    assert.equal(preferredSound('RAIN',['SHUSH','WHITE_NOISE']),'SHUSH');
+    assert.equal(preferredSound('unknown',['not-a-sound','BROWN_NOISE']),'BROWN_NOISE');
+    assert.equal(preferredSound(null,[]),'WHITE_NOISE');
+});
+
+test('next and previous follow the customized library and wrap without choosing hidden sounds', () => {
+    const chosen=['SHUSH','RAIN','WHITE_NOISE'];
+    assert.equal(adjacentSound('SHUSH',chosen,1),'RAIN');
+    assert.equal(adjacentSound('SHUSH',chosen,-1),'WHITE_NOISE');
+    assert.equal(adjacentSound('WHITE_NOISE',chosen,1),'SHUSH');
+    assert.equal(adjacentSound('FOREST',chosen,1),'SHUSH');
+    assert.equal(adjacentSound('FOREST',chosen,-1),'WHITE_NOISE');
+    assert.equal(adjacentSound('RAIN',['RAIN'],1),'RAIN');
+});
 
 test('decorative zodiac follows local birthdays, including leap day and year boundaries', () => {
     const boundaries=[[1,20,'Acuario'],[2,19,'Piscis'],[3,21,'Aries'],[4,20,'Tauro'],[5,21,'Géminis'],[6,21,'Cáncer'],[7,23,'Leo'],[8,23,'Virgo'],[9,23,'Libra'],[10,23,'Escorpio'],[11,22,'Sagitario'],[12,22,'Capricornio']];

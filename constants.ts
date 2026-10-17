@@ -7,7 +7,7 @@ export const SOUNDS: SoundOption[] = [
     id: SoundType.WHITE_NOISE,
     label: 'Ruido Blanco',
     Icon: Volume2,
-    description: 'Bloquea frecuencias agudas'
+    description: 'Un fondo continuo, suave y uniforme'
   },
   {
     id: SoundType.WAVES,
@@ -19,19 +19,19 @@ export const SOUNDS: SoundOption[] = [
     id: SoundType.BROWN_NOISE,
     label: 'Ruido Marrón',
     Icon: Speaker,
-    description: 'Profundo y grave, anti-cólicos'
+    description: 'Un sonido envolvente, profundo y grave'
   },
   {
     id: SoundType.HEARTBEAT,
     label: 'Útero Materno',
     Icon: Heart,
-    description: 'Simula el vientre materno'
+    description: 'Un latido lento y repetitivo'
   },
   {
     id: SoundType.SHUSH,
     label: 'Shhh Rítmico',
     Icon: ShushIcon,
-    description: 'Tranquiliza el llanto activo'
+    description: 'Un susurro que se repite con suavidad'
   },
   {
     id: SoundType.RAIN,

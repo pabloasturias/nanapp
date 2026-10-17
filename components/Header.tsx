@@ -15,35 +15,35 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSettings, onOpenSupport, o
     const { t } = useLanguage();
 
     return (
-        <header className="shrink-0 w-full flex items-center justify-between mb-0 p-4 pt-[max(1rem,env(safe-area-inset-top))] bg-slate-900/60 backdrop-blur-md border-b border-white/5 rounded-b-[2.5rem] shadow-lg">
+        <header className="nana-header shrink-0 w-full flex items-center justify-between gap-2 px-4 pb-3 pt-[max(.75rem,env(safe-area-inset-top))] border-b border-white/[0.05]">
             <button
                 onClick={onGoToStory}
-                className="flex items-center gap-3 group text-left"
+                aria-label="La historia de Nanapp" className="flex items-center gap-2.5 group text-left min-w-0 rounded-xl"
             >
                 <div className="relative group-hover:scale-105 transition-transform duration-300">
-                    <div className="w-11 h-11 rounded-xl shadow-[0_0_15px_rgba(253,186,116,0.15)] border border-amber-200/20 bg-[#12192b] flex items-center justify-center overflow-hidden">
+                    <div className="w-9 h-9 rounded-xl border border-amber-200/15 bg-[#12192b] flex items-center justify-center overflow-hidden">
                         <img src="/app_logo.png" alt="nanapp logo" className="w-full h-full object-cover transform scale-110" />
                     </div>
                 </div>
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-orange-50 leading-none mb-1 font-['Outfit']">
+                    <h1 className="text-[22px] font-medium tracking-tight text-orange-50 leading-none mb-1 font-['Outfit']">
                         nanapp
                     </h1>
                     <div className="flex items-center gap-2">
-                        <p className="text-[10px] text-orange-200/70 font-medium tracking-widest uppercase opacity-90 group-hover:text-orange-100 transition-colors">{t('app_slogan')}</p>
+                        <p className="nana-slogan text-[8px] text-orange-200/60 tracking-widest uppercase">{t('app_slogan')}</p>
                         {isOffline && <WifiOff size={10} className="text-red-400" />}
                     </div>
                 </div>
             </button>
 
-            <div className="flex items-center gap-2">
-                <button onClick={onOpenStats} aria-label="Estadísticas" className="p-2 rounded-full bg-slate-950/50 text-orange-100/70 hover:text-white transition-colors border border-orange-100/5 hover:bg-slate-800">
+            <div className="flex items-center shrink-0 gap-0.5">
+                <button onClick={onOpenStats} aria-label="Estadísticas" className="w-11 h-11 grid place-items-center rounded-full text-orange-100/70 hover:text-white transition-colors hover:bg-slate-800">
                     <BarChart2 size={18} />
                 </button>
-                <button onClick={onOpenSupport} aria-label="Apoyar Nanapp" className="p-2 rounded-full bg-slate-950/50 text-orange-100/70 hover:text-white transition-colors border border-orange-100/5 hover:bg-slate-800">
+                <button onClick={onOpenSupport} aria-label="Apoyar Nanapp" className="w-11 h-11 grid place-items-center rounded-full text-orange-100/70 hover:text-white transition-colors hover:bg-slate-800">
                     <Heart size={18} />
                 </button>
-                <button onClick={onOpenSettings} aria-label={t('settings_title')} className="p-2 rounded-full bg-slate-950/50 text-orange-100/70 hover:text-white transition-colors border border-orange-100/5 hover:bg-slate-800">
+                <button onClick={onOpenSettings} aria-label={t('settings_title')} className="w-11 h-11 grid place-items-center rounded-full text-orange-100/70 hover:text-white transition-colors hover:bg-slate-800">
                     <Settings size={18} />
                 </button>
             </div>

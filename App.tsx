@@ -1,12 +1,10 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useCallback } from 'react';
+import { motion, MotionConfig } from 'framer-motion';
 import { SoundButton } from './components/SoundButton';
 import { ManageSoundsModal } from './components/ManageSoundsModal';
 import { Controls } from './components/Controls';
 import { Visualizer } from './components/Visualizer';
 import { DiscoverView } from './components/DiscoverView';
-import { ProductsView } from './components/ProductsView';
-import { SleepView } from './components/SleepView';
 import { StoryView } from './components/StoryView';
 import { SettingsModal } from './components/SettingsModal';
 import { StatsView } from './components/StatsView';
@@ -21,20 +19,20 @@ import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
-import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App as CapacitorApp } from '@capacitor/app';
 import { SplashScreen as NativeSplashScreen } from '@capacitor/splash-screen';
 import { Capacitor } from '@capacitor/core';
 import { SOUNDS } from './constants';
 import { SoundType } from './types';
-import { HelpCircle, SlidersHorizontal, ShieldAlert } from 'lucide-react';
+import { HelpCircle, SlidersHorizontal, ShieldCheck, Heart } from 'lucide-react';
 import { LanguageProvider, useLanguage } from './services/LanguageContext';
 import { useAudioEngine } from './services/hooks/useAudioEngine';
 import { useTimer } from './services/hooks/useTimer';
 import { useStatistics } from './services/hooks/useStatistics';
 import { useSoundPreferences } from './services/hooks/useSoundPreferences';
 import { NativeStorage } from './services/StorageService';
-import { SplashScreen } from './components/SplashScreen';
+import { preferredSound, adjacentSound } from './services/playbackChoice';
+import { CompactPlayer } from './components/CompactPlayer';
 import { useBaby } from './services/BabyContext';
 import { KeepsakeModal } from './components/KeepsakeModal';
 
@@ -43,13 +41,6 @@ const AppContent: React.FC = () => {
     const { activeBaby, babies, setActiveBabyId } = useBaby();
     const [toastMessage, setToastMessage] = useState('');
     const [showToast, setShowToast] = useState(false);
-    const [isAppReady, setIsAppReady] = useState(false);
-    const [showSplash, setShowSplash] = useState(true);
-
-    const handleSplashComplete = () => {
-        setShowSplash(false);
-        setIsAppReady(true);
-    };
 
     const showNotification = (msg: string) => {
         setToastMessage(msg);
@@ -89,6 +80,7 @@ const AppContent: React.FC = () => {
     const timer = useTimer(parseInt(NativeStorage.getItem('dw_duration') || '40', 10));
     const { logSession } = useStatistics();
     const { activeSoundIds, toggleSoundVisibility, reorderSounds, preferencesUnavailable } = useSoundPreferences();
+    const selectedSound = SOUNDS.find(sound => sound.id === (audio.currentSound ?? preferredSound(NativeStorage.getItem('dw_sound'),activeSoundIds))) ?? SOUNDS[0];
 
 
 
@@ -110,34 +102,35 @@ const AppContent: React.FC = () => {
     const handleSoundSelect = useCallback((soundId: SoundType) => {
         if (audio.currentSound === soundId && audio.isPlaying) {
             handlePause();
+        } else if (audio.currentSound === soundId && audio.isPaused) {
+            audio.play(soundId, timer.isActive ? timer.remaining ?? timer.duration * 60 : null);
+            timer.start(false);
         } else {
             audio.play(soundId, timer.isActive ? timer.duration * 60 : null);
             timer.start(true);
         }
-    }, [audio.currentSound, audio.isPlaying, audio.play, timer.start, timer.isActive, timer.duration, handlePause]);
+    }, [audio.currentSound, audio.isPlaying, audio.isPaused, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handlePause]);
 
     const handlePlay = useCallback(() => {
         if (audio.currentSound) {
             audio.play(audio.currentSound, timer.isActive ? timer.remaining ?? timer.duration * 60 : null);
             timer.start(false);
         } else {
-            handleSoundSelect(SOUNDS[0].id);
+            handleSoundSelect(preferredSound(NativeStorage.getItem('dw_sound'),activeSoundIds));
         }
-    }, [audio.currentSound, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handleSoundSelect]);
+    }, [audio.currentSound, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handleSoundSelect, activeSoundIds]);
 
     const handleNextSound = useCallback(() => {
         if (!audio.currentSound) return;
-        const currentIndex = SOUNDS.findIndex(s => s.id === audio.currentSound);
-        const nextIndex = (currentIndex + 1) % SOUNDS.length;
-        handleSoundSelect(SOUNDS[nextIndex].id);
-    }, [audio.currentSound, handleSoundSelect]);
+        const next=adjacentSound(audio.currentSound,activeSoundIds,1);
+        if(next!==audio.currentSound)handleSoundSelect(next);
+    }, [audio.currentSound, handleSoundSelect,activeSoundIds]);
 
     const handlePrevSound = useCallback(() => {
         if (!audio.currentSound) return;
-        const currentIndex = SOUNDS.findIndex(s => s.id === audio.currentSound);
-        const prevIndex = (currentIndex - 1 + SOUNDS.length) % SOUNDS.length;
-        handleSoundSelect(SOUNDS[prevIndex].id);
-    }, [audio.currentSound, handleSoundSelect]);
+        const previous=adjacentSound(audio.currentSound,activeSoundIds,-1);
+        if(previous!==audio.currentSound)handleSoundSelect(previous);
+    }, [audio.currentSound, handleSoundSelect,activeSoundIds]);
 
     const [showSettings, setShowSettings] = useState(false);
     const [showManageSounds, setShowManageSounds] = useState(false);
@@ -234,10 +227,16 @@ const AppContent: React.FC = () => {
 
     useEffect(() => {
         const handleVisibilityChange = () => setIsPageVisible(!document.hidden);
+        const handleOnline = () => setIsOffline(false);
+        const handleOffline = () => setIsOffline(true);
         document.addEventListener('visibilitychange', handleVisibilityChange);
-        window.addEventListener('online', () => setIsOffline(false));
-        window.addEventListener('offline', () => setIsOffline(true));
-        return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('online', handleOnline);
+        window.addEventListener('offline', handleOffline);
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('online', handleOnline);
+            window.removeEventListener('offline', handleOffline);
+        };
     }, []);
 
 
@@ -307,106 +306,36 @@ const AppContent: React.FC = () => {
 
 
     const renderContent = () => {
-        const playerControls = (
-            <div className="w-full">
-                <div className="shrink-0 h-6 flex items-center justify-center mb-1">
-                    {audio.isPlaying && (
-                        <div className="flex items-center gap-2">
-                            {audio.isWarmthActive && <span className="w-1.5 h-1.5 rounded-full bg-orange-400" title="Warmth On"></span>}
-                            <p className="text-orange-100/80 text-xs font-bold uppercase animate-pulse tracking-widest">
-                                {t('playing')} · {audio.currentSound ? t(audio.currentSound as any) : ''}
-                            </p>
-                        </div>
-                    )}
-                    {!audio.isPlaying && audio.isPaused && (
-                        <p className="text-orange-200/50 text-xs font-bold uppercase tracking-widest">{t('paused')}</p>
-                    )}
-                </div>
-                <div className="shrink-0 px-2 pb-2" onClick={(e) => e.stopPropagation()}>
-                    <Controls
-                        isPlaying={audio.isPlaying}
-                        isPaused={audio.isPaused}
-                        onPlay={handlePlay}
-                        onPause={handlePause}
-                        onStop={() => handleStop(false)}
-                        timerDuration={timer.duration}
-                        timerRemaining={timer.remaining}
-                        onAdjustTimer={(delta) => { timer.adjust(delta); showNotification(`${t('timer')}: ${Math.max(10, timer.duration + delta)}m`); }}
-                        isTimerActive={timer.isActive}
-                        onToggleTimerActive={() => timer.toggleActive(audio.isPlaying)}
-                        hapticsEnabled={true}
-                    />
-                </div>
-            </div>
-        );
-
         if (activeTab === 'audio') {
-            const count = activeSoundIds.length;
-            // Since the maximum number of active sounds is 8, a 2-column layout (grid-cols-2)
-            // is always optimal, resulting in 1 to 4 rows.
-            const colsClass = 'grid-cols-2';
-            let cardSize: 'lg' | 'md' | 'sm' = 'lg';
-            
-            if (count <= 4) {
-                cardSize = 'lg';
-            } else if (count <= 6) {
-                cardSize = 'md';
-            } else {
-                cardSize = 'sm';
-            }
-
-            return (
-                <div className="flex-1 flex flex-col min-h-0 justify-between">
-                    <div className="px-6 flex items-center gap-3 mt-2 mb-1">
-                        {babies.length ? <label className="flex-1 flex items-center gap-2 text-xs text-orange-100/70">Nanas de
-                            <select aria-label="Bebé para estas nanas" value={activeBaby?.id ?? ''} onChange={event => setActiveBabyId(event.target.value)} className="bg-slate-900 rounded-lg px-2 py-1 max-w-[150px] text-orange-50">
-                                {babies.map(baby=><option key={baby.id} value={baby.id}>{baby.name}</option>)}
-                            </select></label> : <button onClick={() => openModal('settings')} className="flex-1 text-left text-xs text-orange-100/70">Guardar sus nanas · Crear perfil</button>}
-                        <button onClick={() => openModal('keepsake')} className="text-xs px-3 py-2 rounded-xl bg-orange-100/10 text-orange-100">Su recuerdo</button>
-                    </div>
-                    {preferencesUnavailable && <p role="alert" className="px-6 text-xs text-amber-200">No se pueden leer tus nanas elegidas. Se muestran las iniciales; tus preferencias guardadas se conservan.</p>}
-                    <div className="shrink-0 flex items-center justify-between px-6 mb-1 mt-2">
-                        <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider">{t('tab_sounds')}</h2>
-                        <div className="flex items-center gap-2">
-                            <button aria-label="Información de uso" onClick={() => openModal('legal')} className="p-1.5 rounded-full bg-slate-800/60 text-amber-500/70 border border-slate-700"><ShieldAlert size={14} /></button>
-                            <button aria-label="Elegir y ordenar nanas" onClick={() => openModal('manage')} className="p-1.5 rounded-full bg-slate-800/60 text-slate-400 border border-slate-700"><SlidersHorizontal size={14} /></button>
-                            <button onClick={() => openModal('why')} className="p-1.5 rounded-full bg-slate-800/60 text-slate-400 border border-slate-700 flex items-center gap-1.5 pr-3">
-                                <HelpCircle size={14} />
-                                <span className="text-[10px] font-bold">{t('why_works')}</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className={`flex-grow min-h-0 grid ${colsClass} auto-rows-fr gap-2 mb-2 px-6`}>
-                        {activeSoundIds.length === 0 ? (
-                            <div className="col-span-2 flex flex-col items-center justify-center py-12 text-center bg-slate-900/25 border border-white/5 border-dashed rounded-3xl h-full">
-                                <p className="text-slate-500 font-bold text-xs mb-2">{t('no_active_sounds')}</p>
-                                <button 
-                                    onClick={() => openModal('manage')} 
-                                    className="text-[10px] font-black uppercase text-orange-400 hover:underline"
-                                >
-                                    {t('manage_sounds_btn')}
-                                </button>
-                            </div>
-                        ) : (
-                            activeSoundIds.map(id => {
-                                const sound = SOUNDS.find(s => s.id === id);
-                                if (!sound) return null;
-                                return (
-                                    <SoundButton 
-                                        key={sound.id} 
-                                        sound={sound} 
-                                        isActive={audio.currentSound === sound.id} 
-                                        onClick={() => handleSoundSelect(sound.id)}
-                                        size={cardSize}
-                                    />
-                                );
-                            })
-                        )}
-                    </div>
-                    {playerControls}
+            return <div className="flex-1 flex flex-col min-h-0 px-4 sm:px-6">
+                <div className="nana-context shrink-0 flex items-center gap-3 py-3">
+                    {babies.length ? <label className="flex-1 min-w-0 flex items-center gap-2 text-xs text-slate-400">Nanas de
+                        <select aria-label="Bebé para estas nanas" value={activeBaby?.id ?? ''} onChange={event=>setActiveBabyId(event.target.value)} className="bg-transparent text-orange-50 text-sm py-2 min-w-0 max-w-[170px] rounded-lg">
+                            {babies.map(baby=><option key={baby.id} value={baby.id} className="bg-slate-900">{baby.name}</option>)}
+                        </select>
+                    </label> : <button type="button" onClick={()=>openModal('settings')} className="flex-1 text-left py-2 text-xs text-slate-400">Personaliza sus nanas · Crear perfil</button>}
+                    <button type="button" onClick={()=>openModal('keepsake')} className="flex items-center gap-1.5 text-xs py-2 text-orange-100/80"><Heart size={14}/>Su recuerdo</button>
                 </div>
-            );
+                <div className="shrink-0">
+                    <Controls sound={selectedSound} isPlaying={audio.isPlaying} isPaused={audio.isPaused} onPlay={handlePlay} onPause={handlePause} onStop={()=>handleStop(false)}
+                        timerDuration={timer.duration} timerRemaining={timer.remaining} onAdjustTimer={delta=>timer.adjust(delta)} isTimerActive={timer.isActive} onToggleTimerActive={()=>timer.toggleActive(audio.isPlaying)}
+                        volume={audio.volume} isMuted={audio.isMuted} onVolumeChange={audio.setVolume} onToggleMute={audio.toggleMute}/>
+                </div>
+                <div className="flex-1 min-h-0 overflow-y-auto mt-4 pb-4 nana-library">
+                    {preferencesUnavailable && <p role="alert" className="text-xs text-amber-200 mb-3">No se pueden leer tus nanas elegidas. Se muestran las iniciales; tus preferencias guardadas se conservan.</p>}
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                        <div><h3 className="text-sm font-medium text-slate-200">Tus nanas</h3><p className="text-[11px] text-slate-500 mt-0.5">Elige un sonido para escuchar</p></div>
+                        <button type="button" aria-label="Elegir y ordenar nanas" onClick={()=>openModal('manage')} className="flex items-center gap-2 min-h-11 px-3 rounded-xl border border-white/10 text-xs text-slate-300 hover:bg-white/5"><SlidersHorizontal size={15}/>Personalizar</button>
+                    </div>
+                    {activeSoundIds.length ? <div className="grid grid-cols-2 gap-2.5">
+                        {activeSoundIds.map(id=>{const sound=SOUNDS.find(sound=>sound.id===id);return sound ? <SoundButton key={id} sound={sound} isActive={selectedSound.id===id} isPlaying={audio.isPlaying && audio.currentSound===id} onClick={()=>handleSoundSelect(sound.id)}/> : null;})}
+                    </div> : <button type="button" onClick={()=>openModal('manage')} className="w-full p-6 rounded-2xl border border-dashed border-white/15 text-sm text-orange-100">Elegir mis nanas</button>}
+                    <div className="flex items-center justify-center flex-wrap gap-x-5 gap-y-1 pt-4">
+                        <button type="button" aria-label="Información de uso" onClick={()=>openModal('legal')} className="flex items-center gap-1.5 text-[11px] text-slate-400 py-3"><ShieldCheck size={13}/>Uso y cuidados</button>
+                        <button type="button" onClick={()=>openModal('why')} className="flex items-center gap-1.5 text-[11px] text-slate-400 py-3"><HelpCircle size={13}/>{t('why_works')}</button>
+                    </div>
+                </div>
+            </div>;
         }
         if (activeTab === 'story') return <StoryView onBack={closeModal} />;
         if (activeTab === 'stats') return <StatsView onBack={() => navigateToTab('audio')} onOpenKeepsake={() => openModal('keepsake')} />;
@@ -418,12 +347,12 @@ const AppContent: React.FC = () => {
 
     return (
         <div className="fixed inset-0 bg-slate-950 overflow-hidden flex flex-col items-center justify-center">
-            {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
             
             <motion.div 
                 initial={{ opacity: 0 }}
-                animate={{ opacity: isAppReady && !showSplash ? 1 : 0 }}
-                transition={{ duration: 0.8 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.25 }}
+                style={{'--nanapp-player-space': activeTab!=='audio' && audio.currentSound && (audio.isPlaying || audio.isPaused) ? '76px' : '0px'} as React.CSSProperties}
                 className="relative h-full w-full md:max-w-2xl flex flex-col bg-slate-950 shadow-2xl overflow-hidden" 
             >
                 <audio id="silent-audio" loop preload="auto" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" />
@@ -441,6 +370,7 @@ const AppContent: React.FC = () => {
                     <div className="absolute inset-0 pointer-events-none overflow-hidden print:hidden">{isPageVisible && <Visualizer isActive={audio.isPlaying} type="calm" />}</div>
                     <div className={`relative z-10 w-full max-w-lg mx-auto ${activeTab === 'audio' ? 'flex-1 flex flex-col min-h-0' : 'pb-12'}`}>{renderContent()}</div>
                 </main>
+                {activeTab!=='audio' && audio.currentSound && (audio.isPlaying || audio.isPaused) && <CompactPlayer sound={audio.currentSound} playing={audio.isPlaying} remaining={timer.isActive?timer.remaining:null} onOpen={()=>navigateToTab('audio')} onToggle={audio.isPlaying?handlePause:handlePlay} onStop={()=>handleStop(false)}/>}
                 <div className="print:hidden"><BottomNav activeTab={activeTab === 'story' ? 'audio' : activeTab === 'stats' ? 'tools' : (activeTab as any)} setActiveTab={navigateToTab as any} /></div>
             </motion.div>
         </div>
@@ -452,13 +382,13 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 
 const App: React.FC = () => {
     return (
-        <ErrorBoundary fallbackTitle="Error de Aplicación">
+        <MotionConfig reducedMotion="user"><ErrorBoundary fallbackTitle="Error de Aplicación">
             <LanguageProvider>
                 <BabyProvider>
                     <AppContent />
                 </BabyProvider>
             </LanguageProvider>
-        </ErrorBoundary>
+        </ErrorBoundary></MotionConfig>
     );
 }
 

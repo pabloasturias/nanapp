@@ -1,150 +1,55 @@
-
 import React from 'react';
-import { Play, Pause, Square, Plus, Minus, Clock } from 'lucide-react';
-import { useLanguage } from '../services/LanguageContext';
+import { Play, Pause, Square, Plus, Minus, Clock, Volume2, VolumeX } from 'lucide-react';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import type { SoundOption } from '../types';
+import { useLanguage } from '../services/LanguageContext';
 
 interface ControlsProps {
-  isPlaying: boolean;
-  isPaused: boolean; 
-  onPlay: () => void;
-  onPause: () => void;
-  onStop: () => void;
-  
-  timerDuration: number; 
-  timerRemaining: number | null;
-  onAdjustTimer: (delta: number) => void;
-  isTimerActive: boolean; 
-  onToggleTimerActive: () => void;
-  hapticsEnabled: boolean;
+    sound: SoundOption;
+    isPlaying: boolean; isPaused: boolean;
+    onPlay: () => void; onPause: () => void; onStop: () => void;
+    timerDuration: number; timerRemaining: number | null;
+    onAdjustTimer: (delta: number) => void;
+    isTimerActive: boolean; onToggleTimerActive: () => void;
+    volume: number; isMuted: boolean;
+    onVolumeChange: (value: number) => void; onToggleMute: () => void;
 }
 
-export const Controls: React.FC<ControlsProps> = ({
-  isPlaying,
-  isPaused,
-  onPlay,
-  onPause,
-  onStop,
-  timerDuration,
-  timerRemaining,
-  onAdjustTimer,
-  isTimerActive,
-  onToggleTimerActive,
-  hapticsEnabled
-}) => {
-  const { t } = useLanguage();
-  
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${s < 10 ? '0' : ''}${s}`;
-  };
-
-  const triggerHaptic = async (style: ImpactStyle = ImpactStyle.Light) => {
-    if (hapticsEnabled) {
-      try {
-        await Haptics.impact({ style });
-      } catch (e) {
-        if (navigator.vibrate) navigator.vibrate(style === ImpactStyle.Heavy ? 20 : 10);
-      }
-    }
-  };
-
-  const isCountingDown = isTimerActive && timerRemaining !== null && (isPlaying || isPaused);
-
-  const handleMainAction = () => {
-      triggerHaptic(ImpactStyle.Heavy);
-      if (isPlaying) {
-          onPause();
-      } else {
-          onPlay();
-      }
-  };
-
-  return (
-    <div className="flex flex-col gap-4 w-full bg-slate-900/40 backdrop-blur-3xl p-5 rounded-[3rem] border border-white/5 shadow-2xl relative overflow-hidden">
-      
-      {/* Background Decorative Gradient */}
-      <div className="absolute -left-10 -bottom-10 w-40 h-40 bg-orange-500/10 blur-[80px] pointer-events-none" />
-
-      {/* TIMER SECTION */}
-      <div className="flex items-center justify-between bg-slate-950/40 rounded-[2rem] p-2 px-5 border border-white/5">
-         <div className="flex items-center gap-2 text-slate-500">
-             <Clock size={16} />
-             <span className="text-[11px] font-black uppercase tracking-tighter">{t('timer')}</span>
-         </div>
-
-         <div className="flex items-center gap-4">
-             <button 
-                aria-label="Reducir temporizador cinco minutos"
-                onClick={() => { triggerHaptic(ImpactStyle.Light); onAdjustTimer(-5); }}
-                disabled={timerDuration <= 10}
-                className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 text-slate-400 disabled:opacity-20 transition-all hover:bg-slate-700"
-             >
-                <Minus size={16} />
-             </button>
-
-             <button 
-                aria-label={isTimerActive ? 'Desactivar temporizador' : 'Activar temporizador'}
-                aria-pressed={isTimerActive}
-                onClick={() => { onToggleTimerActive(); triggerHaptic(); }}
-                className={`flex flex-col items-center justify-center min-w-[70px] transition-all duration-500 ${isTimerActive ? 'scale-110' : 'opacity-40'}`}
-             >
-                <span className={`font-mono text-xl font-bold leading-none ${isCountingDown ? 'text-orange-400' : 'text-white'}`}>
-                    {!isTimerActive ? 'Sin límite' : isCountingDown ? formatTime(timerRemaining!) : `${timerDuration}m`}
-                </span>
-                {isCountingDown && (
-                  <div className="flex gap-0.5 mt-1">
-                    {[1, 2, 3].map(i => (
-                      <div key={i} className="w-0.5 h-0.5 rounded-full bg-orange-500 animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />
-                    ))}
-                  </div>
-                )}
-             </button>
-
-             <button 
-                aria-label="Ampliar temporizador cinco minutos"
-                onClick={() => { triggerHaptic(ImpactStyle.Light); onAdjustTimer(5); }}
-                className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 text-slate-400 transition-all hover:bg-slate-700"
-             >
-                <Plus size={16} />
-             </button>
-         </div>
-      </div>
-
-      {/* MAIN ACTIONS */}
-      <div className="flex gap-3 h-20">
-          <button
-            onClick={handleMainAction}
-            className={`flex-1 flex items-center justify-center gap-4 h-full rounded-[2.2rem] border transition-all duration-500 active:scale-95 relative overflow-hidden group
-                ${isPlaying 
-                    ? 'bg-orange-500 border-orange-400 text-slate-950 shadow-[0_15px_40px_rgba(249,115,22,0.3)]' 
-                    : 'bg-white border-white text-slate-950 shadow-xl'}`}
-          >
-              {/* Shine effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] pointer-events-none" />
-
-              <div className={`p-3 rounded-full transition-all duration-500 ${isPlaying ? 'bg-slate-950/10' : 'bg-slate-900/5'}`}>
-                {isPlaying ? (
-                    <Pause size={28} fill="currentColor" />
-                ) : (
-                    <Play size={28} fill="currentColor" className="ml-1" />
-                )}
-              </div>
-              
-              <span className="text-sm font-black uppercase tracking-widest">
-                {isPlaying ? t('pause') : (isPaused ? t('start') : t('start'))}
-              </span>
-          </button>
-
-          <button
-            onClick={() => { onStop(); triggerHaptic(); }}
-            className="w-20 flex flex-col items-center justify-center gap-1 h-full rounded-[2.2rem] bg-slate-800/40 border border-white/5 text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-all active:scale-95 group"
-          >
-              <Square size={20} fill="currentColor" className="group-hover:scale-110 transition-transform" />
-              <span className="text-[9px] font-black uppercase tracking-tighter">{t('finish')}</span>
-          </button>
-      </div>
-    </div>
-  );
+export const Controls: React.FC<ControlsProps> = props => {
+    const { t } = useLanguage();
+    const Icon = props.sound.Icon;
+    const counting = props.isTimerActive && props.timerRemaining !== null && (props.isPlaying || props.isPaused);
+    const seconds = Math.max(0, Math.ceil(props.timerRemaining ?? 0));
+    const time = counting ? `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}` : `${props.timerDuration} min`;
+    const action = props.isPlaying ? 'Pausar nana' : props.isPaused ? 'Continuar nana' : 'Escuchar nana';
+    const haptic = () => { void Haptics.impact({style:ImpactStyle.Light}).catch(()=>{}); };
+    return <section aria-label="Reproductor de nanas" className="nana-player rounded-[26px] border border-orange-100/15 bg-gradient-to-br from-[#202a3c] via-[#171f30] to-[#121a29] p-4 shadow-[0_12px_36px_-20px_rgba(0,0,0,0.7)]">
+        <div className="nana-heading flex items-center gap-3 mb-3">
+            <div aria-hidden="true" className="nana-emblem shrink-0 w-14 h-14 rounded-full grid place-items-center bg-orange-100/[0.08] text-orange-200 border border-orange-200/20"><Icon size={26} strokeWidth={1.4}/></div>
+            <div className="min-w-0 flex-1"><p className="text-[10px] tracking-[0.16em] uppercase text-orange-100/65 mb-1">{props.isPlaying ? 'Vuestro momento de calma' : props.isPaused ? 'A vuestro ritmo' : 'Un ratito juntos'}</p>
+                <h2 className="text-[23px] leading-tight font-medium text-orange-50 break-words">{t(props.sound.id as any)}</h2>
+                <p className="nana-description text-xs text-slate-400 mt-1">{props.isPlaying ? 'Sonando' : props.isPaused ? 'En pausa · continúa cuando quieras' : props.sound.description}</p>
+            </div>
+        </div>
+        <div className="nana-actions flex items-stretch gap-2 mb-3">
+            <button type="button" aria-label={action} onClick={()=>{haptic();props.isPlaying ? props.onPause() : props.onPlay();}}
+                className="min-h-12 flex-1 rounded-2xl bg-[#f4dfbf] text-slate-950 flex items-center justify-center gap-3 text-sm font-semibold transition-colors hover:bg-orange-100 active:bg-orange-200">
+                {props.isPlaying ? <Pause size={20} fill="currentColor"/> : <Play size={20} fill="currentColor"/>}{action}
+            </button>
+            <button type="button" aria-label="Finalizar nana" disabled={!props.isPlaying && !props.isPaused} onClick={()=>{haptic();props.onStop();}}
+                className="w-12 min-h-12 shrink-0 grid place-items-center rounded-2xl border border-white/10 text-slate-300 hover:bg-white/5 disabled:opacity-25"><Square size={17}/></button>
+        </div>
+        <div className="flex items-center gap-1 rounded-2xl bg-slate-950/30 border border-white/5 p-1">
+            <Clock aria-hidden="true" size={15} className="text-orange-100/60 shrink-0 ml-2"/>
+            <span className="text-[11px] text-slate-400 flex-1 leading-tight ml-1">{props.isTimerActive ? 'Se apaga en' : 'Sin apagado'}</span>
+            <button type="button" aria-label="Reducir temporizador cinco minutos" disabled={!props.isTimerActive || props.timerDuration<=10} onClick={()=>props.onAdjustTimer(-5)} className="w-10 h-10 grid place-items-center rounded-xl text-slate-300 hover:bg-white/5 disabled:opacity-25"><Minus size={15}/></button>
+            <button type="button" aria-label={props.isTimerActive ? 'Desactivar temporizador' : 'Activar temporizador'} aria-pressed={props.isTimerActive} onClick={props.onToggleTimerActive} className="min-h-10 min-w-16 px-1 text-sm tabular-nums text-orange-100 font-medium rounded-xl hover:bg-white/5">{props.isTimerActive ? time : 'Sin límite'}</button>
+            <button type="button" aria-label="Ampliar temporizador cinco minutos" disabled={!props.isTimerActive} onClick={()=>props.onAdjustTimer(5)} className="w-10 h-10 grid place-items-center rounded-xl text-slate-300 hover:bg-white/5 disabled:opacity-25"><Plus size={15}/></button>
+        </div>
+        <div className="nana-volume-row flex items-center gap-2 mt-2">
+            <button type="button" aria-label={props.isMuted ? 'Activar sonido' : 'Silenciar sonido'} aria-pressed={props.isMuted} onClick={props.onToggleMute} className="grid place-items-center w-10 h-9 shrink-0 rounded-xl text-slate-400 hover:bg-white/5">{props.isMuted || props.volume===0 ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button>
+            <input aria-label="Volumen de la nana" aria-valuetext={props.isMuted ? 'Silenciado' : `${Math.round(props.volume*100)} %`} type="range" min="0" max="1" step="0.01" value={props.volume} onChange={event=>{props.onVolumeChange(Number(event.target.value));if(props.isMuted)props.onToggleMute();}} className="nana-volume flex-1 min-w-0"/>
+            <span className="text-[11px] tabular-nums text-slate-400 w-9 text-right">{props.isMuted ? '—' : `${Math.round(props.volume*100)} %`}</span>
+        </div>
+    </section>;
 };

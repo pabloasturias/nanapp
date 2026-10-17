@@ -8,6 +8,7 @@ Las nanas y el ruido blanco son la función principal. Los registros familiares 
 ## Funciones de desarrollo
 
 - Reproducción y temporizador nativos; historial de escucha por bebé con puntos de guardado periódicos y recuperación de registros pendientes.
+- Inicio de escucha refinado: última nana visible preparada sin reproducirse sola, volumen accesible, biblioteca desplazable y reproductor compacto al navegar por otras secciones. Se respeta la preferencia de reducir movimiento.
 - Copias locales cifradas con contraseña, vista previa antes de recuperar y copia anterior al reemplazo. No existe recuperación de contraseña en un servidor.
 - Recuerdo personalizable en PDF y PNG vertical: nanas, horarios y peso registrado. Los totales antiguos del dispositivo no se atribuyen automáticamente a perfiles.
 - Postal emotiva para Instagram en publicación 4:5 o historia 9:16: foto local opcional, frases editables y detalle del zodiaco. La vista previa aparece primero y el guardado permanece visible.
