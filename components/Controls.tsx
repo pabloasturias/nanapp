@@ -50,7 +50,7 @@ export const Controls: React.FC<ControlsProps> = ({
     }
   };
 
-  const isCountingDown = isTimerActive && timerRemaining !== null;
+  const isCountingDown = isTimerActive && timerRemaining !== null && (isPlaying || isPaused);
 
   const handleMainAction = () => {
       triggerHaptic(ImpactStyle.Heavy);
