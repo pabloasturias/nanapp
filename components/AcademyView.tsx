@@ -76,8 +76,8 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
             
             {/* Guide Detail Modal */}
             {selectedGuideId && (
-                <div className="fixed inset-0 z-[60] bg-slate-950 animate-[slide-up_0.2s_ease-out] flex flex-col">
-                    <div className="relative z-50 shrink-0 p-4 flex items-center gap-4 border-b border-white/5 bg-slate-900/95">
+                <div className="safe-screen safe-sides fixed inset-0 z-[60] bg-slate-950 animate-[slide-up_0.2s_ease-out] flex flex-col">
+                    <div className="safe-header relative z-50 shrink-0 p-4 flex items-center gap-4 border-b border-white/5 bg-slate-900/95">
                         <button aria-label="Volver a Academia" onClick={handleCloseGuide} className="w-11 h-11 grid place-items-center text-slate-300 hover:text-white transition-colors">
                             <ChevronRight className="rotate-180" size={24} />
                         </button>

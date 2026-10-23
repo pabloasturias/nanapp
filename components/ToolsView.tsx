@@ -186,8 +186,8 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
     const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
     const matches=(tool:ToolDefinition)=>normalize(name(tool)).includes(normalize(search));
     return <div className="premium-content flex-1 pb-8 px-1 relative">
-        {selectedToolId&&<div className="tool-detail fixed inset-0 z-[60] bg-slate-950 flex flex-col" role="dialog" aria-modal="true" aria-label={name(TOOLS_CONFIG.find(tool=>tool.id===selectedToolId)!)}>
-            <div className="relative z-50 shrink-0 p-3 flex items-center gap-3 border-b border-white/10 bg-slate-900">
+        {selectedToolId&&<div className="tool-detail safe-screen safe-sides fixed inset-0 z-[60] bg-slate-950 flex flex-col" role="dialog" aria-modal="true" aria-label={name(TOOLS_CONFIG.find(tool=>tool.id===selectedToolId)!)}>
+            <div className="safe-header tool-header relative z-50 shrink-0 p-3 flex items-center gap-3 border-b border-white/10 bg-slate-900">
                 <button type="button" aria-label="Volver a herramientas" onClick={handleCloseTool} className="w-11 h-11 grid place-items-center text-slate-300"><ChevronRight className="rotate-180" size={23}/></button>
                 <div className="flex-1 min-w-0"><h2 className="text-lg text-orange-50 leading-tight">{name(TOOLS_CONFIG.find(tool=>tool.id===selectedToolId)!)}</h2><p className="text-xs text-slate-400 mt-1">{['mama','endocrine_info','reminders'].includes(selectedToolId)?'Un espacio para acompañarte':activeBaby?activeBaby.name:'Registros sin asignar'}</p>{babies.length>1&&!['mama','endocrine_info','reminders'].includes(selectedToolId)&&<select aria-label="Bebé para esta herramienta" value={activeBaby?.id??''} onChange={event=>setActiveBabyId(event.target.value)} className="mt-2 text-sm text-orange-100 bg-slate-800 rounded-lg px-2 max-w-full"><option value="" disabled>Elegir perfil</option>{babies.map(baby=><option key={baby.id} value={baby.id}>{baby.name}</option>)}</select>}</div><PlaybackShortcut/>
             </div>

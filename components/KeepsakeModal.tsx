@@ -82,8 +82,8 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
         } catch { setMessage('No se ha podido exportar. Vuelve a intentarlo.'); }
         finally { setBusy(false); }
     };
-    return <div role="dialog" aria-modal="true" aria-label="Tu recuerdo de Nanapp" className="fixed inset-0 z-[110] bg-slate-950 flex flex-col">
-        <div className="flex justify-between items-center p-4 pt-[max(1rem,env(safe-area-inset-top))] border-b border-slate-800">
+    return <div role="dialog" aria-modal="true" aria-label="Tu recuerdo de Nanapp" className="safe-sides fixed inset-0 z-[110] bg-slate-950 flex flex-col">
+        <div className="safe-header flex justify-between items-center p-4 border-b border-slate-800">
             <div><h2 className="text-lg font-bold text-orange-50">Un recuerdo para siempre</h2><p className="text-xs text-slate-400">Sus nanas. Vuestra historia.</p></div>
             <button autoFocus type="button" aria-label="Cerrar recuerdo" onClick={onClose} className="p-3 text-white"><X size={22}/></button>
         </div>
@@ -133,7 +133,7 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
                 </details>
             </div>}
         </div>
-        {baby && <div className="shrink-0 border-t border-slate-800 bg-slate-950 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {baby && <div className="safe-footer shrink-0 border-t border-slate-800 bg-slate-950 p-4">
             <div className="max-w-xl mx-auto space-y-3">
                 <div className="grid grid-cols-3 gap-2">
                     <button aria-label="Guardar PDF" disabled={busy || photoBusy || unavailable} onClick={()=>void exportCard('pdf')} className="p-3 border border-slate-600 text-orange-50 font-semibold rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"><Download size={17}/>PDF</button>

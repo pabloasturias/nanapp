@@ -13,8 +13,8 @@ public class MainActivity extends BridgeActivity {
         
         androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
-        // SystemBars applies system bar, cutout and keyboard insets to the WebView.
-        // viewport-fit=contain keeps every fixed modal inside the usable window.
+        // Draw the app behind the system bars. SystemBars exposes their insets;
+        // CSS keeps controls clear while the backgrounds cover the full screen.
         EdgeToEdge.enable(this);
     }
 }

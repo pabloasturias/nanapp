@@ -21,7 +21,7 @@ export const QuickInfoModal: React.FC<QuickInfoModalProps> = ({ isOpen, type, on
   const bgClass = isColic ? 'bg-pink-500/10 border-pink-500/20' : 'bg-indigo-500/10 border-indigo-500/20';
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="safe-modal fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onClick={onClose} />
       
       <div className="relative w-full max-w-sm bg-slate-900 border border-slate-700 rounded-[2rem] shadow-2xl overflow-hidden animate-[scale-in_0.2s_ease-out]">

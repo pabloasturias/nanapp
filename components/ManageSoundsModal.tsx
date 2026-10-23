@@ -55,7 +55,7 @@ export const ManageSoundsModal: React.FC<ManageSoundsModalProps> = ({
         .filter(s => !activeSoundIds.includes(s.id));
 
     return (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-[fade-in_0.2s_ease-out]" onClick={onClose}>
+        <div className="safe-modal fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-[fade-in_0.2s_ease-out]" onClick={onClose}>
             <div
                 className="bg-slate-900 w-full max-w-md max-h-[80vh] rounded-[2rem] border border-white/10 shadow-2xl relative flex flex-col overflow-hidden animate-[scale-in_0.3s_ease-out]"
                 onClick={e => e.stopPropagation()}

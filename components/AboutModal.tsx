@@ -13,7 +13,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 animate-[fade-in_0.2s_ease-out]">
+        <div className="safe-modal fixed inset-0 z-[110] flex items-center justify-center p-4 animate-[fade-in_0.2s_ease-out]">
             <div
                 className="absolute inset-0 bg-black/80 backdrop-blur-sm"
                 onClick={onClose}

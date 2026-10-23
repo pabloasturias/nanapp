@@ -122,8 +122,8 @@ export const ProductsView: React.FC = () => {
         if (!selectedProduct) return null;
 
         return (
-            <div className="fixed inset-0 z-[100] bg-slate-900 animate-[slide-in-right_0.3s_ease-out] overflow-y-auto">
-                <div className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-xl px-4 py-4 flex items-center justify-between border-b border-white/5 shadow-lg">
+            <div className="safe-screen safe-sides fixed inset-0 z-[100] bg-slate-900 animate-[slide-in-right_0.3s_ease-out] overflow-y-auto">
+                <div className="safe-header sticky top-0 z-50 bg-slate-900/95 backdrop-blur-xl px-4 py-4 flex items-center justify-between border-b border-white/5 shadow-lg">
                     <button
                         onClick={() => setSelectedProduct(null)}
                         className="flex items-center gap-2 text-slate-300 hover:text-white transition-colors group"

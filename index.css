@@ -15,8 +15,30 @@
 .tool-detail input, .tool-detail select { font-size:16px; }
 .tool-detail summary { min-height:44px; display:flex; align-items:center; }
 .tool-detail .text-slate-600 { color:#97a3b8; }
-.tool-detail { padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
-.record-dialog { padding-top:max(12px,env(safe-area-inset-top,0px)); padding-bottom:max(12px,env(safe-area-inset-bottom,0px)); }
+/* Keep the viewport edge to edge; inset controls, never the app background.
+   Capacitor also supplies CSS variables for WebViews that need its fallback. */
+:root {
+    --app-safe-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));
+    --app-safe-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+    --app-safe-left:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));
+    --app-safe-right:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px));
+}
+.safe-header { padding-top:calc(var(--header-space,16px) + var(--app-safe-top)); }
+.nana-header, .tool-header { --header-space:12px; }
+.nana-header { padding-left:calc(16px + var(--app-safe-left)); padding-right:calc(16px + var(--app-safe-right)); }
+.safe-footer { padding-bottom:calc(var(--footer-space,16px) + var(--app-safe-bottom)); }
+.bottom-nav { --footer-space:10px; }
+.bottom-nav { padding-left:calc(12px + var(--app-safe-left)); padding-right:calc(12px + var(--app-safe-right)); }
+.safe-sides { padding-left:var(--app-safe-left); padding-right:var(--app-safe-right); }
+.safe-screen { padding-bottom:var(--app-safe-bottom); }
+.safe-modal, .record-dialog, .safe-padded-screen {
+    padding-top:calc(var(--overlay-space,16px) + var(--app-safe-top));
+    padding-bottom:calc(var(--overlay-space,16px) + var(--app-safe-bottom));
+    padding-left:calc(var(--overlay-space,16px) + var(--app-safe-left));
+    padding-right:calc(var(--overlay-space,16px) + var(--app-safe-right));
+}
+.safe-modal > .relative { max-height:100%; overflow-y:auto; }
+.record-dialog { --overlay-space:12px; }
 .record-dialog .app-input { font-size:16px; }
 
 :focus-visible { outline: 2px solid #e5c69d; outline-offset: 3px; }

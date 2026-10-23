@@ -15,7 +15,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSettings, onOpenSupport, o
     const { t } = useLanguage();
 
     return (
-        <header className="nana-header shrink-0 w-full flex items-center justify-between gap-2 px-4 pb-3 pt-[max(.75rem,env(safe-area-inset-top))] border-b border-white/[0.05]">
+        <header className="safe-header nana-header shrink-0 w-full flex items-center justify-between gap-2 px-4 pb-3 border-b border-white/[0.05]">
             <button
                 onClick={onGoToStory}
                 aria-label="La historia de Nanapp" className="flex items-center gap-2.5 group text-left min-w-0 rounded-xl"

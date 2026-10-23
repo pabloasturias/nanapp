@@ -64,3 +64,9 @@ Esta revisión corrige usos y mensajes concretos; no equivale a una revisión cl
 - NICHD, Safe to Sleep: https://safetosleep.nichd.nih.gov/reduce-risk/back-sleeping
 - ECHA, Endocrine disruptors: https://echa.europa.eu/hot-topics/endocrine-disruptors
 - EFSA, Endocrine disruptors: https://www.efsa.europa.eu/en/topics/endocrine-disruptors
+
+## Ajuste posterior: fondo a pantalla completa
+
+Se corrige el encogimiento global producido por `viewport-fit=contain`. La app usa `cover`, con la pista inicial correspondiente de SystemBars, y mantiene los fondos hasta los bordes. Los espacios de la hora, cámara y navegación se aplican a cabeceras, botones y formularios. Se usan tanto los valores de entorno del navegador como las variables de respaldo de Capacitor, sin sumarlos dos veces. También se protegen las ventanas de Ajustes, recuerdos, academia y encuadre de fotos al recuperar la superficie completa.
+
+Validación en desarrollo con barras simuladas: fondo y cabecera de herramienta comienzan en y=0, la superficie ocupa 390 × 844 y el botón de volver queda por debajo de los 32 px reservados para la hora. Guardar permanece visible a 390 × 520 y 844 × 390; en horizontal se respeta el lateral de la cámara. Ajustes permanece dentro del espacio utilizable en ambas orientaciones. Comprobación de tipos y revisión de diferencias aprobadas. No se genera otra APK en este ajuste; la comprobación física en Pixel queda para la siguiente compilación solicitada.
