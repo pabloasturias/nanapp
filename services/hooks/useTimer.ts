@@ -28,7 +28,7 @@ export const useTimer = (initialDuration = 40) => {
         interval.current=setInterval(tick,1000);
     },[clear,isActive,tick]);
     const adjust=useCallback((delta:number)=>{
-        const next=Math.max(10,durationRef.current+delta);const applied=next-durationRef.current;
+        const next=Math.max(10,Math.min(720,durationRef.current+delta));const applied=next-durationRef.current;
         durationRef.current=next;setDuration(next);
         if(deadline.current!==null)deadline.current=Math.max(Date.now()+10000,deadline.current+applied*60000);
         if(seconds.current!==null){seconds.current=Math.max(10,seconds.current+applied*60);setRemaining(seconds.current);}
@@ -60,6 +60,15 @@ export const useTimer = (initialDuration = 40) => {
         deadline.current = playing && seconds.current !== null ? Date.now() + seconds.current * 1000 : null;
         if (deadline.current !== null) interval.current = setInterval(tick,1000);
     },[clear,tick]);
+    const applyPreset=useCallback((minutes:number|null,playing:boolean)=>{
+        if(minutes!==null&&(!Number.isFinite(minutes)||minutes<10||minutes>720))return;
+        clear();setIsActive(minutes!==null);
+        if(minutes!==null){durationRef.current=minutes;setDuration(minutes);}
+        seconds.current=minutes===null?null:minutes*60;setRemaining(seconds.current);
+        deadline.current=playing&&seconds.current!==null?Date.now()+seconds.current*1000:null;
+        if(deadline.current!==null)interval.current=setInterval(tick,1000);
+        setRevision(value=>value+1);
+    },[clear,tick]);
     useEffect(()=>()=>clear(),[clear]);
-    return {duration,remaining,isActive,revision,start,stop,adjust,setDuration:setTimerDuration,toggleActive,syncNative};
+    return {duration,remaining,isActive,revision,start,stop,adjust,setDuration:setTimerDuration,toggleActive,syncNative,applyPreset};
 };

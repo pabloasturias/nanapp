@@ -33,6 +33,8 @@ import { useSoundPreferences } from './services/hooks/useSoundPreferences';
 import { NativeStorage } from './services/StorageService';
 import { preferredSound, adjacentSound } from './services/playbackChoice';
 import { CompactPlayer } from './components/CompactPlayer';
+import { PlaybackContext } from './services/PlaybackContext';
+import { presetKey, readListeningPreset } from './services/listeningPreset';
 import { useBaby } from './services/BabyContext';
 import { KeepsakeModal } from './components/KeepsakeModal';
 
@@ -80,7 +82,11 @@ const AppContent: React.FC = () => {
     const timer = useTimer(parseInt(NativeStorage.getItem('dw_duration') || '40', 10));
     const { logSession } = useStatistics();
     const { activeSoundIds, toggleSoundVisibility, reorderSounds, preferencesUnavailable } = useSoundPreferences();
-    const selectedSound = SOUNDS.find(sound => sound.id === (audio.currentSound ?? preferredSound(NativeStorage.getItem('dw_sound'),activeSoundIds))) ?? SOUNDS[0];
+    const [presetRevision,refreshPreset]=useState(0);
+    let listeningPreset:ReturnType<typeof readListeningPreset>=null;
+    try{listeningPreset=activeBaby?readListeningPreset(NativeStorage.getItem(presetKey(activeBaby.id))):null;}catch{}
+    const selectedSound = SOUNDS.find(sound => sound.id === (audio.currentSound ?? listeningPreset?.sound ?? preferredSound(NativeStorage.getItem('dw_sound'),activeSoundIds))) ?? SOUNDS[0];
+    useEffect(()=>{if(audio.currentSound||Capacitor.getPlatform()==='android'&&!audio.nativeState)return;if(listeningPreset){audio.setVolume(listeningPreset.volume);timer.applyPreset(listeningPreset.minutes,false);}},[activeBaby?.id,presetRevision,audio.currentSound,audio.nativeState!==null]);
 
 
 
@@ -116,9 +122,10 @@ const AppContent: React.FC = () => {
             audio.play(audio.currentSound, timer.isActive ? timer.remaining ?? timer.duration * 60 : null);
             timer.start(false);
         } else {
-            handleSoundSelect(preferredSound(NativeStorage.getItem('dw_sound'),activeSoundIds));
+            // The profile preset prepares the controls; honor any adjustments made since.
+            handleSoundSelect(selectedSound.id);
         }
-    }, [audio.currentSound, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handleSoundSelect, activeSoundIds]);
+    }, [audio.currentSound, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handleSoundSelect,selectedSound.id]);
 
     const handleNextSound = useCallback(() => {
         if (!audio.currentSound) return;
@@ -318,10 +325,11 @@ const AppContent: React.FC = () => {
                 </div>
                 <div className="shrink-0">
                     <Controls sound={selectedSound} isPlaying={audio.isPlaying} isPaused={audio.isPaused} onPlay={handlePlay} onPause={handlePause} onStop={()=>handleStop(false)}
-                        timerDuration={timer.duration} timerRemaining={timer.remaining} onAdjustTimer={delta=>timer.adjust(delta)} isTimerActive={timer.isActive} onToggleTimerActive={()=>timer.toggleActive(audio.isPlaying)}
+                        timerDuration={timer.duration} timerRemaining={timer.remaining} onAdjustTimer={delta=>timer.adjust(delta)} isTimerActive={timer.isActive} onToggleTimerActive={()=>timer.toggleActive(audio.isPlaying)} onPresetTimer={minutes=>timer.applyPreset(minutes,audio.isPlaying)}
                         volume={audio.volume} isMuted={audio.isMuted} onVolumeChange={audio.setVolume} onToggleMute={audio.toggleMute}/>
                 </div>
                 <div className="flex-1 min-h-0 overflow-y-auto mt-4 pb-4 nana-library">
+                    {activeBaby&&<button type="button" className="w-full text-left text-xs text-orange-100/80 rounded-xl border border-orange-100/15 p-3 mb-3" onClick={()=>{NativeStorage.setItem(presetKey(activeBaby.id),JSON.stringify({sound:selectedSound.id,volume:audio.volume,minutes:timer.isActive?timer.duration:null}));refreshPreset(value=>value+1);showNotification(`Nana personal guardada para ${activeBaby.name}.`);}}>{listeningPreset?'Actualizar su nana personal':'Guardar esta combinación para '+activeBaby.name}</button>}
                     {preferencesUnavailable && <p role="alert" className="text-xs text-amber-200 mb-3">No se pueden leer tus nanas elegidas. Se muestran las iniciales; tus preferencias guardadas se conservan.</p>}
                     <div className="flex items-center justify-between gap-2 mb-3">
                         <div><h3 className="text-sm font-medium text-slate-200">Tus nanas</h3><p className="text-[11px] text-slate-500 mt-0.5">Elige un sonido para escuchar</p></div>
@@ -346,7 +354,7 @@ const AppContent: React.FC = () => {
     };
 
     return (
-        <div className="fixed inset-0 bg-slate-950 overflow-hidden flex flex-col items-center justify-center">
+        <PlaybackContext.Provider value={audio.currentSound&&(audio.isPlaying||audio.isPaused)?{name:t(audio.currentSound as any),playing:audio.isPlaying,onToggle:audio.isPlaying?handlePause:handlePlay,onStop:()=>handleStop(false)}:null}><div className="fixed inset-0 bg-slate-950 overflow-hidden flex flex-col items-center justify-center">
             
             <motion.div 
                 initial={{ opacity: 0 }}
@@ -373,7 +381,7 @@ const AppContent: React.FC = () => {
                 {activeTab!=='audio' && audio.currentSound && (audio.isPlaying || audio.isPaused) && <CompactPlayer sound={audio.currentSound} playing={audio.isPlaying} remaining={timer.isActive?timer.remaining:null} onOpen={()=>navigateToTab('audio')} onToggle={audio.isPlaying?handlePause:handlePlay} onStop={()=>handleStop(false)}/>}
                 <div className="print:hidden"><BottomNav activeTab={activeTab === 'story' ? 'audio' : activeTab === 'stats' ? 'tools' : (activeTab as any)} setActiveTab={navigateToTab as any} /></div>
             </motion.div>
-        </div>
+        </div></PlaybackContext.Provider>
     );
 };
 

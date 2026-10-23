@@ -6,6 +6,7 @@ import { parseTreatments } from './treatments';
 import { readAudioLedger } from './audioLedger';
 import { readDeletedRecords } from './deletedRecords';
 import { readSoundSelection } from './soundPreferences';
+import { readListeningPreset } from './listeningPreset';
 
 export const isAppKey = (key: string) => /^(nanapp_|dw_)[a-zA-Z0-9_-]+$/.test(key) && key !== 'nanapp_restore_journal';
 export interface Backup { format: 'nanapp'; version: 1; createdAt: number; entries: Record<string, string> }
@@ -43,6 +44,7 @@ export function validateBackup(value: unknown): Backup {
         if (key === 'nanapp_audio_ledger') readAudioLedger(value);
         if (key === 'nanapp_deleted_records') readDeletedRecords(value);
         if (key === 'nanapp_active_sounds') readSoundSelection(value);
+        if (key.startsWith('nanapp_listening_')) readListeningPreset(value);
         if (key === 'nanapp_sound_history') parseSoundHistory(value);
         if (key === 'nanapp_treatments' || key.startsWith('nanapp_treatments_')) parseTreatments(value);
         if (['nanapp_treatments', 'nanapp_reminders', 'nanapp_pediatrician_notes', 'dw_tools_active', 'nanapp_active_sounds', 'dw_fav_sounds', 'dw_fav_tools'].includes(key)

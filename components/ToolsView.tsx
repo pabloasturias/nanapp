@@ -4,6 +4,7 @@ import { useLanguage } from '../services/LanguageContext';
 import { ToolDefinition, ToolId } from './tools/types';
 import { ErrorBoundary } from './ErrorBoundary';
 import { QuickLogFAB } from './QuickLogFAB';
+import { PlaybackShortcut } from '../services/PlaybackContext';
 import { UnassignedHistory } from './UnassignedHistory';
 import {
     Baby, GlassWater, Layers, Moon, Pill, Ruler, Smile, Utensils,
@@ -168,7 +169,7 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
     };
 
     return (
-        <div className="flex-1 pb-8 px-1 relative animate-[fade-in_0.5s_ease-out]">
+        <div className="premium-content flex-1 pb-8 px-1 relative animate-[fade-in_0.5s_ease-out]">
             {!selectedToolId && !isManageMode && <UnassignedHistory />}
             {!selectedToolId && !isManageMode && <QuickLogFAB onOpen={() => handleOpenTool('bottle')} />}
 
@@ -176,17 +177,18 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
             {selectedToolId && (
                 <div className="fixed inset-0 z-[60] bg-slate-950 animate-[slide-up_0.2s_ease-out] flex flex-col">
                     {/* Modal Header */}
-                    <div className="p-4 flex items-center gap-4 border-b border-white/5 bg-slate-900/50 backdrop-blur-md">
+                    <div className="relative z-50 shrink-0 p-4 flex items-center gap-4 border-b border-white/5 bg-slate-900/95">
                         <button
                             onClick={handleCloseTool}
                             aria-label="Volver a herramientas"
-                            className="p-2 -ml-2 text-slate-400 hover:text-white transition-colors"
+                            className="w-11 h-11 grid place-items-center rounded-xl text-slate-300 hover:text-white transition-colors"
                         >
                             <ChevronRight className="rotate-180" size={24} />
                         </button>
                         <h2 className="text-lg font-bold text-white flex-1 text-center pr-8">
                             {t((TOOLS_CONFIG.find(tool => tool.id === selectedToolId)?.translationKey ?? `tool_${selectedToolId}`) as any)}
                         </h2>
+                        <PlaybackShortcut/>
                     </div>
                     {/* Modal Content */}
                     <div className="flex-1 overflow-hidden">
@@ -263,10 +265,10 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
                 // DASHBOARD GRID
                 <div className="px-4 grid grid-cols-2 gap-3 animate-[fade-in_0.3s_ease-out]">
                     {activeToolsList.map(tool => (
-                        <div
+                        <button type="button"
                             key={tool.id}
                             onClick={() => handleOpenTool(tool.id)}
-                            className="bg-slate-800/50 backdrop-blur-md rounded-[1.5rem] p-4 border border-white/5 hover:bg-slate-800 transition-all cursor-pointer group relative overflow-hidden h-32 flex flex-col justify-between active:scale-[0.98]"
+                            className="text-left bg-slate-900 rounded-[1.5rem] p-4 border border-white/10 hover:bg-slate-800 transition-colors cursor-pointer group relative overflow-hidden min-h-36 flex flex-col justify-between"
                         >
                             {/* Icon Bg Glow */}
                             <div className={`absolute -right-4 -top-4 w-24 h-24 rounded-full blur-3xl opacity-20 ${tool.bgColor.replace('/10', '')}`} />
@@ -286,7 +288,7 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
                             <div className="absolute top-4 right-4 text-slate-600 group-hover:text-slate-400 transition-colors">
                                 <ChevronRight size={16} />
                             </div>
-                        </div>
+                        </button>
                     ))}
 
                     {/* Empty State / Add Prompt */}

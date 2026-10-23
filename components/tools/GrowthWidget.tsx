@@ -8,6 +8,10 @@ import { GrowthChart } from './visualizations/GrowthChart';
 import { sameRecord } from '../../services/toolLogs';
 import { localInputDate } from '../../services/recordDates';
 import { parseGrowthEntry } from '../../services/growthEntry';
+import { BabyProfileForm } from '../BabyProfileForm';
+import { RecordDialog } from '../RecordDialog';
+import { NativeStorage } from '../../services/StorageService';
+import { parseLogs } from '../../services/toolLogs';
 
 // --- Components ---
 
@@ -56,79 +60,6 @@ export const GrowthDashboard: React.FC = () => {
     );
 };
 
-// 2. Inline Baby Creator (Onboarding)
-const CreateBabyForm: React.FC<{ onSave: (b: Omit<BabyProfile, 'id'>) => void }> = ({ onSave }) => {
-    const { t } = useLanguage();
-    const [name, setName] = useState('');
-    const [date, setDate] = useState('');
-    const [gender, setGender] = useState<'boy' | 'girl'>('boy');
-
-    const handleSubmit = () => {
-        if (!name || !date) return;
-        const birthDate = new Date(date).getTime();
-        onSave({ name, birthDate, gender });
-    };
-
-    return (
-        <div className="flex flex-col items-center justify-center p-8 h-full bg-slate-900 text-center space-y-6 animate-in fade-in zoom-in duration-300">
-            <div className="w-20 h-20 bg-indigo-500/10 rounded-full flex items-center justify-center text-indigo-400 mb-2">
-                <Baby size={40} />
-            </div>
-            <div>
-                <h3 className="text-xl font-bold text-white mb-2">{t('growth_welcome_title')}</h3>
-                <p className="text-sm text-slate-400 max-w-xs mx-auto">{t('growth_welcome_desc')}</p>
-            </div>
-
-            <div className="w-full max-w-xs space-y-3 text-left">
-                <div>
-                    <label className="text-xs font-bold text-slate-500 uppercase ml-1">Nombre</label>
-                    <input
-                        type="text"
-                        value={name}
-                        onChange={e => setName(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-indigo-500 outline-none"
-                        placeholder="Ej. Leo"
-                    />
-                </div>
-                <div>
-                    <label className="text-xs font-bold text-slate-500 uppercase ml-1">Fecha de Nacimiento</label>
-                    <input
-                        type="date"
-                        value={date}
-                        onChange={e => setDate(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-indigo-500 outline-none"
-                    />
-                </div>
-                <div>
-                    <label className="text-xs font-bold text-slate-500 uppercase ml-1">Sexo (para percentiles WHO)</label>
-                    <div className="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
-                        <button
-                            onClick={() => setGender('boy')}
-                            className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${gender === 'boy' ? 'bg-blue-500 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
-                        >
-                            {t('baby_gender_boy')}
-                        </button>
-                        <button
-                            onClick={() => setGender('girl')}
-                            className={`flex-1 py-2 rounded-lg text-sm font-bold transition-all ${gender === 'girl' ? 'bg-pink-500 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
-                        >
-                            {t('baby_gender_girl')}
-                        </button>
-                    </div>
-                </div>
-
-                <button
-                    onClick={handleSubmit}
-                    disabled={!name || !date}
-                    className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold mt-4 shadow-lg shadow-indigo-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                >
-                    Crear Perfil
-                </button>
-            </div>
-        </div>
-    );
-};
-
 // 3. Main Full View
 export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => void }> = ({ onClose, onOpenSettings }) => {
     const { t } = useLanguage();
@@ -148,6 +79,14 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
     const [formHeight, setFormHeight] = useState('');
     const [formHead, setFormHead] = useState('');
     const [formBabyId, setFormBabyId] = useState<string>(activeBaby?.id || '');
+    const [saving,setSaving]=useState(false);
+    const [saved,setSaved]=useState('');
+    const pendingId=React.useRef<string|null>(null);
+    const draftKey=(id:string)=>`nanapp_growth_draft_${id}`;
+    const closeForm=()=>{if(!saving){if(window.history.state?.form==='growth')window.history.back();else setShowAdd(false);}};
+    const openForm=()=>{window.history.pushState({...window.history.state,form:'growth'},'');setShowAdd(true);};
+    useEffect(()=>{const pop=(event:PopStateEvent)=>setShowAdd(event.state?.form==='growth');window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop);},[]);
+    useEffect(()=>{if(showAdd&&!editing&&formBabyId)NativeStorage.setItem(draftKey(formBabyId),JSON.stringify({id:pendingId.current,date:formDate,weight:formWeight,height:formHeight,head:formHead}));},[showAdd,editing,formBabyId,formDate,formWeight,formHeight,formHead]);
 
     // Sync view with active (but allow independent viewing if we wanted)
     useEffect(() => {
@@ -162,26 +101,32 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
     }, [logs, currentBaby]);
 
     // Handlers
-    const handleSave = () => {
+    const handleSave = async () => {
+        if(saving)return;
         const baby=babies.find(baby=>baby.id===formBabyId);
         if(!baby)return;
+        setSaving(true);setError('');
         try {
             const entry=parseGrowthEntry(formDate,formWeight,formHeight,formHead,baby.birthDate);
-            if(editing)updateLog(log=>sameRecord(log,editing),entry);
-            else addLog({...entry,babyId:baby.id});
-        } catch(error) {setError(error instanceof Error?error.message:'No se pudo guardar la medida.');return;}
+            const id=editing?.id??pendingId.current??crypto.randomUUID();pendingId.current=id;
+            const existing=editing??parseLogs<GrowthLog>(NativeStorage.getItem('dw_tool_data_growth')).find(log=>log.id===id);
+            if(existing)updateLog(log=>sameRecord(log,existing),entry);else addLog({...entry,id,babyId:baby.id});
+            await NativeStorage.flush();
+            if(!editing)NativeStorage.removeItem(draftKey(baby.id));
+            setSaved(editing?'Cambios guardados.':'Medidas guardadas.');
+        } catch(error) {setError(error instanceof Error?error.message:'No se pudo confirmar el guardado. Vuelve a intentarlo.');setSaving(false);return;}
 
         // Reset & Close
-        setShowAdd(false);
+        setSaving(false);setShowAdd(false);if(window.history.state?.form==='growth')window.history.back();
         setFormWeight('');
         setFormHeight('');
         setFormHead('');
-        setEditing(null);setError('');
+        setEditing(null);setError('');pendingId.current=null;
         // Keep date
     };
 
     if (babies.length === 0) {
-        return <CreateBabyForm onSave={addBaby} />;
+        return <div className="p-6 overflow-y-auto h-full"><h3 className="text-xl text-orange-50 mb-4">Su historia empieza aquí</h3><BabyProfileForm onSave={addBaby}/></div>;
     }
 
     if (!currentBaby) return null; // Should not happen if babies > 0
@@ -194,7 +139,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                 {/* Baby Switcher - Prominent Subheader */}
                 <div className="px-4 py-3 overflow-x-auto no-scrollbar">
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase mr-1">Bebé:</span>
+                        <span className="text-xs font-medium text-slate-300 uppercase mr-1">Bebé:</span>
                         {babies.map(baby => (
                             <button
                                 key={baby.id}
@@ -203,7 +148,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                     setActiveBabyId(baby.id); // Sync global active baby
                                 }}
                                 className={`relative pl-1.5 pr-3.5 py-1.5 rounded-full border transition-all flex items-center gap-2 ${viewBabyId === baby.id
-                                    ? 'bg-indigo-600 border-indigo-500 text-white shadow-md'
+                                    ? 'bg-orange-100 border-orange-100 text-slate-950'
                                     : 'bg-slate-800 border-slate-700 text-slate-400 hover:border-slate-600'
                                     }`}
                             >
@@ -213,7 +158,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                 <span className="text-xs font-bold">{baby.name}</span>
                             </button>
                         ))}
-                        <button onClick={onOpenSettings} className="p-1.5 ml-auto rounded-full bg-slate-800 text-slate-500 hover:text-white border border-transparent hover:border-slate-700">
+                        <button aria-label="Abrir ajustes del perfil" onClick={onOpenSettings} className="p-1.5 ml-auto rounded-full bg-slate-800 text-slate-500 hover:text-white border border-transparent hover:border-slate-700">
                             <Settings size={14} />
                         </button>
                     </div>
@@ -222,20 +167,22 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                 {/* Metric Tabs */}
                 <div className="px-4 flex items-center justify-between mt-1">
                     <div className="flex bg-slate-800/80 p-1 rounded-xl w-full mr-2 overflow-x-auto no-scrollbar">
-                        <button onClick={() => setTab('weight')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'weight' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>Peso</button>
-                        <button onClick={() => setTab('height')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'height' ? 'bg-teal-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>Altura</button>
-                        <button onClick={() => setTab('head')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'head' ? 'bg-cyan-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>{t('head_circumference_tab')}</button>
-                        <button onClick={() => setTab('all')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'all' ? 'bg-indigo-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}>Todos</button>
+                        <button onClick={() => setTab('weight')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'weight' ? 'bg-orange-100 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`}>Peso</button>
+                        <button onClick={() => setTab('height')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'height' ? 'bg-orange-100 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`}>Altura</button>
+                        <button onClick={() => setTab('head')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'head' ? 'bg-orange-100 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`}>{t('head_circumference_tab')}</button>
+                        <button onClick={() => setTab('all')} className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${tab === 'all' ? 'bg-orange-100 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`}>Todos</button>
                     </div>
 
                     <button
                         onClick={() => {
                             setFormBabyId(currentBaby.id);
                             setFormDate(localInputDate());setFormWeight('');setFormHeight('');setFormHead('');setEditing(null);setError('');
-                            setShowAdd(true);
+                            pendingId.current=crypto.randomUUID();
+                            try {const draft=JSON.parse(NativeStorage.getItem(draftKey(currentBaby.id))??'null');if(draft&&typeof draft.date==='string'&&['weight','height','head'].every(key=>typeof draft[key]==='string')){setFormDate(draft.date);setFormWeight(draft.weight);setFormHeight(draft.height);setFormHead(draft.head);pendingId.current=typeof draft.id==='string'?draft.id:pendingId.current;}}catch{}
+                            openForm();
                         }}
                         aria-label="Añadir medidas"
-                        className="shrink-0 p-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-900/20 active:scale-95 transition-all"
+                        className="shrink-0 p-2 bg-orange-100 hover:bg-orange-200 text-slate-950 rounded-xl shadow-lg shadow-indigo-900/20 active:scale-95 transition-all"
                     >
                         <Plus size={20} />
                     </button>
@@ -247,66 +194,34 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
 
                 {/* Unified Add Modal (Overlay) */}
                 {showAdd && (
-                    <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-sm p-4 animate-in fade-in duration-200 flex items-start justify-center pt-10">
-                        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl space-y-5 w-full max-w-sm">
-                            <div className="flex items-center justify-between">
-                                <h3 className="text-lg font-bold text-white">{editing?'Editar medidas':'Nuevo registro'}</h3>
-                                <button aria-label="Cerrar formulario de medidas" onClick={() => setShowAdd(false)} className="p-2 -mr-2 text-slate-500 hover:text-white"><X size={20} /></button>
-                            </div>
-
-                            {/* Baby Selector in Form */}
-                            <div className="space-y-1.5">
-                                <label className="text-[10px] font-bold text-slate-500 uppercase">Bebé</label>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {babies.map(b => (
-                                        <button
-                                            key={b.id}
-                                            disabled={!!editing}
-                                            onClick={() => setFormBabyId(b.id)}
-                                            className={`flex items-center gap-2 p-2 rounded-xl border transition-all ${formBabyId === b.id ? 'bg-indigo-500/10 border-indigo-500 text-white' : 'bg-slate-800 border-transparent text-slate-500'}`}
-                                        >
-                                            <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${b.gender === 'girl' ? 'bg-pink-500 text-pink-100' : 'bg-blue-500 text-blue-100'}`}>{b.name[0]}</div>
-                                            <span className="text-xs font-medium">{b.name}</span>
-                                            {formBabyId === b.id && <Check size={14} className="ml-auto text-indigo-400" />}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="space-y-1.5">
-                                <label className="text-[10px] font-bold text-slate-500 uppercase">Fecha</label>
-                                <input aria-label="Fecha de las medidas" type="date" value={formDate} max={localInputDate()} onChange={e => setFormDate(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-indigo-500" />
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-3">
-                                <div className="space-y-1.5">
-                                    <label className="text-[10px] font-bold text-emerald-500 uppercase">Peso (kg)</label>
-                                    <input aria-label="Peso en kilogramos" type="text" inputMode="decimal" placeholder="0.0" value={formWeight} onChange={e => setFormWeight(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-emerald-500 font-mono text-center" />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <label className="text-[10px] font-bold text-teal-500 uppercase">Altura (cm)</label>
-                                    <input aria-label="Longitud en centímetros" type="text" inputMode="decimal" placeholder="0" value={formHeight} onChange={e => setFormHeight(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-teal-500 font-mono text-center" />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <label className="text-[10px] font-bold text-cyan-500 uppercase">{t('head_circumference_unit')}</label>
-                                    <input aria-label="Perímetro craneal en centímetros" type="text" inputMode="decimal" placeholder="0" value={formHead} onChange={e => setFormHead(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2 py-2.5 text-white outline-none focus:border-cyan-500 font-mono text-center" />
-                                </div>
-                            </div>
+                    <RecordDialog title={editing?'Editar medidas':'Nuevo registro'} onClose={closeForm} onSave={()=>void handleSave()} saving={saving}>
+                        <p className="text-sm text-orange-100">Medidas de {babies.find(b=>b.id===formBabyId)?.name}</p>
+                        <label className="block text-xs text-slate-300">Fecha
+                            <input aria-label="Fecha de las medidas" type="date" value={formDate} max={localInputDate()} onChange={e=>setFormDate(e.target.value)} className="app-input mt-2"/>
+                        </label>
+                        <div className="grid grid-cols-3 gap-3">
+                            <label className="block text-xs text-emerald-300">Peso (kg)
+                                <input aria-label="Peso en kilogramos" type="text" inputMode="decimal" placeholder="0.0" value={formWeight} onChange={e=>setFormWeight(e.target.value)} className="app-input mt-2 text-center"/>
+                            </label>
+                            <label className="block text-xs text-teal-300">Longitud (cm)
+                                <input aria-label="Longitud en centímetros" type="text" inputMode="decimal" placeholder="0" value={formHeight} onChange={e=>setFormHeight(e.target.value)} className="app-input mt-2 text-center"/>
+                            </label>
+                            <label className="block text-xs text-cyan-300">Cabeza (cm)
+                                <input aria-label="Perímetro craneal en centímetros" type="text" inputMode="decimal" placeholder="0" value={formHead} onChange={e=>setFormHead(e.target.value)} className="app-input mt-2 text-center"/>
+                            </label>
+                        </div>
 
                             {error&&<p role="alert" className="text-sm text-red-200">{error}</p>}
-                            <button onClick={handleSave} className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold shadow-lg shadow-indigo-500/20 active:scale-[0.98] transition-all">
-                                Guardar Registro
-                            </button>
-                        </div>
-                    </div>
+                    </RecordDialog>
                 )}
+                {saved&&<p role="status" className="text-sm text-orange-100">{saved}</p>}
 
                 {/* Chart Section(s) */}
                 {!currentBaby.birthDate ? (
                     <div className="flex flex-col items-center justify-center h-48 space-y-4 text-center border-2 border-dashed border-slate-800 rounded-2xl">
                         <Activity className="text-slate-700 opacity-50" size={48} />
                         <p className="text-sm text-slate-400 max-w-[200px]">Se necesita fecha de nacimiento para calcular percentiles.</p>
-                        <button onClick={onOpenSettings} className="text-xs font-bold text-indigo-400 hover:text-white uppercase tracking-wider border-b border-indigo-500/30 pb-0.5">Configurar Perfil</button>
+                        <button aria-label="Abrir ajustes del perfil" onClick={onOpenSettings} className="text-xs font-bold text-indigo-400 hover:text-white uppercase tracking-wider border-b border-indigo-500/30 pb-0.5">Configurar Perfil</button>
                     </div>
                 ) : (
                     <>
@@ -402,7 +317,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
 
                                     <button type="button" aria-label="Editar medidas" className="p-2 text-indigo-300 text-xs" onClick={()=>{
                                         setEditing(log);setFormBabyId(log.babyId ?? currentBaby.id);setFormDate(localInputDate(log.timestamp));
-                                        setFormWeight(log.weightKg===undefined?'':String(log.weightKg));setFormHeight(log.heightCm===undefined?'':String(log.heightCm));setFormHead(log.headCm===undefined?'':String(log.headCm));setError('');setShowAdd(true);
+                                        setFormWeight(log.weightKg===undefined?'':String(log.weightKg));setFormHeight(log.heightCm===undefined?'':String(log.heightCm));setFormHead(log.headCm===undefined?'':String(log.headCm));setError('');openForm();
                                     }}>Editar</button>
                                     <button aria-label="Retirar medidas"
                                         onClick={() => {

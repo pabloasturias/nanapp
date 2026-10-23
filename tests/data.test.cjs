@@ -43,12 +43,64 @@ const { postcardSvg } = loader()('services/keepsakePostcard.ts');
 const { babyZodiac, wrapKeepsakeText, KEEPSAKE_PHRASES } = loader()('services/keepsakeDetails.ts');
 const { imagePdf, prepareKeepsakePhoto } = loader()('services/keepsakeExport.ts');
 const { preferredSound, adjacentSound } = loader()('services/playbackChoice.ts');
+const { profileEntry } = loader()('services/profileEntry.ts');
+const { readListeningPreset, presetKey } = loader()('services/listeningPreset.ts');
+const { cropRectangle } = loader()('services/photoCrop.ts');
+const { chartPosition } = loader()('services/chartGeometry.ts');
+const { readKeepsakeStyle } = loader()('services/keepsakePreferences.ts');
 const { WHO_WEIGHT } = loader()('services/data/whoWeightOfficial.ts');
 const { readAudioLedger, mergeSoundSessions } = loader()('services/audioLedger.ts');
 const { WHO_DATA, getPercentiles } = loader()('services/data/whoGrowthData.ts');
 const { localInputDate, parseRecordDate } = loader()('services/recordDates.ts');
 const { parseGrowthEntry } = loader()('services/growthEntry.ts');
 const { retainDeletedRecords, restoreDeletedRecords, readDeletedRecords } = loader()('services/deletedRecords.ts');
+
+test('one profile validator preserves local birthdays and rejects invalid or future dates and blank names',()=>{
+    const now=new Date(2026,9,17,12).getTime();
+    const profile=profileEntry('  María   del Mar ','2024-02-29','unknown',now);
+    assert.equal(profile.name,'María del Mar');assert.equal(profile.birthDate,new Date(2024,1,29).getTime());assert.equal(profile.gender,'unknown');
+    for(const date of ['2026-02-30','2026-10-18','not-a-date'])assert.throws(()=>profileEntry('Ana',date,'girl',now));
+    assert.throws(()=>profileEntry('   ','2026-01-01','girl',now));
+    assert.throws(()=>profileEntry('A'.repeat(61),'2026-01-01','girl',now));
+});
+
+test('personal listening presets preserve silence, unlimited duration and per-baby keys',()=>{
+    assert.notEqual(presetKey('one'),presetKey('two'));
+    assert.deepEqual(readListeningPreset('{"sound":"RAIN","volume":0,"minutes":null}'),{sound:'RAIN',volume:0,minutes:null});
+    assert.equal(readListeningPreset(null),null);
+    for(const value of [{sound:'invalid',volume:.2,minutes:30},{sound:'RAIN',volume:2,minutes:30},{sound:'RAIN',volume:.2,minutes:-1}])assert.throws(()=>readListeningPreset(JSON.stringify(value)));
+});
+
+test('backup validation preserves valid personal presets and rejects malformed durations',()=>{
+    const entries={nanapp_listening_example:JSON.stringify({sound:'RAIN',volume:0,minutes:30})};
+    const backup=createBackup(entries);
+    assert.deepEqual(validateBackup(backup).entries,entries);
+    assert.throws(()=>validateBackup({...backup,entries:{nanapp_listening_example:'{"sound":"RAIN","volume":0.4,"minutes":-20}'}}));
+});
+
+test('crop rectangles stay inside portrait and landscape images, with consistent zoom limits',()=>{
+    assert.deepEqual(cropRectangle(800,1200,50,100,1),{left:0,top:400,side:800});
+    assert.deepEqual(cropRectangle(1200,800,100,0,2),{left:800,top:0,side:400});
+    for(const [width,height] of [[800,1200],[1200,800]])for(const zoom of [-1,1,2,8])for(const position of [-20,50,120]){
+        const crop=cropRectangle(width,height,position,position,zoom);
+        assert.ok(crop.left>=0&&crop.top>=0&&crop.side>0&&crop.left+crop.side<=width&&crop.top+crop.side<=height);
+    }
+    assert.throws(()=>cropRectangle(0,100,0,0,1));
+});
+
+test('chart touch coordinates match SVG coordinates at different screen scales',()=>{
+    assert.equal(chartPosition(170,20,300),115);
+    assert.equal(chartPosition(320,20,600),115);
+    assert.equal(chartPosition(95,20,150),115);
+    assert.equal(chartPosition(95,20,0),0);
+});
+
+test('keepsake design preferences keep only approved fields, never a photo or baby name',()=>{
+    const style=readKeepsakeStyle(JSON.stringify({design:'complete',layout:'story',showName:false,photo:'secret',babyName:'private'}));
+    assert.equal(style.layout,'story');assert.equal(style.showName,false);
+    assert.equal(Object.hasOwn(style,'photo'),false);assert.equal(Object.hasOwn(style,'babyName'),false);
+    assert.equal(readKeepsakeStyle('{broken').showBirthDate,false);
+});
 
 test('quick listening recovers a valid last nana and falls back to the chosen visible order', () => {
     assert.equal(preferredSound('RAIN',['SHUSH','RAIN']),'RAIN');
@@ -600,5 +652,9 @@ test('timer uses elapsed time after suspension and freezes its countdown while p
         timer.toggleActive(true);timer=render();assert.equal(timer.isActive,false);
         timer.toggleActive(true);timer=render();assert.equal(timer.remaining,60);
         now+=65000;tick();assert.equal(render().remaining,null);
+        timer=render();timer.applyPreset(30,false);timer=render();assert.equal(timer.duration,30);assert.equal(timer.remaining,1800);assert.equal(timer.isActive,true);
+        now+=60000;timer=render();assert.equal(timer.remaining,1800);
+        timer.applyPreset(15,true);now+=10000;tick();assert.equal(render().remaining,890);
+        timer=render();timer.applyPreset(null,true);assert.equal(render().isActive,false);assert.equal(render().remaining,null);
     } finally {Date.now=realNow;global.setInterval=realSet;global.clearInterval=realClear;}
 });

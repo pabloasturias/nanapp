@@ -5,6 +5,8 @@ import { useBaby } from '../../services/BabyContext';
 import { bottleHistory, feedingToday, parseBottleAmount } from '../../services/feedingSummary';
 import { localInputDate, parseRecordDate } from '../../services/recordDates';
 import { sameRecord } from '../../services/toolLogs';
+import { parseLogs } from '../../services/toolLogs';
+import { NativeStorage } from '../../services/StorageService';
 
 const TYPE_NAMES: Record<BottleLog['type'], string> = {
     formula: 'Fórmula', breastmilk: 'Leche materna', mixed: 'Mezcla', cow: 'Leche de vaca', water: 'Agua',
@@ -36,37 +38,52 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const [date, setDate] = useState(()=>localInputDate(Date.now(),true));
     const [editing, setEditing] = useState<BottleLog | null>(null);
     const [saved, setSaved] = useState(false);
-    React.useEffect(()=>{setEditing(null);setAmount('');setSaved(false);setDate(localInputDate(Date.now(),true));},[scope]);
+    const [saving,setSaving]=useState(false);
+    const [loadedScope,setLoadedScope]=useState<string|null|undefined>(undefined);
+    const pendingId=React.useRef<string|null>(null);
+    const draftKey=`nanapp_bottle_draft_${scope??'unassigned'}`;
+    React.useEffect(()=>{
+        setEditing(null);setAmount('');setSaved(false);setDate(localInputDate(Date.now(),true));setLoadedScope(scope);pendingId.current=crypto.randomUUID();
+        try{const draft=JSON.parse(NativeStorage.getItem(draftKey)??'null');if(draft&&typeof draft.amount==='string'&&typeof draft.date==='string'){
+            setAmount(draft.amount);setDate(draft.date);if(draft.unit==='ml'||draft.unit==='oz')setUnit(draft.unit);if(Object.hasOwn(TYPE_NAMES,draft.type))setType(draft.type);if(typeof draft.id==='string')pendingId.current=draft.id;
+        }}catch{}
+    },[scope]);
+    React.useEffect(()=>{if(loadedScope===scope&&view==='log'&&!editing)NativeStorage.setItem(draftKey,JSON.stringify({id:pendingId.current,amount,unit,type,date}));},[loadedScope,scope,view,editing,amount,unit,type,date]);
     const history = bottleHistory(logs);
     const recordedDays = history.filter(day => day.count > 0);
     const total = history.reduce((sum, day) => sum + day.totalMl, 0);
     const peak = Math.max(1, ...history.map(day => day.totalMl));
 
-    const save = (event: React.FormEvent) => {
+    const save = async (event: React.FormEvent) => {
         event.preventDefault();
+        if(saving)return;
         const parsed = parseBottleAmount(amount);
         if (parsed === null) { setError('Introduce una cantidad mayor que cero.'); return; }
         const timestamp = parseRecordDate(date);
         if (timestamp === null) {setError('Introduce una fecha y hora válidas, anteriores o iguales a ahora.');return;}
+        setSaving(true);setError('');
         try {
-            if(editing)updateLog(log=>sameRecord(log,editing),{amount:parsed,unit,type,timestamp});
-            else addLog({ amount: parsed, unit, type, timestamp });
-            setEditing(null);setAmount('');setSaved(true);setView('stats');
+            const id=editing?.id??pendingId.current??crypto.randomUUID();pendingId.current=id;
+            const existing=editing??parseLogs<BottleLog>(NativeStorage.getItem('dw_tool_data_bottle')).find(log=>log.id===id);
+            if(existing)updateLog(log=>sameRecord(log,existing),{amount:parsed,unit,type,timestamp});
+            else addLog({id,amount:parsed,unit,type,timestamp});
+            await NativeStorage.flush();if(!editing)NativeStorage.removeItem(draftKey);
+            setEditing(null);setAmount('');setSaved(true);setView('stats');pendingId.current=crypto.randomUUID();
         } catch {
-            setError('No se ha podido guardar la toma. Los registros existentes se han conservado.');
-        }
+            setError('No se pudo confirmar el guardado. Puedes volver a intentarlo sin duplicar la toma.');
+        }finally{setSaving(false);}
     };
     return <div className="flex flex-col h-full bg-slate-950 text-slate-50">
         <p className="px-4 pt-4 text-sm text-blue-200">Registros de {activeBaby?.name ?? 'Sin asignar'}</p>
         {!activeBaby && <p className="px-4 mt-1 text-xs text-slate-400">Puedes crear un perfil en Ajustes. Esta toma se guardará sin asignar.</p>}
         <div className="flex p-4 gap-2 border-b border-white/5">
-            {(['log', 'stats'] as const).map(tab => <button key={tab} type="button" aria-pressed={view === tab}
+            {(['log', 'stats'] as const).map(tab => <button key={tab} type="button" disabled={saving} aria-pressed={view === tab}
                 onClick={() => setView(tab)} className={`flex-1 py-3 rounded-xl font-bold text-sm ${view === tab ? 'bg-blue-600' : 'bg-slate-800 text-slate-300'}`}>
                 {tab === 'log' ? 'Registrar toma' : 'Historial'}
             </button>)}
         </div>
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
-            {view === 'log' ? <form onSubmit={save} className="space-y-5">
+            {view === 'log' ? <form id="bottle-entry" onSubmit={event=>void save(event)}><fieldset disabled={saving} className="min-w-0 space-y-5">
                 <label className="block text-sm font-bold" htmlFor="bottle-amount">Cantidad tomada
                     <input id="bottle-amount" value={amount} onChange={e => { setAmount(e.target.value); setError(''); }}
                         inputMode="decimal" autoComplete="off" placeholder="Introduce la cantidad" aria-describedby={error ? 'bottle-error' : undefined}
@@ -87,9 +104,7 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 </label>
                 <p className="text-xs text-slate-400">La cantidad corresponde a lo que ha tomado. Puedes registrar una toma anterior.</p>
                 {error && <p id="bottle-error" role="alert" className="text-sm text-red-300">{error}</p>}
-                <button type="submit" className="w-full py-4 rounded-2xl bg-blue-600 font-bold">{editing?'Guardar cambios':'Guardar toma'}</button>
-                <button type="button" onClick={onClose} className="w-full py-3 text-slate-300">Cancelar</button>
-            </form> : <>
+            </fieldset></form> : <>
                 {saved && <p role="status" className="text-sm text-emerald-200">Toma guardada.</p>}
                 <section className="p-4 bg-slate-900 rounded-2xl space-y-3">
                     <h3 className="font-bold">Leche registrada · últimos 14 días</h3>
@@ -123,5 +138,6 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 </details>}
             </>}
         </div>
+        {view==='log'&&<div className="shrink-0 p-4 border-t border-white/10 bg-slate-900"><button type="submit" form="bottle-entry" disabled={saving} className="app-button-primary w-full">{saving?'Guardando…':editing?'Guardar cambios':'Guardar toma'}</button><button type="button" disabled={saving} onClick={onClose} className="w-full text-xs text-slate-300 pt-3">Cerrar · conservar borrador nuevo</button></div>}
     </div>;
 };

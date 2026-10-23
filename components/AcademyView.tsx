@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { EndocrineDashboard, EndocrineFull } from './tools/EndocrineWidget';
 import { ToolId } from './tools/types';
+import { PlaybackShortcut } from '../services/PlaybackContext';
 import { SleepGuide } from './guides/SleepGuide';
 import { MentalGuide } from './guides/MentalGuide';
 import { CprGuide } from './guides/CprGuide';
@@ -71,18 +72,19 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
     };
 
     return (
-        <div className="flex-1 pb-8 px-1 relative animate-[fade-in_0.5s_ease-out]">
+        <div className="premium-content flex-1 pb-8 px-1 relative animate-[fade-in_0.5s_ease-out]">
             
             {/* Guide Detail Modal */}
             {selectedGuideId && (
                 <div className="fixed inset-0 z-[60] bg-slate-950 animate-[slide-up_0.2s_ease-out] flex flex-col">
-                    <div className="p-4 flex items-center gap-4 border-b border-white/5 bg-slate-900/50 backdrop-blur-md">
-                        <button onClick={handleCloseGuide} className="p-2 -ml-2 text-slate-400 hover:text-white transition-colors">
+                    <div className="relative z-50 shrink-0 p-4 flex items-center gap-4 border-b border-white/5 bg-slate-900/95">
+                        <button aria-label="Volver a Academia" onClick={handleCloseGuide} className="w-11 h-11 grid place-items-center text-slate-300 hover:text-white transition-colors">
                             <ChevronRight className="rotate-180" size={24} />
                         </button>
                         <h2 className="text-lg font-bold text-white flex-1 text-center pr-8">
                             {selectedGuideId === 'endocrine_info' ? t('tool_endocrine_info') : t('tab_academy')}
                         </h2>
+                        <PlaybackShortcut/>
                     </div>
                     <div className="flex-1 overflow-hidden">
                         {renderGuideContent(selectedGuideId)}
@@ -117,7 +119,7 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
                 <div className="space-y-3">
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1">{t('academy_special_guides')}</h3>
                     <div 
-                        onClick={() => handleOpenGuide('endocrine_info')}
+                        role="button" tabIndex={0} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();handleOpenGuide('endocrine_info');}}} onClick={() => handleOpenGuide('endocrine_info')}
                         className="bg-slate-900 border border-emerald-500/20 rounded-[2rem] p-5 flex items-center gap-4 hover:bg-slate-800 transition-all cursor-pointer relative overflow-hidden"
                     >
                         <div className="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-2xl" />
@@ -149,8 +151,8 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
                         ].map((guide, i) => (
                             <div 
                                 key={i} 
-                                onClick={() => handleOpenGuide(guide.id)}
-                                className={`p-5 rounded-[2rem] bg-gradient-to-br ${guide.color} border border-white/5 flex items-center gap-4 hover:scale-[1.01] transition-all cursor-pointer`}
+                                role="button" tabIndex={0} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();handleOpenGuide(guide.id);}}} onClick={() => handleOpenGuide(guide.id)}
+                                className="p-4 rounded-3xl bg-slate-900 border border-white/10 flex items-center gap-4 hover:bg-slate-800 transition-colors cursor-pointer"
                             >
                                 <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center text-white/60">
                                     <guide.icon size={24} />
@@ -166,7 +168,7 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
                 </div>
 
                 {/* Inspiration Card */}
-                <div className="p-6 rounded-[2.5rem] bg-indigo-600 text-white relative overflow-hidden mt-8 shadow-xl shadow-indigo-900/20">
+                <div className="p-6 rounded-3xl bg-orange-100/5 border border-orange-100/15 text-orange-50 relative overflow-hidden mt-8 shadow-xl shadow-indigo-900/20">
                     <div className="relative z-10">
                         <Sparkles className="mb-3 text-indigo-200" size={24} />
                         <h3 className="text-lg font-bold mb-1">{t('academy_inspiration_title')}</h3>

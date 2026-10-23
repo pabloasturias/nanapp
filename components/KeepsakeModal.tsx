@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { X, Download, ChevronDown, Image as ImageIcon } from 'lucide-react';
+import { X, Download, ChevronDown, Share2, Image as ImageIcon } from 'lucide-react';
 import { useBaby } from '../services/BabyContext';
 import { useLanguage } from '../services/LanguageContext';
 import { useToolData } from '../services/hooks/useToolData';
@@ -9,7 +9,10 @@ import { keepsakeSvg } from '../services/keepsake';
 import { canvasBytes, imagePdf, prepareKeepsakePhoto, svgToCanvas } from '../services/keepsakeExport';
 import { postcardSvg } from '../services/keepsakePostcard';
 import { babyZodiac, KEEPSAKE_PHRASES } from '../services/keepsakeDetails';
-import { saveFile } from '../services/fileExport';
+import { saveFile, shareFile } from '../services/fileExport';
+import { PhotoCropper } from './PhotoCropper';
+import { NativeStorage } from '../services/StorageService';
+import { readKeepsakeStyle } from '../services/keepsakePreferences';
 import { syncNativeHistory } from '../services/nativeAudio';
 
 export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () => void }> = ({ onClose, onCreateProfile }) => {
@@ -18,16 +21,19 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
     const { t } = useLanguage();
     const [babyId, setBabyId] = useState(activeBabyId ?? '');
     const [period, setPeriod] = useState('30');
-    const [showName, setShowName] = useState(true);
-    const [showGrowth, setShowGrowth] = useState(true);
-    const [design, setDesign] = useState<'postcard' | 'complete'>('postcard');
-    const [layout, setLayout] = useState<'post' | 'story'>('post');
-    const [showZodiac, setShowZodiac] = useState(true);
-    const [showBirthDate, setShowBirthDate] = useState(false);
-    const [showListening, setShowListening] = useState(true);
+    const [style]=useState(()=>readKeepsakeStyle(NativeStorage.getItem('nanapp_keepsake_style')));
+    const [showName, setShowName] = useState(style.showName);
+    const [showGrowth, setShowGrowth] = useState(style.showGrowth);
+    const [design, setDesign] = useState<'postcard' | 'complete'>(style.design);
+    const [layout, setLayout] = useState<'post' | 'story'>(style.layout);
+    const [showZodiac, setShowZodiac] = useState(style.showZodiac);
+    const [showBirthDate, setShowBirthDate] = useState(style.showBirthDate);
+    const [showListening, setShowListening] = useState(style.showListening);
     const [dedication, setDedication] = useState<string>(KEEPSAKE_PHRASES[0].text);
     const [photo, setPhoto] = useState('');
     const [photoPosition, setPhotoPosition] = useState(50);
+    const [photoSource,setPhotoSource]=useState('');
+    const [photoEditor,setPhotoEditor]=useState(false);
     const [photoBusy, setPhotoBusy] = useState(false);
     const photoRequest = useRef(0);
     const dedicationInput = useRef<HTMLTextAreaElement>(null);
@@ -49,31 +55,30 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
     }, [baby, sessions, growth, period, showName, showGrowth, dedication, now, design, layout, showZodiac, showBirthDate, showListening, photo, photoPosition, t]);
     const preview = useMemo(() => svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` : '', [svg]);
     React.useEffect(()=>setMessage(''),[svg]);
+    React.useEffect(()=>{NativeStorage.setItem('nanapp_keepsake_style',JSON.stringify({design,layout,showName,showGrowth,showZodiac,showBirthDate,showListening}));},[design,layout,showName,showGrowth,showZodiac,showBirthDate,showListening]);
     const choosePhoto = async (file?: File) => {
         if (!file) return;
         const request = ++photoRequest.current;
         setPhotoBusy(true); setMessage('');
         try {
             const prepared = await prepareKeepsakePhoto(file);
-            if (request === photoRequest.current) { setPhoto(prepared); setPhotoPosition(50); }
+            if (request === photoRequest.current) {setPhotoSource(prepared);setPhotoEditor(true);setPhotoPosition(50);}
         } catch (error) { if(request===photoRequest.current)setMessage(error instanceof Error ? error.message : 'No se ha podido preparar la foto.'); }
         finally { if(request===photoRequest.current)setPhotoBusy(false); }
     };
-    const clearPhoto = () => { ++photoRequest.current; setPhoto(''); setPhotoBusy(false); };
-    const exportCard = async (format: 'pdf' | 'png') => {
-        if (!baby) return;
+    const clearPhoto = () => { ++photoRequest.current; setPhoto('');setPhotoSource('');setPhotoEditor(false); setPhotoBusy(false); };
+    const exportCard = async (format: 'pdf' | 'png',operation:'save'|'share'='save') => {
+        if (!baby || busy) return;
         setBusy(true); setMessage('');
         try {
-            const canvas = await svgToCanvas(svg);
+            const canvas = await svgToCanvas(svg,format==='png'?1080:2160);
             let data: Uint8Array;
-            if (format === 'pdf') data = imagePdf(await canvasBytes(canvas,'image/jpeg'),canvas.width,canvas.height);
-            else {
-                const social = document.createElement('canvas'); social.width=1080; social.height=Math.round(1080*canvas.height/canvas.width);
-                social.getContext('2d')!.drawImage(canvas,0,0,social.width,social.height);
-                data = await canvasBytes(social);
-            }
-            const result = await saveFile(`nanapp-${design === 'complete' ? 'recuerdo' : layout === 'story' ? 'historia' : 'postal'}-${new Date(now).toISOString().slice(0,10)}.${format}`,format === 'pdf' ? 'application/pdf' : 'image/png',data);
-            setMessage(result.cancelled ? 'Guardado cancelado.' : 'Recuerdo exportado. Puedes guardarlo o compartirlo desde la aplicación que elijas.');
+            try {
+                data = format==='pdf' ? imagePdf(await canvasBytes(canvas,'image/jpeg'),canvas.width,canvas.height) : await canvasBytes(canvas);
+            } finally { canvas.width=0; canvas.height=0; }
+            const name=`nanapp-${design === 'complete' ? 'recuerdo' : layout === 'story' ? 'historia' : 'postal'}-${new Date(now).toISOString().slice(0,10)}.${format}`;
+            if(operation==='share'){const result=await shareFile(name,format==='pdf'?'application/pdf':'image/png',data);setMessage(result.cancelled?'Compartir cancelado.':result.shared?'Selector para compartir abierto.':'Imagen exportada para que puedas compartirla.');}
+            else{const result=await saveFile(name,format==='pdf'?'application/pdf':'image/png',data);setMessage(result.cancelled?'Guardado cancelado.':'Recuerdo exportado. Puedes guardarlo o compartirlo desde la aplicación que elijas.');}
         } catch { setMessage('No se ha podido exportar. Vuelve a intentarlo.'); }
         finally { setBusy(false); }
     };
@@ -108,7 +113,7 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
                         <label className="block text-sm text-orange-50">Una foto suya, si te apetece<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || photoBusy} onChange={event=>{void choosePhoto(event.target.files?.[0]); event.target.value='';}} className="block w-full mt-3 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-700 file:p-3 file:text-white"/></label>
                         <p className="text-xs text-slate-400">Solo se usa para esta postal. No se sube a internet ni se guarda en el perfil. Sin foto, la luna será la protagonista.</p>
                         {photoBusy && <p role="status" className="text-xs text-orange-100">Preparando la foto…</p>}
-                        {photo && <div className="flex items-center gap-3"><label className="flex-1 text-xs text-slate-300">Encuadre<select value={photoPosition} onChange={event=>setPhotoPosition(Number(event.target.value))} className="w-full mt-2 p-2 rounded-lg bg-slate-800 text-white"><option value={0}>Parte superior</option><option value={50}>Centrado</option><option value={100}>Parte inferior</option></select></label><button type="button" onClick={clearPhoto} className="text-sm text-orange-100 underline p-2">Quitar foto</button></div>}
+                        {photo&&<div className="flex gap-3"><button type="button" onClick={()=>setPhotoEditor(true)} className="app-button-secondary flex-1 text-sm">Reencuadrar foto</button><button type="button" onClick={clearPhoto} className="text-sm text-orange-100 underline p-2">Quitar foto</button></div>}
                     </div>
                 </>}
                 <div className="flex flex-wrap gap-4 text-sm text-slate-200">
@@ -130,13 +135,15 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
         </div>
         {baby && <div className="shrink-0 border-t border-slate-800 bg-slate-950 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <div className="max-w-xl mx-auto space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                    <button disabled={busy || photoBusy || unavailable} onClick={()=>void exportCard('pdf')} className="p-3 border border-slate-600 text-orange-50 font-semibold rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"><Download size={18}/>Guardar PDF</button>
-                    <button disabled={busy || photoBusy || unavailable} onClick={()=>void exportCard('png')} className="p-3 bg-orange-100 text-slate-950 font-semibold rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"><ImageIcon size={18}/>Guardar imagen</button>
+                <div className="grid grid-cols-3 gap-2">
+                    <button aria-label="Guardar PDF" disabled={busy || photoBusy || unavailable} onClick={()=>void exportCard('pdf')} className="p-3 border border-slate-600 text-orange-50 font-semibold rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"><Download size={17}/>PDF</button>
+                    <button aria-label="Guardar imagen" disabled={busy || photoBusy || unavailable} onClick={()=>void exportCard('png')} className="p-3 bg-orange-100 text-slate-950 font-semibold rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"><ImageIcon size={17}/>Imagen</button>
+                    <button type="button" disabled={busy||photoBusy||unavailable} onClick={()=>void exportCard('png','share')} className="app-button-secondary flex items-center justify-center gap-1 text-xs"><Share2 size={16}/>Compartir</button>
                 </div>
                 {busy && <p role="status" className="text-xs text-orange-100">Preparando tu recuerdo…</p>}
                 {message && <p role="status" className="text-xs text-slate-200">{message}</p>}
             </div>
         </div>}
+        {photoEditor&&photoSource&&<PhotoCropper source={photoSource} onClose={()=>setPhotoEditor(false)} onDone={cropped=>{setPhoto(cropped);setPhotoEditor(false);}}/>}
     </div>;
 };

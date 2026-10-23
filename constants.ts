@@ -43,13 +43,13 @@ export const SOUNDS: SoundOption[] = [
     id: SoundType.OCEAN,
     label: 'Fondo Marino',
     Icon: Waves,
-    description: 'El vaivén de las mareas'
+    description: 'Ambiente sintético con un vaivén suave'
   },
   {
     id: SoundType.HAIR_DRYER,
     label: 'Secador',
     Icon: Wind,
-    description: 'Zumbido doméstico cálido'
+    description: 'Zumbido sintético amplio y continuo'
   },
   {
     id: SoundType.FOREST,
@@ -67,7 +67,7 @@ export const SOUNDS: SoundOption[] = [
     id: SoundType.TRAIN,
     label: 'Tren',
     Icon: TrainFront,
-    description: 'Traqueteo rítmico'
+    description: 'Un traqueteo rítmico de síntesis'
   },
   {
     id: SoundType.CAT_PURR,
@@ -79,7 +79,7 @@ export const SOUNDS: SoundOption[] = [
     id: SoundType.STREAM,
     label: 'Arroyo',
     Icon: Droplets,
-    description: 'Agua fluyendo suave'
+    description: 'Ambiente sintético de agua y burbujas'
   },
   {
     id: SoundType.LULLABY,
@@ -97,7 +97,7 @@ export const SOUNDS: SoundOption[] = [
     id: SoundType.NIGHT_CRICKETS,
     label: 'Grillos',
     Icon: Moon,
-    description: 'Noche de verano'
+    description: 'Ambiente sintético con pulsos agudos'
   }
 ];
 

@@ -1,7 +1,7 @@
 package com.pabloasturias.nanapp;
 
 import android.os.Bundle;
-import androidx.core.view.WindowCompat;
+import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -13,6 +13,8 @@ public class MainActivity extends BridgeActivity {
         
         androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        // SystemBars applies system bar, cutout and keyboard insets to the WebView.
+        // viewport-fit=contain keeps every fixed modal inside the usable window.
+        EdgeToEdge.enable(this);
     }
 }

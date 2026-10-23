@@ -11,6 +11,7 @@ interface ControlsProps {
     timerDuration: number; timerRemaining: number | null;
     onAdjustTimer: (delta: number) => void;
     isTimerActive: boolean; onToggleTimerActive: () => void;
+    onPresetTimer:(minutes:number)=>void;
     volume: number; isMuted: boolean;
     onVolumeChange: (value: number) => void; onToggleMute: () => void;
 }
@@ -46,6 +47,7 @@ export const Controls: React.FC<ControlsProps> = props => {
             <button type="button" aria-label={props.isTimerActive ? 'Desactivar temporizador' : 'Activar temporizador'} aria-pressed={props.isTimerActive} onClick={props.onToggleTimerActive} className="min-h-10 min-w-16 px-1 text-sm tabular-nums text-orange-100 font-medium rounded-xl hover:bg-white/5">{props.isTimerActive ? time : 'Sin límite'}</button>
             <button type="button" aria-label="Ampliar temporizador cinco minutos" disabled={!props.isTimerActive} onClick={()=>props.onAdjustTimer(5)} className="w-10 h-10 grid place-items-center rounded-xl text-slate-300 hover:bg-white/5 disabled:opacity-25"><Plus size={15}/></button>
         </div>
+        <details className="mt-2"><summary className="text-xs text-orange-100/75 cursor-pointer py-1">Elegir duración</summary><div className="grid grid-cols-4 gap-2 mt-2">{[15,30,45,60].map(minutes=><button key={minutes} type="button" onClick={()=>props.onPresetTimer(minutes)} className="min-h-11 rounded-xl border border-slate-600 text-xs text-orange-50">{minutes} min</button>)}</div><p className="text-xs text-slate-400 mt-2">{props.isPaused?'El tiempo está detenido durante la pausa.':props.isPlaying?'El contador muestra lo que queda.':'La cuenta empieza al escuchar.'}</p></details>
         <div className="nana-volume-row flex items-center gap-2 mt-2">
             <button type="button" aria-label={props.isMuted ? 'Activar sonido' : 'Silenciar sonido'} aria-pressed={props.isMuted} onClick={props.onToggleMute} className="grid place-items-center w-10 h-9 shrink-0 rounded-xl text-slate-400 hover:bg-white/5">{props.isMuted || props.volume===0 ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button>
             <input aria-label="Volumen de la nana" aria-valuetext={props.isMuted ? 'Silenciado' : `${Math.round(props.volume*100)} %`} type="range" min="0" max="1" step="0.01" value={props.volume} onChange={event=>{props.onVolumeChange(Number(event.target.value));if(props.isMuted)props.onToggleMute();}} className="nana-volume flex-1 min-w-0"/>

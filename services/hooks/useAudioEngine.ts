@@ -23,12 +23,14 @@ export const useAudioEngine = (initialVolume = 0.5, babyId?: string) => {
     const [fadeDuration, setFadeDuration] = useState(() => Number(NativeStorage.getItem('dw_fade') ?? '1.5') || 1.5);
     const [heartbeatLayer, setHeartbeatLayer] = useState(false);
 
-    const play = useCallback((sound: SoundType, timerSeconds: number | null = null) => {
+    const play = useCallback((sound: SoundType, timerSeconds: number | null = null, chosenVolume?:number) => {
         const revision = ++request.current;
+        const nextVolume=chosenVolume===undefined?volume:Math.max(0,Math.min(1,chosenVolume));
+        if(chosenVolume!==undefined)setVolume(nextVolume);
         setCurrentSound(sound); setIsPlaying(true); setIsPaused(false);
-        if (!android()) { engineRef.current?.play(sound); return; }
+        if (!android()) {engineRef.current?.setVolume(isMuted?0:nextVolume);engineRef.current?.play(sound); return; }
         void NativeAudio.startService({ label: `Nanapp: ${t(sound as any)}`, soundFile: `${sound.toLowerCase()}.wav`,
-            volume: isMuted ? 0 : volume, babyId, timerSeconds }).catch(() => {
+            volume: isMuted ? 0 : nextVolume, babyId, timerSeconds }).catch(() => {
                 if (revision !== request.current) return;
                 setIsPlaying(false); setIsPaused(true);
                 toast('No se pudo iniciar la nana. Vuelve a intentarlo.');

@@ -5,6 +5,10 @@ const config: CapacitorConfig = {
   appName: 'Nanapp',
   webDir: 'dist',
   plugins: {
+    SystemBars: {
+      insetsHandling: 'css',
+      style: 'DARK'
+    },
     StatusBar: {
       overlaysWebView: true,
       style: 'DARK'

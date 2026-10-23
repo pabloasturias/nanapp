@@ -84,6 +84,7 @@ public class AudioForegroundService extends Service {
         AudioForegroundService target = instance;
         if (target == null) return;
         target.currentVolume = volume;
+        target.volumeRampRevision++;
         if (target.currentPlayer != null) target.currentPlayer.setVolume(volume,volume);
         if (target.nextPlayer != null) target.nextPlayer.setVolume(volume,volume);
     }
@@ -93,6 +94,22 @@ public class AudioForegroundService extends Service {
     private PowerManager.WakeLock wakeLock;
     private String currentSoundFile = null;
     private float currentVolume = 0.5f;
+    private int volumeRampRevision = 0;
+    private void rampInVolume() {
+        final int revision=++volumeRampRevision;
+        final long started=SystemClock.elapsedRealtime();
+        Runnable ramp=new Runnable(){@Override public void run(){
+            if(revision!=volumeRampRevision||!playing)return;
+            float progress=Math.min(1f,(SystemClock.elapsedRealtime()-started)/300f);
+            try{
+                float value=currentVolume*progress;
+                if(currentPlayer!=null)currentPlayer.setVolume(value,value);
+                if(nextPlayer!=null)nextPlayer.setVolume(value,value);
+            }catch(IllegalStateException ignored){return;}
+            if(progress<1f)timerHandler.postDelayed(this,20);
+        }};
+        ramp.run();
+    }
     private AudioManager audioManager;
     private AudioFocusRequest focusRequest;
     private MediaPlayer pausedPlayer;
@@ -309,9 +326,11 @@ public class AudioForegroundService extends Service {
                 return;
             }
             if (pausedPlayer != null) {
+                pausedPlayer.setVolume(0f, 0f);
                 pausedPlayer.start();
                 pausedPlayer = null;
                 playing = true;
+                rampInVolume();
                 beginHistory();
                 updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                 if (wakeLock != null && !wakeLock.isHeld()) wakeLock.acquire();
@@ -328,8 +347,11 @@ public class AudioForegroundService extends Service {
                 currentPlayer.setNextMediaPlayer(nextPlayer);
                 setupPingPong(currentPlayer, nextPlayer);
                 setupPingPong(nextPlayer, currentPlayer);
+                currentPlayer.setVolume(0f, 0f);
+                nextPlayer.setVolume(0f, 0f);
                 currentPlayer.start();
                 playing = true;
+                rampInVolume();
                 beginHistory();
                 updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                 if (wakeLock != null && !wakeLock.isHeld()) {
@@ -378,6 +400,7 @@ public class AudioForegroundService extends Service {
     }
 
     private void pauseAudio() {
+        volumeRampRevision++;
         checkpointHistory(false);
         playing = false;
         if (timerDeadline > 0) pausedTimerMs = Math.max(0, timerDeadline - SystemClock.elapsedRealtime());
@@ -400,6 +423,7 @@ public class AudioForegroundService extends Service {
     }
 
     private void stopAudio() {
+        volumeRampRevision++;
         checkpointHistory(false);
         playing = false;
         pausedPlayer = null;
