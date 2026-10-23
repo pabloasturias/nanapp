@@ -182,6 +182,8 @@ const AppContent: React.FC = () => {
         window.history.pushState({ tab, modal: undefined }, '');
     };
 
+    useEffect(()=>{const openAudio=()=>navigateToTab('audio');window.addEventListener('nanapp_open_audio',openAudio);return()=>window.removeEventListener('nanapp_open_audio',openAudio);},[activeTab]);
+
     const openModal = (modalName: string) => {
         if (modalName === 'settings') setShowSettings(true);
         if (modalName === 'manage') setShowManageSounds(true);

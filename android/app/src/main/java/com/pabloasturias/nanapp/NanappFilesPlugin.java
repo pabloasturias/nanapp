@@ -40,7 +40,7 @@ public class NanappFilesPlugin extends Plugin {
     private File readyFile(PluginCall call) throws IOException {
         String mime = call.getString("mime");
         Integer size = call.getInt("size");
-        if (call.getString("name") == null || !("image/png".equals(mime) || "application/pdf".equals(mime)) || size == null || size <= 0 || size > MAX_FILE_BYTES) throw new IOException("Invalid file");
+        if (call.getString("name") == null || !("image/png".equals(mime) || "application/pdf".equals(mime) || "text/calendar".equals(mime)) || size == null || size <= 0 || size > MAX_FILE_BYTES) throw new IOException("Invalid file");
         File file = stagedFile(call.getString("token"));
         if (!file.isFile() || file.length() != size) throw new IOException("Incomplete file");
         return file;

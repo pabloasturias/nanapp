@@ -1,4 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import { useActivityTimer } from '../../services/hooks/useActivityTimer';
+import { useRecordActions } from '../../services/hooks/useRecordActions';
+import { useBaby } from '../../services/BabyContext';
+import React, { useState, useMemo, useEffect } from 'react';
+import { NativeStorage } from '../../services/StorageService';
+import { sameRecord } from '../../services/toolLogs';
+import { localInputDate,parseRecordDate } from '../../services/recordDates';
+import { RecordDialog } from '../RecordDialog';
 import { Droplets, Minus, Plus, Activity, Calendar, Play, StopCircle, Clock, Package, TrendingUp } from 'lucide-react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { PumpingLog } from './types';
@@ -16,8 +23,7 @@ export const PumpingDashboard: React.FC = () => {
             .reduce((acc, curr) => acc + (curr.amountMl || 0), 0);
     }, [logs]);
 
-    // Stock calculation (Total since ever - what might have been used if we had bottle tracking sync)
-    // For now, just sum all logs as "Stock Available" (simplified)
+    // Cumulative recorded volume is not the amount currently stored.
     const stockTotal = useMemo(() => {
         return logs.reduce((acc, curr) => acc + (curr.amountMl || 0), 0);
     }, [logs]);
@@ -33,7 +39,7 @@ export const PumpingDashboard: React.FC = () => {
                 </div>
             </div>
             <span className="text-[10px] opacity-70">
-                24h / Stock total
+                Últimas 24 h / Total anotado
             </span>
         </div>
     );
@@ -41,19 +47,17 @@ export const PumpingDashboard: React.FC = () => {
 
 export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { t } = useLanguage();
-    const { addLog, logs, removeLog } = useToolData<PumpingLog>('pumping');
-    const [amount, setAmount] = useState(100);
-    const [side, setSide] = useState<'left' | 'right' | 'double'>('double');
-    const [isTimerRunning, setIsTimerRunning] = useState(false);
-    const [seconds, setSeconds] = useState(0);
-
-    React.useEffect(() => {
-        let interval: number;
-        if (isTimerRunning) {
-            interval = window.setInterval(() => setSeconds(s => s + 1), 1000);
-        }
-        return () => clearInterval(interval);
-    }, [isTimerRunning]);
+    const {save,saving,error,setError,reset,logs,removeLog}=useRecordActions<PumpingLog>('pumping');
+    const {activeBaby}=useBaby();
+    const amountKey=`nanapp_pumping_amount_${activeBaby?.id??'unassigned'}`;
+    const [amount,setAmount]=useState(()=>{const saved=Number(NativeStorage.getItem(amountKey));return Number.isFinite(saved)&&saved>0?saved:0;});
+    useEffect(()=>{NativeStorage.setItem(amountKey,String(amount));},[amountKey,amount]);
+    const [editing,setEditing]=useState<PumpingLog|null>(null),[editAmount,setEditAmount]=useState(''),[editDate,setEditDate]=useState('');
+    const timer=useActivityTimer(`nanapp_activity_pumping_${activeBaby?.id??'unassigned'}`,'double');
+    const isTimerRunning=timer.state.startedAt!==null,seconds=timer.seconds;
+    const side=(['left','right','double'].includes(timer.state.mode)?timer.state.mode:'double') as 'left'|'right'|'double';
+    const setSide=(value:'left'|'right'|'double')=>timer.setMode(value);
+    const setIsTimerRunning=(running:boolean)=>running?timer.start():timer.pause();
 
     const formatTime = (s: number) => {
         const m = Math.floor(s / 60);
@@ -61,18 +65,14 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         return `${m}:${sec.toString().padStart(2, '0')}`;
     };
 
-    const handleSave = () => {
-        addLog({
-            timestamp: Date.now(),
-            durationSeconds: 0, // Not relevant as per user
-            amountMl: amount,
-            side: side
-        });
-        if (navigator.vibrate) navigator.vibrate(50);
-        // Reset or Close? Usually nice to keep open for stats, but "Save" implies done. 
-        // Let's reset but keep open to see chart update? Or close.
-        // Dashboard usually closes on save.
-        onClose();
+    const handleSave=async()=>{
+        if(!Number.isFinite(amount)||amount<=0){setError('Introduce la cantidad extraída, mayor que cero.');return;}
+        if(await save({timestamp:timer.state.firstAt??Date.now(),durationSeconds:timer.readSeconds(),amountMl:amount,side})){timer.reset();setAmount(0);onClose();}
+    };
+    const saveEdit=async()=>{
+        if(!editing)return;const quantity=Number(editAmount),timestamp=parseRecordDate(editDate);
+        if(!Number.isFinite(quantity)||quantity<=0||timestamp===null||activeBaby&&timestamp<activeBaby.birthDate){setError('Revisa la cantidad y la fecha de la extracción.');return;}
+        if(await save({...editing,amountMl:quantity,timestamp},editing))setEditing(null);
     };
 
     // Stats Calculation
@@ -127,6 +127,8 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     return (
         <div className="flex flex-col h-full bg-slate-950 overflow-y-auto">
+            {error&&<p role="alert" className="p-4 text-sm text-red-200">{error}</p>}
+
 
             {/* Timer Section */}
             <div className="p-6 pb-2 flex flex-col items-center border-b border-white/5">
@@ -136,7 +138,7 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     className={`flex items-center gap-3 px-8 py-3 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all ${isTimerRunning ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-violet-600 text-white shadow-lg shadow-violet-900/40'}`}
                 >
                     {isTimerRunning ? <StopCircle size={18} /> : <Play size={18} />}
-                    {isTimerRunning ? 'Parar' : 'Iniciar Timer'}
+                    {isTimerRunning ? 'Parar' : 'Iniciar cronómetro'}
                 </button>
             </div>
 
@@ -147,17 +149,17 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     <span className="text-[10px] font-black text-violet-400 uppercase tracking-widest mb-4">{t('tool_pumping_amount_collected')}</span>
                     <div className="flex items-center gap-6">
                         <button
-                            onClick={() => setAmount(a => Math.max(0, a - 10))}
+                            aria-label="Reducir cantidad extraída" onClick={() => setAmount(a => Math.max(0, a - 10))}
                             className="w-12 h-12 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center hover:bg-slate-700 active:scale-95 transition-all"
                         >
                             <Minus size={20} />
                         </button>
                         <div className="text-center w-32">
-                            <span className="text-5xl font-bold text-white tabular-nums">{amount}</span>
+                            <input aria-label="Cantidad extraída en mililitros" type="number" min="0" step="any" inputMode="decimal" value={amount} onChange={event=>setAmount(Number(event.target.value))} className="app-input text-center text-2xl"/>
                             <span className="text-base font-bold text-slate-500 ml-1">ml</span>
                         </div>
                         <button
-                            onClick={() => setAmount(a => a + 10)}
+                            aria-label="Aumentar cantidad extraída" onClick={() => setAmount(a => a + 10)}
                             className="w-12 h-12 rounded-full bg-violet-600 text-white flex items-center justify-center hover:bg-violet-500 shadow-lg shadow-violet-900/50 active:scale-95 transition-all"
                         >
                             <Plus size={20} />
@@ -189,7 +191,7 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 </div>
 
                 <button
-                    onClick={handleSave}
+                    disabled={saving} onClick={()=>void handleSave()}
                     className="w-full py-4 rounded-xl font-bold text-lg bg-slate-200 text-slate-900 shadow-lg hover:bg-white transition-all active:scale-[0.98]"
                 >
                     Guardar
@@ -206,21 +208,7 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     <span className="text-[10px] uppercase text-slate-500 font-bold">{t('period_7_days_label')}</span>
                     <span className="text-lg font-bold text-white">{stat7d}<span className="text-xs text-slate-500 ml-0.5">ml</span></span>
                 </div>
-                <div className="col-span-2 bg-slate-900 border border-white/5 p-4 rounded-xl space-y-2">
-                    <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center justify-between">
-                        <span>{t('tool_pumping_balance')}</span>
-                        <TrendingUp size={14} />
-                    </h3>
-                    <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-slate-500">
-                        <span className="text-white">
-                            {Math.round((dailyChart.reduce((a,b)=>a+b.left,0) / (dailyChart.reduce((a,b)=>a+b.total,0) || 1)) * 100)}% / {Math.round((dailyChart.reduce((a,b)=>a+b.right,0) / (dailyChart.reduce((a,b)=>a+b.total,0) || 1)) * 100)}%
-                        </span>
-                    </div>
-                    <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
-                        <div className="h-full bg-pink-500" style={{ width: `${(dailyChart.reduce((a,b)=>a+b.left,0) / (dailyChart.reduce((a,b)=>a+b.total,0) || 1)) * 100}%` }}></div>
-                        <div className="h-full bg-purple-500" style={{ width: `${(dailyChart.reduce((a,b)=>a+b.right,0) / (dailyChart.reduce((a,b)=>a+b.total,0) || 1)) * 100}%` }}></div>
-                    </div>
-                </div>
+                <div className="col-span-2 bg-slate-900 border border-white/5 p-4 rounded-xl space-y-2"><h3 className="text-sm text-slate-300">Lo que anotaste · últimos 7 días</h3>{(['left','right','double'] as const).map(value=><p key={value} className="text-sm text-slate-400">{value==='left'?'Izquierdo':value==='right'?'Derecho':'Ambos'}: {logs.filter(log=>log.side===value&&log.timestamp>=Date.now()-7*86400000).reduce((sum,log)=>sum+log.amountMl,0)} ml</p>)}<p className="text-xs text-slate-400">Los registros de ambos pechos se conservan juntos, sin estimar cuánto corresponde a cada uno.</p></div>
             </div>
 
             {/* Chart */}
@@ -236,19 +224,10 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
                                 {/* Tooltip */}
                                 <div className="absolute bottom-full mb-2 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10 border border-white/10">
-                                    {Math.round(d.total)}ml (L:{Math.round(d.left)} R:{Math.round(d.right)})
+                                    {Math.round(d.total)} ml
                                 </div>
 
-                                <div className="w-full bg-slate-800 rounded-t-sm relative overflow-hidden" style={{ height: `${Math.max(heightPct, 2)}%` }}>
-                                    <div
-                                        className="absolute bottom-0 w-full bg-purple-500/80"
-                                        style={{ height: `${rightShare}%` }}
-                                    />
-                                    <div
-                                        className="absolute top-0 w-full bg-pink-500/80"
-                                        style={{ height: `${leftShare}%` }}
-                                    />
-                                </div>
+                                <div className="w-full bg-purple-400 rounded-t-sm" style={{height:`${Math.max(heightPct,2)}%`}} aria-hidden="true"/>
                                 <span className={`text-[9px] font-bold ${i === 9 ? 'text-white' : 'text-slate-600'}`}>
                                     {d.dayName}
                                 </span>
@@ -257,6 +236,9 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     })}
                 </div>
             </div>
+            <section className="px-5 pb-6 space-y-3"><h3 className="text-lg text-orange-50">Extracciones anotadas</h3>{!logs.length?<p className="text-sm text-slate-400">Aquí verás cada extracción, su fecha y la duración que hayas cronometrado.</p>:logs.map(log=><div key={log.id??log.timestamp} className="p-4 rounded-2xl border border-white/10 bg-slate-900 text-sm"><p className="text-orange-50">{log.amountMl} ml · {log.side==='left'?'Izquierdo':log.side==='right'?'Derecho':'Ambos'}</p><p className="text-slate-400 mt-1">{new Date(log.timestamp).toLocaleString('es-ES')} · {log.durationSeconds?formatTime(log.durationSeconds):'Sin tiempo anotado'}</p><div className="flex gap-3 mt-2"><button type="button" className="app-button-secondary text-xs" onClick={()=>{reset();setEditing(log);setEditAmount(String(log.amountMl));setEditDate(localInputDate(log.timestamp,true));}}>Editar extracción</button><button type="button" className="app-button-secondary text-xs" onClick={()=>removeLog(record=>sameRecord(record,log))}>Retirar extracción</button></div></div>)}</section>
+            {editing&&<RecordDialog title="Editar extracción" onClose={()=>!saving&&setEditing(null)} onSave={()=>void saveEdit()} saving={saving} saveLabel="Guardar cambios"><label className="block text-sm text-slate-300">Cantidad (ml)<input aria-label="Cantidad de la extracción guardada" type="number" min="0" step="any" value={editAmount} onChange={event=>setEditAmount(event.target.value)} className="app-input mt-2"/></label><label className="block text-sm text-slate-300">Fecha y hora<input aria-label="Fecha de la extracción guardada" type="datetime-local" max={localInputDate(Date.now(),true)} value={editDate} onChange={event=>setEditDate(event.target.value)} className="app-input mt-2"/></label>{error&&<p role="alert" className="text-sm text-red-200">{error}</p>}</RecordDialog>}
+
         </div>
     );
 };

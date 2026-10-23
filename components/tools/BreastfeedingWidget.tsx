@@ -1,8 +1,11 @@
+import { sameRecord } from '../../services/toolLogs';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Play, Pause, Square, History, Clock, Zap, Timer, Trash2, CheckCircle2, RefreshCw } from 'lucide-react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { BreastfeedingLog } from './types';
 import { useLanguage } from '../../services/LanguageContext';
+import { useRecordActions } from '../../services/hooks/useRecordActions';
+import { useActivityTimer } from '../../services/hooks/useActivityTimer';
 import { TimelineChart } from './visualizations/TimelineChart';
 import { useBaby } from '../../services/BabyContext';
 
@@ -28,7 +31,7 @@ export const BreastfeedingDashboard: React.FC = () => {
         return `${mins} min`;
     };
 
-    const nextSide = latest.side === 'L' ? 'R' : 'L';
+    const nextSide = latest.side;
     const nextSideLabel = nextSide === 'L' ? t('tool_bf_left') : t('tool_bf_right');
     const sideColor = nextSide === 'L' ? 'text-pink-300' : 'text-purple-300';
 
@@ -39,7 +42,7 @@ export const BreastfeedingDashboard: React.FC = () => {
             </div>
             <div className="flex flex-col">
                 <div className="flex items-center gap-1 font-bold text-slate-300 mb-0.5 leading-none">
-                    <span className="text-[9px] opacity-70 uppercase tracking-tighter">{t('tool_bf_next')}: </span>
+                    <span className="text-[9px] opacity-70 uppercase tracking-tighter">Última toma: </span>
                     <span className={`text-[11px] ${sideColor}`}>{nextSideLabel}</span>
                 </div>
                 <span className="text-[10px] opacity-40 italic">
@@ -53,21 +56,17 @@ export const BreastfeedingDashboard: React.FC = () => {
 // --- Full View Component (Modal Content) ---
 export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { t } = useLanguage();
-    const { addLog, logs, removeLog } = useToolData<BreastfeedingLog>('breastfeeding');
+    const { save, saving,error,setError,logs,removeLog } = useRecordActions<BreastfeedingLog>('breastfeeding');
     const { activeBaby } = useBaby();
 
-    const [isTimerMode, setIsTimerMode] = useState(false);
-    const [isActive, setIsActive] = useState(false);
-    const [isPaused, setIsPaused] = useState(false);
-    
-    // Manual entry state
-    const [isManualEntry, setIsManualEntry] = useState<'L' | 'R' | null>(null);
-    const [manualMinutes, setManualMinutes] = useState(15);
-
-    const [side, setSide] = useState<'L' | 'R'>('L');
-    const [duration, setDuration] = useState(0);
-    const startTimeRef = useRef<number | null>(null);
-    const intervalRef = useRef<number | null>(null);
+    const timer=useActivityTimer(`nanapp_activity_breastfeeding_${activeBaby?.id??'unassigned'}`,'L');
+    const [isTimerMode,setIsTimerMode]=useState(timer.state.firstAt!==null);
+    const isActive=timer.state.firstAt!==null,isPaused=timer.state.startedAt===null;
+    const [isManualEntry,setIsManualEntry]=useState<'L'|'R'|null>(null);
+    const [manualMinutes,setManualMinutes]=useState(15);
+    const side=(timer.state.mode==='R'?'R':'L') as 'L'|'R';
+    const setSide=(value:'L'|'R')=>timer.setMode(value);
+    const duration=timer.seconds;
 
     // Filter Logs for active Baby
     const babyLogs = useMemo(() => {
@@ -75,114 +74,28 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
         return logs.filter(l => !l.babyId || l.babyId === activeBaby.id);
     }, [logs, activeBaby]);
 
-    // Get Next Side Suggestion
-    const latestLog = babyLogs.length > 0 ? babyLogs[0] : null;
-    const recommendedSide = latestLog ? (latestLog.side === 'L' ? 'R' : 'L') : 'L';
-
-    // Initialize side if not tracking
-    useEffect(() => {
-        if (!isActive) {
-            setSide(recommendedSide);
-        }
-    }, [recommendedSide, isActive]);
-
-    // Timer Logic
-    useEffect(() => {
-        if (isActive && !isPaused) {
-            intervalRef.current = window.setInterval(() => {
-                setDuration(d => d + 1);
-            }, 1000);
-        } else {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-        }
-        return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-    }, [isActive, isPaused]);
-
-    const handleStartTimer = (selectedSide: 'L' | 'R') => {
-        setSide(selectedSide);
-        setIsTimerMode(true);
-        if (!isActive) {
-            setIsActive(true);
-            setDuration(0);
-            startTimeRef.current = Date.now();
-        } else {
-            setIsPaused(false);
-        }
+    const latestLog=babyLogs[0]??null;
+    const handleStartTimer=(selectedSide:'L'|'R')=>{setSide(selectedSide);setIsTimerMode(true);timer.start();};
+    const handleSaveManual=async()=>{
+        if(!isManualEntry)return;
+        if(await save({side:isManualEntry,durationSeconds:manualMinutes*60,manual:true,timestamp:Date.now()-manualMinutes*60000})){setIsManualEntry(null);}
+    };
+    const handleQuickLog=async(selectedSide:'L'|'R',mins:number)=>{
+        if(await save({side:selectedSide,durationSeconds:mins*60,manual:true,timestamp:Date.now()-mins*60000}))onClose();
+    };
+    const handlePause=()=>timer.pause();
+    const handleStop=async()=>{
+        const seconds=timer.readSeconds();
+        if(seconds<=0){setError('El cronómetro todavía no ha contado un segundo.');return;}
+        if(await save({side,durationSeconds:seconds,manual:false,timestamp:timer.state.firstAt??Date.now()})){timer.reset();setIsTimerMode(false);}
+    };
+    const handleQuickSwitch=async()=>{
+        const seconds=timer.readSeconds();
+        if(seconds>0&&!await save({side,durationSeconds:seconds,manual:false,timestamp:timer.state.firstAt??Date.now()}))return;
+        const next=side==='L'?'R':'L';timer.reset(next);timer.start();setIsTimerMode(true);
     };
 
-    const handleSaveManual = () => {
-        if (!isManualEntry) return;
-        addLog({
-            side: isManualEntry,
-            durationSeconds: manualMinutes * 60,
-            manual: true,
-            babyId: activeBaby?.id,
-            timestamp: Date.now() - (manualMinutes * 60000) // Assumes it ended just now
-        });
-        if (navigator.vibrate) navigator.vibrate(50);
-        setIsManualEntry(null);
-    };
-
-    const handleQuickLog = (selectedSide: 'L' | 'R', mins: number) => {
-        addLog({
-            side: selectedSide,
-            durationSeconds: mins * 60,
-            manual: true,
-            babyId: activeBaby?.id,
-            timestamp: Date.now() - (mins * 60000)
-        });
-        if (navigator.vibrate) navigator.vibrate(50);
-        onClose();
-    };
-
-    const handlePause = () => {
-        setIsPaused(true);
-    };
-
-    const handleStop = () => {
-        setIsActive(false);
-        setIsPaused(false);
-        setIsTimerMode(false);
-
-        if (startTimeRef.current && duration > 0) {
-            addLog({
-                side,
-                durationSeconds: duration,
-                manual: false,
-                babyId: activeBaby?.id
-            });
-        }
-        setDuration(0);
-        startTimeRef.current = null;
-    };
-
-    const handleQuickSwitch = () => {
-        // 1. Save current side if enough time has passed
-        if (duration > 0) {
-            addLog({
-                side,
-                durationSeconds: duration,
-                manual: false,
-                babyId: activeBaby?.id
-            });
-        }
-        
-        // 2. Flip side and reset timer
-        const newSide = side === 'L' ? 'R' : 'L';
-        setSide(newSide);
-        setDuration(0);
-        startTimeRef.current = Date.now();
-        setIsActive(true);
-        setIsPaused(false);
-
-        if (navigator.vibrate) navigator.vibrate([30, 50]);
-    };
-    
-    const handleDelete = (timestamp: number) => {
-        if(window.confirm(t('breastfeeding_delete_confirm'))) {
-            removeLog(l => l.timestamp === timestamp);
-        }
-    }
+    const handleDelete=(entry:BreastfeedingLog)=>removeLog(record=>sameRecord(record,entry));
 
     const formatTime = (secs: number) => {
         const m = Math.floor(secs / 60);
@@ -194,21 +107,15 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
     const history = useMemo(() => {
         const now = new Date();
         const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        const endOfDay = startOfDay + 86400000;
+        const endOfDay = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime();
         return babyLogs.filter(l => l.timestamp >= startOfDay && l.timestamp < endOfDay);
     }, [babyLogs]);
 
     return (
         <div className="flex flex-col h-full bg-slate-950 overflow-y-auto">
-            {/* Top Area: Suggestion */}
-            {!isActive && !isManualEntry && (
-                <div className="shrink-0 p-6 pb-2 text-center mt-4">
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">{t('tool_bf_next')}</p>
-                    <div className={`inline-block px-8 py-2 rounded-full text-2xl font-bold border transition-colors ${recommendedSide === 'L' ? 'bg-pink-500/20 border-pink-500 text-pink-200 shadow-[0_0_20px_rgba(236,72,153,0.3)]' : 'bg-purple-500/20 border-purple-500 text-purple-200 shadow-[0_0_20px_rgba(168,85,247,0.3)]'}`}>
-                        {recommendedSide === 'L' ? t('tool_bf_left') : t('tool_bf_right')}
-                    </div>
-                </div>
-            )}
+            {error&&<p role="alert" className="p-4 text-sm text-red-200">{error}</p>}
+            {isActive&&<p className="px-4 pt-3 text-xs text-slate-400">El cronómetro se conserva si sales de esta herramienta.</p>}
+            {!isActive&&!isManualEntry&&<p className="p-5 text-center text-sm text-slate-300">{latestLog?`Última toma anotada: ${latestLog.side==='L'?'izquierda':'derecha'}. Elige el lado que quieras registrar.`:'Elige el lado para iniciar el cronómetro o anotar una toma anterior.'}</p>}
 
             {/* Main Controls Area */}
             <div className="flex-none min-h-[35vh] flex flex-col items-center justify-center p-4">
@@ -225,7 +132,7 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
                             <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                                 <circle cx="50" cy="50" r="44" stroke="rgba(255, 255, 255, 0.03)" strokeWidth="5" fill="transparent" />
                                 <circle cx="50" cy="50" r="44" stroke={side === 'L' ? '#ec4899' : '#a855f7'} strokeWidth="5" fill="transparent"
-                                        strokeDasharray="276.4" strokeDashoffset={276.4 - (276.4 * Math.min(duration, 900)) / 900}
+                                        strokeDasharray="276.4" strokeDashoffset={0}
                                         strokeLinecap="round"
                                         className="transition-all duration-1000" />
                             </svg>
@@ -233,32 +140,32 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
                                 <div className="text-5xl font-mono font-black text-white drop-shadow-md tracking-tight">
                                     {formatTime(duration)}
                                 </div>
-                                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">Lactando</span>
+                                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">{isPaused?'En pausa':'Cronómetro en marcha'}</span>
                             </div>
                         </div>
 
                         <div className="flex flex-col items-center gap-1 opacity-70 mb-2">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{t('tool_bf_est_end')}</span>
+                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Iniciada a las</span>
                             <span className="text-sm font-bold text-slate-300">
-                                {new Date(Date.now() + (15 * 60000)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                {new Date(timer.state.firstAt??Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                         </div>
                         <div className="flex items-center gap-6 mt-8">
-                            <button onClick={handleStop} className="w-16 h-16 bg-slate-800 text-slate-400 rounded-full border border-white/10 flex items-center justify-center hover:text-red-400 hover:border-red-500/50 transition-all">
+                            <button aria-label="Guardar toma y terminar cronómetro" disabled={saving} onClick={()=>void handleStop()} className="w-16 h-16 bg-slate-800 text-slate-400 rounded-full border border-white/10 flex items-center justify-center hover:text-red-400 hover:border-red-500/50 transition-all">
                                 <Square size={24} fill="currentColor" />
                             </button>
                             
                             {!isPaused ? (
-                                <button onClick={handlePause} className="w-24 h-24 bg-amber-500/20 text-amber-500 rounded-full border border-amber-500/50 flex items-center justify-center hover:bg-amber-500/30 transition-all shadow-lg">
+                                <button aria-label="Pausar cronómetro de lactancia" onClick={handlePause} className="w-24 h-24 bg-amber-500/20 text-amber-500 rounded-full border border-amber-500/50 flex items-center justify-center hover:bg-amber-500/30 transition-all shadow-lg">
                                     <Pause size={36} fill="currentColor" />
                                 </button>
                             ) : (
-                                <button onClick={() => handleStartTimer(side)} className="w-24 h-24 bg-emerald-500 text-white rounded-full shadow-xl shadow-emerald-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all">
+                                <button aria-label="Reanudar cronómetro de lactancia" onClick={() => handleStartTimer(side)} className="w-24 h-24 bg-emerald-500 text-white rounded-full shadow-xl shadow-emerald-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all">
                                     <Play size={36} fill="currentColor" className="ml-1" />
                                 </button>
                             )}
 
-                            <button onClick={handleQuickSwitch} className="w-16 h-16 bg-blue-500/20 text-blue-400 rounded-full border border-blue-500/30 flex flex-col items-center justify-center hover:bg-blue-500/30 transition-all group">
+                            <button aria-label="Guardar y cambiar de pecho" disabled={saving} onClick={()=>void handleQuickSwitch()} className="w-16 h-16 bg-blue-500/20 text-blue-400 rounded-full border border-blue-500/30 flex flex-col items-center justify-center hover:bg-blue-500/30 transition-all group">
                                 <RefreshCw size={20} className="group-hover:rotate-180 transition-transform duration-500" />
                                 <span className="text-[8px] font-bold mt-1 uppercase">{t('tool_bf_switch')}</span>
                             </button>
@@ -286,7 +193,7 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
                         </div>
                         <div className="flex gap-4 w-full max-w-xs">
                             <button onClick={() => setIsManualEntry(null)} className="flex-1 py-4 bg-slate-800 text-slate-300 rounded-2xl font-bold hover:bg-slate-700">Cancelar</button>
-                            <button onClick={handleSaveManual} className="flex-1 py-4 bg-emerald-500 text-white rounded-2xl font-bold shadow-lg shadow-emerald-500/20 hover:bg-emerald-400">Guardar</button>
+                            <button disabled={saving} onClick={()=>void handleSaveManual()} className="flex-1 py-4 bg-emerald-500 text-white rounded-2xl font-bold shadow-lg shadow-emerald-500/20 hover:bg-emerald-400">Guardar</button>
                         </div>
                     </div>
                 ) : (                     // Selection Mode
@@ -296,7 +203,7 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
                         <div className="flex flex-col gap-2.5">
                             <div className="text-center text-sm font-black text-pink-400 uppercase tracking-widest">{t('tool_bf_left')}</div>
                             <button
-                                onClick={() => handleStartTimer('L')}
+                                aria-label="Iniciar cronómetro izquierdo" onClick={() => handleStartTimer('L')}
                                 className="h-32 rounded-[2.5rem] bg-gradient-to-br from-pink-500 to-rose-600 text-white flex flex-col items-center justify-center gap-2 shadow-lg shadow-pink-500/20 hover:from-pink-400 hover:to-rose-500 active:scale-95 transition-all border border-pink-400/30"
                             >
                                 <Play size={36} fill="currentColor" className="ml-1" />
@@ -322,7 +229,7 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
                         <div className="flex flex-col gap-2.5">
                             <div className="text-center text-sm font-black text-purple-400 uppercase tracking-widest">{t('tool_bf_right')}</div>
                             <button
-                                onClick={() => handleStartTimer('R')}
+                                aria-label="Iniciar cronómetro derecho" onClick={() => handleStartTimer('R')}
                                 className="h-32 rounded-[2.5rem] bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex flex-col items-center justify-center gap-2 shadow-lg shadow-purple-500/20 hover:from-purple-400 hover:to-indigo-500 active:scale-95 transition-all border border-purple-400/30"
                             >
                                 <Play size={36} fill="currentColor" className="ml-1" />
@@ -402,7 +309,7 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
                                             </p>
                                         </div>
                                         <button 
-                                            onClick={() => handleDelete(log.timestamp)}
+                                            aria-label="Retirar toma de lactancia" onClick={() => handleDelete(log)}
                                             className="p-2 text-slate-600 hover:text-red-400 hover:bg-red-500/10 rounded-full transition-colors"
                                         >
                                             <Trash2 size={16} />

@@ -1,153 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { Bell, Clock, AlertTriangle, CheckCircle, Trash2, Check } from 'lucide-react';
-import { useLanguage } from '../../services/LanguageContext';
-import { NativeStorage } from '../../services/StorageService';
+import React,{useEffect,useState} from 'react';
+import { Bell,Plus,Trash2 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { App as CapacitorApp } from '@capacitor/app';
-
-interface Reminder {
-    id: number;
-    title: string;
-    body: string;
-    type: 'diario' | 'horas';
-    value: number; // hours or timestamp
-    active: boolean;
-}
-
-export const RemindersDashboard: React.FC = () => {
-  const { t } = useLanguage();
-    return (
-        <div className="flex items-center gap-1.5 text-slate-300 h-full">
-            <Bell size={12} className="opacity-50" />
-            <span className="truncate">{t('tab_tools')} - Alertas</span>
-        </div>
-    );
-};
-
-export const RemindersFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-    const { t } = useLanguage();
-    const [reminders, setReminders] = useState<Reminder[]>([]);
-    const [permissionGranted, setPermissionGranted] = useState(false);
-
-    useEffect(() => {
-        const load = () => {
-            const data = NativeStorage.getItem('nanapp_reminders');
-            if (data) setReminders(JSON.parse(data));
-        };
-        load();
-        
-        const checkPerms = async () => {
-            try {
-                if ((window as any).Capacitor?.isNative) {
-                    const permStatus = await LocalNotifications.checkPermissions();
-                    if (permStatus.display === 'granted') {
-                        setPermissionGranted(true);
-                    } else {
-                        const req = await LocalNotifications.requestPermissions();
-                        if (req.display === 'granted') setPermissionGranted(true);
-                    }
-                }
-            } catch (e) { console.log(e); }
-        };
-        checkPerms();
-    }, []);
-
-    const save = (newR: Reminder[]) => {
-        setReminders(newR);
-        NativeStorage.setItem('nanapp_reminders', JSON.stringify(newR));
-    };
-
-    const addReminder = async (type: 'diario' | 'horas', value: number, title: string) => {
-        const id = Math.floor(Math.random() * 100000);
-        
-        if (permissionGranted && (window as any).Capacitor?.isNative) {
-            try {
-                let scheduleAt;
-                if (type === 'horas') {
-                    scheduleAt = new Date(Date.now() + value * 60 * 60 * 1000);
-                } else {
-                    // Diario (cada 24h)
-                    scheduleAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-                }
-
-                await LocalNotifications.schedule({
-                    notifications: [
-                        {
-                            title: title,
-                            body: t('reminder_notification_body'),
-                            id: id,
-                            schedule: { at: scheduleAt, allowWhileIdle: true },
-                            sound: null,
-                            attachments: null,
-                            actionTypeId: "",
-                            extra: null
-                        }
-                    ]
-                });
-            } catch (e) {
-                console.error("Error scheduling", e);
-            }
-        }
-
-        save([...reminders, { id, title, body: '', type, value, active: true }]);
-    };
-
-    const removeReminder = async (id: number) => {
-        if (permissionGranted && (window as any).Capacitor?.isNative) {
-            try {
-                await LocalNotifications.cancel({ notifications: [{ id }] });
-            } catch (e) {}
-        }
-        save(reminders.filter(r => r.id !== id));
-    };
-
-    return (
-        <div className="h-full flex flex-col bg-slate-950 p-4 overflow-y-auto">
-            {!permissionGranted && (
-                <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl flex items-start gap-3 mb-4">
-                    <AlertTriangle className="text-amber-400 mt-0.5" size={20} />
-                    <p className="text-sm text-amber-200">
-                        Para recibir alertas con la app cerrada, necesitas aceptar los permisos de notificaciones de Android.
-                    </p>
-                </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-3 mb-6">
-                <button onClick={() => addReminder('horas', 3, t('reminder_type_feed'))} className="p-4 bg-slate-800 rounded-2xl flex flex-col items-center gap-2 border border-slate-700 hover:bg-slate-700 transition">
-                    <Clock size={24} className="text-blue-400" />
-                    <span className="text-sm font-bold">Dentro de 3 horas</span>
-                    <span className="text-xs text-slate-400">{t('reminder_type_med')}</span>
-                </button>
-                <button onClick={() => addReminder('diario', 24, 'Rutina Diaria')} className="p-4 bg-slate-800 rounded-2xl flex flex-col items-center gap-2 border border-slate-700 hover:bg-slate-700 transition">
-                    <Bell size={24} className="text-teal-400" />
-                    <span className="text-sm font-bold">Aviso Diario</span>
-                    <span className="text-xs text-slate-400">Recordatorio</span>
-                </button>
-            </div>
-
-            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-3">Alertas Programadas</h3>
-            <div className="space-y-3 flex-1">
-                {reminders.length === 0 ? (
-                    <div className="text-center py-10 opacity-50">
-                        <CheckCircle size={32} className="mx-auto mb-2 text-slate-500" />
-                        <p className="text-sm text-slate-400">No hay alarmas activas</p>
-                    </div>
-                ) : (
-                    reminders.map(r => (
-                        <div key={r.id} className="p-4 bg-slate-800/50 rounded-2xl border border-slate-700/50 flex items-center justify-between">
-                            <div>
-                                <h4 className="font-bold text-slate-200">{r.title}</h4>
-                                <p className="text-xs text-slate-400 mt-1">
-                                    {r.type === 'horas' ? `{t('reminder_timer_label')}` : 'Todos los días'}
-                                </p>
-                            </div>
-                            <button onClick={() => removeReminder(r.id)} className="p-2 bg-red-500/10 text-red-400 rounded-xl hover:bg-red-500/20">
-                                <Trash2 size={16} />
-                            </button>
-                        </div>
-                    ))
-                )}
-            </div>
-        </div>
-    );
+import { NativeStorage } from '../../services/StorageService';
+import { createReminder,readReminders,reminderPlan } from '../../services/reminders';
+import { RecordDialog } from '../RecordDialog';
+import { ToolEmptyState } from './ToolEmptyState';
+export const RemindersDashboard:React.FC=()=>{const records=readReminders(NativeStorage.getItem('nanapp_reminders'));return <span>{records.length?`${records.length} avisos guardados`:'Avisos para las cosas que no quieres olvidar'}</span>;};
+export const RemindersFull:React.FC<{onClose:()=>void}>=()=>{
+    const [records,setRecords]=useState(()=>readReminders(NativeStorage.getItem('nanapp_reminders'))),[open,setOpen]=useState(false),[title,setTitle]=useState(''),[daily,setDaily]=useState(false),[date,setDate]=useState(''),[time,setTime]=useState('09:00'),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[pending,setPending]=useState<Set<number>|null>(null);
+    const android=Capacitor.getPlatform()==='android';
+    useEffect(()=>{if(!android)return;let alive=true;const refresh=()=>{void LocalNotifications.getPending().then(result=>{if(alive)setPending(new Set(result.notifications.map(notification=>notification.id)));}).catch(()=>{if(alive)setPending(null);});};refresh();const interval=setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);return()=>{alive=false;clearInterval(interval);document.removeEventListener('visibilitychange',refresh);};},[android]);
+    const save=async()=>{if(saving)return;setSaving(true);setError('');try{if(!android)throw new Error('Los avisos se programan desde la aplicación Android.');const plan=reminderPlan(daily?time:date,daily);const next=await createReminder(LocalNotifications,NativeStorage,title,plan);setRecords(next);const actual=await LocalNotifications.getPending().catch(()=>null);if(actual)setPending(new Set(actual.notifications.map(notification=>notification.id)));setOpen(false);setTitle('');setDate('');setMessage('Aviso guardado en Android. Puedes revisarlo en esta lista.');}catch(error){setError(error instanceof Error?error.message:'No se pudo programar el aviso.');}finally{setSaving(false);}};
+    const remove=async(id:number)=>{if(saving)return;setSaving(true);try{if(android)await LocalNotifications.cancel({notifications:[{id}]});const next=readReminders(NativeStorage.getItem('nanapp_reminders')).filter(record=>record.id!==id);NativeStorage.setItem('nanapp_reminders',JSON.stringify(next));await NativeStorage.flush();setRecords(next);setMessage('Aviso cancelado.');}catch{setMessage('No se pudo confirmar la cancelación. Revisa el aviso antes de continuar.');}finally{setSaving(false);}};
+    return <div className="h-full overflow-y-auto p-4 space-y-5"><p className="text-sm text-slate-400">Avisos personales en tu móvil. Al crear el primero, Android puede pedirte permiso para mostrar notificaciones.</p>{!android&&<p className="p-4 text-sm text-orange-100 bg-orange-100/5 border border-orange-100/15 rounded-2xl">La programación de avisos está disponible en Android.</p>}<button type="button" onClick={()=>{setError('');setOpen(true);}} className="app-button-primary flex gap-2 items-center"><Plus size={17}/>Crear un aviso</button>{message&&<p role="status" className="text-sm text-orange-100">{message}</p>}{!records.length?<ToolEmptyState title="Un pequeño aviso a tiempo" description="Ponle tu propio título y elige una fecha concreta o una hora diaria."/>:<ul className="space-y-3">{records.map(record=><li key={record.id} className="flex gap-3 p-4 bg-slate-900 rounded-2xl border border-white/10"><Bell size={19} className="text-orange-100 shrink-0 mt-1"/><div className="flex-1 min-w-0"><h4 className="text-slate-100 break-words">{record.title}</h4><p className="text-xs text-slate-400 mt-2">{record.scheduledAt?record.repeatDaily?`Cada día a las ${new Date(record.scheduledAt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}`:new Date(record.scheduledAt).toLocaleString('es-ES'):'Aviso anterior: revisa su programación'}</p><p className="text-xs text-orange-100/70 mt-1">{pending===null?'Programación sin comprobar en este dispositivo':pending.has(record.id)?'Pendiente en Android':'Ya no figura como pendiente en Android'}</p></div><button type="button" disabled={saving} aria-label={`Cancelar aviso ${record.title}`} onClick={()=>void remove(record.id)} className="p-3 text-slate-400"><Trash2 size={17}/></button></li>)}</ul>}{open&&<RecordDialog title="Un aviso para ti" onClose={()=>!saving&&setOpen(false)} onSave={()=>void save()} saving={saving} saveLabel="Programar aviso"><label className="block text-sm text-slate-300">Qué quieres recordar<input aria-label="Título del aviso" maxLength={150} value={title} onChange={event=>setTitle(event.target.value)} placeholder="Preparar la bolsa para el paseo" className="app-input mt-2"/></label><label className="flex items-center gap-3 text-sm text-slate-300"><input type="checkbox" checked={daily} onChange={event=>setDaily(event.target.checked)} className="w-5 h-5 accent-orange-100"/>Repetir cada día</label><label className="block text-sm text-slate-300">{daily?'Hora del aviso':'Fecha y hora'}<input aria-label="Fecha u hora del aviso" type={daily?'time':'datetime-local'} value={daily?time:date} onChange={event=>daily?setTime(event.target.value):setDate(event.target.value)} className="app-input mt-2"/></label>{error&&<p role="alert" className="text-sm text-red-200">{error}</p>}</RecordDialog>}</div>;
 };

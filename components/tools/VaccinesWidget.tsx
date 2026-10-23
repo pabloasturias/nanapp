@@ -1,3 +1,7 @@
+import { ProfileNeeded } from './ToolEmptyState';
+import { sameRecord } from '../../services/toolLogs';
+import { useRecordActions } from '../../services/hooks/useRecordActions';
+import { parseRecordDate,localInputDate } from '../../services/recordDates';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Syringe, Check, Calendar, ChevronRight, Plus, FlaskConical } from 'lucide-react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
@@ -5,76 +9,17 @@ import { VaccineLog } from './types';
 import { useBaby } from '../../services/BabyContext';
 import { useLanguage } from '../../services/LanguageContext';
 
-const COMMON_VACCINES = [
-    { id: '2m_sys', label: 'Hexavalente + Neumococo (2m)', desc: '2 Meses (Sistemática)' },
-    { id: '2m_rot', label: 'Rotavirus (2m)', desc: '2 Meses (Opcional)' },
-    { id: '2m_men', label: 'Meningococo B (2m)', desc: '2 Meses (Opcional)' },
+const COMMON_VACCINES = ['Hexavalente','Neumococo','Rotavirus','Meningococo B','Meningococo ACWY','Triple vírica','Varicela','Gripe','VPH'].map((label,index)=>({id:String(index),label,desc:'Nombre orientativo para completar el registro'}));
 
-    { id: '4m_sys', label: 'Hexavalente + Neumococo + Men C (4m)', desc: '4 Meses (Sistemática)' },
-    { id: '4m_rot', label: 'Rotavirus (4m)', desc: '4 Meses (Opcional)' },
-    { id: '4m_men', label: 'Meningococo B (4m)', desc: '4 Meses (Opcional)' },
-
-    { id: '11m_sys', label: 'Hexavalente + Neumococo (11m)', desc: '11 Meses (Sistemática)' },
-
-    { id: '12m_sys', label: 'Triple Vírica + Men C/ACWY (12m)', desc: '12 Meses (Sistemática)' },
-    { id: '12m_men', label: 'Meningococo B (12m)', desc: '12 Meses (Opcional)' },
-
-    { id: '15m_var', label: 'Varicela (15m)', desc: '15 Meses (Sistemática)' },
-
-    { id: '3y_sys', label: 'Triple Vírica + Varicela (3-4a)', desc: '3-4 Años' },
-    { id: '6y_sys', label: 'dTpa + Polio (6a)', desc: '6 Años' },
-    { id: '12y_men', label: 'Meningococo ACWY (12a)', desc: '12 Años' },
-    { id: '12y_vph', label: 'VPH (12a)', desc: '12 Años' },
-
-    { id: 'flu', label: 'Gripe Estacional', desc: 'Anual (6m - 59m)' },
-    { id: 'rsv', label: 'VRS (Bronquiolitis)', desc: 'Inmunización (Nirsevimab)' },
-];
-
-export const VaccinesDashboard: React.FC = () => {
-  const { t } = useLanguage();
-    const { logs } = useToolData<VaccineLog>('vaccines');
-    const { activeBaby } = useBaby();
-
-    const { latest, next } = useMemo(() => {
-        const babyLogs = activeBaby ? logs.filter(l => !l.babyId || l.babyId === activeBaby.id) : logs;
-        const sorted = [...babyLogs].sort((a, b) => b.timestamp - a.timestamp);
-        const last = sorted[0];
-
-        // Predict next
-        const babyAgeMonths = activeBaby ? (Date.now() - activeBaby.birthDate) / (1000 * 60 * 60 * 24 * 30.44) : 0;
-        const nextVac = COMMON_VACCINES.find(v => {
-            const isDone = babyLogs.some(l => l.vaccineName === v.label);
-            if (isDone) return false;
-            const monthMatch = v.id.match(/^(\d+)m/);
-            if (!monthMatch) return false;
-            return babyAgeMonths < parseInt(monthMatch[1]);
-        });
-
-        return { latest: last, next: nextVac };
-    }, [logs, activeBaby]);
-
-    return (
-        <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between">
-                <span className="font-bold text-purple-200 truncate max-w-[80px]">
-                    {latest ? latest.vaccineName : 'Ninguna'}
-                </span>
-                {next && (
-                    <div className="text-[8px] font-black bg-purple-500/10 text-purple-400 px-1 rounded flex items-center gap-1 border border-purple-500/20">
-                        <Calendar size={8} /> {t('next_vaccine_abbreviation')} {next.id.match(/^(\d+)m/)?.[1]}m
-                    </div>
-                )}
-            </div>
-            <span className="text-[10px] opacity-70">
-                {latest ? new Date(latest.timestamp).toLocaleDateString() : 'Pendiente'}
-            </span>
-        </div>
-    );
+export const VaccinesDashboard:React.FC=()=>{
+    const {logs}=useToolData<VaccineLog>('vaccines');
+    return <span>{logs.length?`${logs.length} vacunas anotadas`:'Su cartilla, con las fechas que anotes'}</span>;
 };
 
 export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { t } = useLanguage();
-    const { logs, addLog, removeLog } = useToolData<VaccineLog>('vaccines');
+    const {save,saving,error:recordError,logs,removeLog}=useRecordActions<VaccineLog>('vaccines');
+    const [editing,setEditing]=useState<VaccineLog|null>(null);
     const { activeBaby, babies, setActiveBabyId } = useBaby();
 
     const [viewBabyId, setViewBabyId] = useState<string | null>(activeBaby?.id || null);
@@ -97,15 +42,20 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         return logs.filter(l => !l.babyId || l.babyId === currentBaby.id);
     }, [logs, currentBaby]);
 
-    const handleAdd = () => {
+    const [saveError,setSaveError]=useState('');
+    const handleAdd = async () => {
         if (!vaccineName.trim() || !date || !currentBaby) return;
 
-        addLog({
-            timestamp: new Date(date).getTime(),
+        const timestamp=parseRecordDate(date);
+        if(timestamp===null||timestamp<currentBaby.birthDate){setSaveError('Elige una fecha entre su nacimiento y ahora.');return;}
+        setSaveError('');
+        if(!await save({
+            timestamp,
             vaccineName: vaccineName.trim(),
             note: reactionNote.trim() || undefined,
             babyId: currentBaby.id
-        });
+        },editing))return;
+        setEditing(null);
 
         setVaccineName('');
         setReactionNote('');
@@ -120,8 +70,10 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     const isDone = (name: string) => babyLogs.some(l => l.vaccineName === name);
     const sortedLogs = [...babyLogs].sort((a, b) => b.timestamp - a.timestamp);
 
+    if(!currentBaby)return <ProfileNeeded/>;
     return (
         <div className="flex flex-col h-full bg-slate-950 relative">
+            {(saveError||recordError)&&<p role="alert" className="p-4 text-sm text-red-200">{saveError||recordError}</p>}
 
             {/* Sticky Header: Baby Selector */}
             <div className="bg-slate-900/95 backdrop-blur-md border-b border-white/5 pb-2 sticky top-0 z-30 shadow-md">
@@ -177,7 +129,7 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                         <div>
                             <label className="text-[10px] uppercase text-slate-500 font-bold mb-1 block">{t('vaccine_administration_date')}</label>
                             <input
-                                type="datetime-local"
+                                aria-label="Fecha y hora de la vacuna" max={localInputDate(Date.now(),true)} type="datetime-local"
                                 value={date}
                                 onChange={(e) => setDate(e.target.value)}
                                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-purple-500 outline-none transition-colors"
@@ -194,18 +146,18 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                         </div>
 
                         <button
-                            onClick={handleAdd}
-                            disabled={!vaccineName.trim() || !date}
+                            aria-label="Guardar vacuna" disabled={saving || !vaccineName.trim() || !date} onClick={()=>void handleAdd()}
                             className="w-full py-3 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all shadow-lg shadow-purple-900/50 mt-2"
                         >
-                            Guardar Registro
+                            {editing?'Guardar cambios':'Guardar vacuna'}
                         </button>
                     </div>
                 </div>
 
-                {/* Suggestions */}
+                <p className="text-sm text-slate-400">Este espacio conserva vacunas administradas. Para saber cuáles corresponden y cuándo, consulta su cartilla y a su profesional de salud.</p>
+                {/* Name shortcuts */}
                 <div className="space-y-2">
-                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1">Sugerencias (Comunes)</h3>
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1">Nombres para completar el registro</h3>
                     <div className="grid grid-cols-1 gap-2">
                         {COMMON_VACCINES.map((v) => {
                             const done = isDone(v.label);
@@ -257,11 +209,12 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                                             )}
                                         </div>
                                     </div>
+                                    <button type="button" aria-label={`Editar vacuna ${log.vaccineName}`} onClick={e=>{e.currentTarget.closest('.overflow-y-auto')?.scrollTo({top:0,behavior:'smooth'});setEditing(log);setVaccineName(log.vaccineName);setReactionNote(log.note??'');setDate(localInputDate(log.timestamp,true));}} className="p-3 text-orange-100 text-xs">Editar</button>
                                     <button
-                                        onClick={() => {
-                                            if (confirm(t('vaccine_delete_confirm'))) removeLog(l => l.timestamp === log.timestamp);
+                                        aria-label={`Retirar vacuna ${log.vaccineName}`} onClick={() => {
+                                            removeLog(record=>sameRecord(record,log));
                                         }}
-                                        className="p-2 text-slate-600 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-all"
+                                        className="p-2 text-slate-600 hover:text-rose-500 opacity-100 transition-all"
                                     >
                                         <Plus size={16} className="rotate-45" /> {/* Close icon lookalike or generic remove */}
                                     </button>

@@ -10,6 +10,14 @@
 .premium-content h2, .premium-content h3 { font-family:'Outfit','Inter',sans-serif; font-weight:500; }
 .premium-content .text-slate-600 { color:#929eb3; }
 .premium-content input, .premium-content select { min-height:44px; }
+.tool-detail button.opacity-0 { opacity:1; }
+.tool-detail textarea { font-size:16px; line-height:1.6; }
+.tool-detail input, .tool-detail select { font-size:16px; }
+.tool-detail summary { min-height:44px; display:flex; align-items:center; }
+.tool-detail .text-slate-600 { color:#97a3b8; }
+.tool-detail { padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+.record-dialog { padding-top:max(12px,env(safe-area-inset-top,0px)); padding-bottom:max(12px,env(safe-area-inset-bottom,0px)); }
+.record-dialog .app-input { font-size:16px; }
 
 :focus-visible { outline: 2px solid #e5c69d; outline-offset: 3px; }
 button, select, input, summary { -webkit-tap-highlight-color: transparent; }

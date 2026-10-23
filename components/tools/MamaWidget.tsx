@@ -1,3 +1,4 @@
+import { MAMA_KEYS,readMamaRecords } from '../../services/mamaRecords';
 import { NativeStorage } from '../../services/StorageService';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,9 +11,9 @@ interface MoodLog { timestamp: number; emoji: string; score: number; note?: stri
 interface RestLog { timestamp: number; hours: number; }
 
 const STORAGE_KEYS = {
-    hydration: 'mama_hydration',
-    mood: 'mama_mood',
-    rest: 'mama_rest',
+    hydration: MAMA_KEYS.hydration,
+    mood: MAMA_KEYS.mood,
+    rest: MAMA_KEYS.rest,
 };
 
 const MOOD_OPTIONS = [
@@ -30,9 +31,10 @@ const today = () => {
     const d = new Date(); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
 
-const loadJSON = <T,>(key: string, fallback: T): T => {
-    try { return JSON.parse(NativeStorage.getItem(key) || '') as T; }
-    catch { return fallback; }
+const loadJSON=<T,>(key:string,_fallback:T):T=>{
+    const kind=(Object.keys(MAMA_KEYS) as (keyof typeof MAMA_KEYS)[]).find(kind=>MAMA_KEYS[kind]===key)!;
+    const saved=NativeStorage.getItem(key)??NativeStorage.getItem(`mama_${kind}`);
+    return readMamaRecords(saved,kind) as T;
 };
 
 const saveJSON = (key: string, val: unknown) => NativeStorage.setItem(key, JSON.stringify(val));
@@ -44,9 +46,9 @@ export const MamaDashboard: React.FC = () => {
     const todayMl = logs
         .filter(l => new Date(l.timestamp).toDateString() === new Date().toDateString())
         .reduce((s, l) => s + l.amount, 0);
-    const goal = 2500;
+    const goal = Number(NativeStorage.getItem('nanapp_mama_water_goal'))||2500;
     const pct = Math.min(100, Math.round((todayMl / goal) * 100));
-    return <span>{todayMl}{t('mama_water_goal_progress')}</span>;
+    return <span>{todayMl} ml · {pct}% de tu objetivo</span>;
 };
 
 // ─── Full View ────────────────────────────────────────────────────────────────
@@ -67,7 +69,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     // ── Hydration ──────────────────────────────────────────────
     const todayHydration = hydrationLogs.filter(l => new Date(l.timestamp).toDateString() === new Date().toDateString());
     const todayMl = todayHydration.reduce((s, l) => s + l.amount, 0);
-    const goal = 2500;
+    const [goal,setGoal]=useState(()=>Number(NativeStorage.getItem('nanapp_mama_water_goal'))||2500);
     const pct = Math.min(100, (todayMl / goal) * 100);
 
     const addWater = (ml: number) => {
@@ -76,7 +78,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     // ── Mood ───────────────────────────────────────────────────
     const todayMood = moodLogs.find(m => new Date(m.timestamp).toDateString() === new Date().toDateString());
-    const recentMoods = moodLogs.slice(-7);
+    const recentMoods = [...moodLogs].sort((a,b)=>a.timestamp-b.timestamp).filter(log=>log.timestamp>=Date.now()-7*86400000);
     const lowMoodStreak = (() => {
         let streak = 0;
         for (const m of [...moodLogs].reverse()) {
@@ -170,6 +172,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                 )}
                             </div>
 
+                            <label className="block text-sm text-slate-300 mb-5">Tu objetivo personal de agua (ml)<input aria-label="Objetivo personal de agua" type="number" min="1" value={goal} onChange={event=>{const next=Number(event.target.value);if(Number.isFinite(next)&&next>0){setGoal(next);NativeStorage.setItem('nanapp_mama_water_goal',String(next));}}} className="app-input mt-2"/></label>
                             {/* Quick add buttons */}
                             <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-3">{t('add_btn')}</p>
                             <div className="grid grid-cols-4 gap-2 mb-6">

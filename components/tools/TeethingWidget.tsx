@@ -1,3 +1,8 @@
+import { RecordDialog } from '../RecordDialog';
+import { ProfileNeeded } from './ToolEmptyState';
+import { useRecordActions } from '../../services/hooks/useRecordActions';
+import { localInputDate,parseRecordDate } from '../../services/recordDates';
+import { sameRecord } from '../../services/toolLogs';
 import React, { useMemo, useState, useEffect } from 'react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { TeethingLog } from './types';
@@ -98,7 +103,7 @@ const VisualTooth: React.FC<{
 
     return (
         <button
-            onClick={onClick}
+            onClick={onClick} aria-label={`${def.label} ${def.jaw==='upper'?'superior':'inferior'} ${def.side==='left'?'izquierdo':'derecho'}${isErupted?', registrado':''}`} aria-pressed={isErupted}
             className="flex flex-col items-center justify-center transition-all duration-300 relative group"
             style={{
                 width: `${width}px`,
@@ -125,69 +130,22 @@ const VisualTooth: React.FC<{
             {/* Tooltip-ish info on hover/active */}
             <div className="absolute opacity-0 group-hover:opacity-100 bg-slate-900 border border-slate-700 text-white text-[10px] p-2 rounded pointer-events-none z-50 -bottom-12 w-24 text-center shadow-xl transition-opacity">
                 <p className="font-bold text-pink-200">{def.label}</p>
-                <p className="text-slate-400">{def.months}</p>
+
             </div>
         </button>
     );
 };
 
-export const TeethingDashboard: React.FC = () => {
-  const { t } = useLanguage();
-    const { logs } = useToolData<TeethingLog>('teething');
-    const { activeBaby } = useBaby();
-
-    // Count unique erupted teeth for active baby
-    const { count, nextTooth } = useMemo(() => {
-        let eruptedCount = 0;
-        const processedIds = new Set();
-        const babyLogs = activeBaby ? logs.filter(l => !l.babyId || l.babyId === activeBaby.id) : logs;
-
-        babyLogs.forEach(log => {
-            if (ALL_TEETH.some(t => t.id === log.toothId)) {
-                if (!processedIds.has(log.toothId)) {
-                    eruptedCount++;
-                    processedIds.add(log.toothId);
-                }
-            }
-        });
-
-        // Predict next
-        const babyAgeMonths = activeBaby ? (Date.now() - activeBaby.birthDate) / (1000 * 60 * 60 * 24 * 30.44) : 0;
-        const next = ALL_TEETH.find(t => {
-            if (processedIds.has(t.id)) return false;
-            const parts = t.months.replace('m', '').split('-');
-            return babyAgeMonths < parseInt(parts[1] || parts[0]);
-        });
-
-        return { count: eruptedCount, nextTooth: next };
-    }, [logs, activeBaby]);
-
-    return (
-        <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between">
-                <span className="font-bold text-rose-200">
-                    {count} / 20
-                </span>
-                {nextTooth && (
-                    <div className="text-[8px] font-black bg-rose-500/10 text-rose-400 px-1 rounded flex items-center gap-1 border border-rose-500/20">
-                        <Calendar size={8} /> {nextTooth.id.includes('U') ? 'Sup' : 'Inf'}
-                    </div>
-                )}
-            </div>
-            <span className="text-[10px] opacity-70">
-                Dientes
-            </span>
-        </div>
-    );
-};
+export const TeethingDashboard:React.FC=()=>{const {logs}=useToolData<TeethingLog>('teething');return <span>{new Set(logs.map(log=>log.toothId)).size} dientes anotados</span>;};
 
 export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () => void }> = ({ onClose, onOpenSettings }) => {
-    const { logs, addLog, removeLog } = useToolData<TeethingLog>('teething');
+    const {logs,removeLog,save,saving,error,reset}=useRecordActions<TeethingLog>('teething');
     const { t } = useLanguage();
     const { babies, activeBaby, setActiveBabyId } = useBaby();
 
     // View State
     const [viewBabyId, setViewBabyId] = useState<string | null>(activeBaby?.id || null);
+    const [saveError,setSaveError]=useState('');
     const [selectedTooth, setSelectedTooth] = useState<ToothDef | null>(null);
     const [editDate, setEditDate] = useState<string>('');
     const [symptoms, setSymptoms] = useState<string>('');
@@ -214,68 +172,36 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
         return babyLogs.find(l => l.toothId === tooth.id || l.toothId === tooth.oldGroupId);
     };
 
-    // Calculate Age in Months for expectations
-    const babyAgeMonths = useMemo(() => {
-        if (!currentBaby?.birthDate) return 0;
-        const diff = Date.now() - currentBaby.birthDate;
-        return diff / (1000 * 60 * 60 * 24 * 30.44);
-    }, [currentBaby]);
-
-    const getIsExpected = (tooth: ToothDef) => {
-        if (getIsErupted(tooth)) return false;
-        if (!babyAgeMonths) return false;
-        try {
-            const parts = tooth.months.replace('m', '').split('-');
-            if (parts.length === 2) {
-                const start = parseInt(parts[0]);
-                const end = parseInt(parts[1]);
-                return babyAgeMonths >= (start - 1) && babyAgeMonths <= (end + 2);
-            }
-        } catch (e) { return false; }
-        return false;
-    };
+    const getIsExpected=(_tooth:ToothDef)=>false;
 
     const handleToothClick = (tooth: ToothDef) => {
+        reset();setSaveError('');
         const log = getLogForTooth(tooth);
         if (log) {
             // Already erupted, prep edit
             const date = new Date(log.timestamp);
-            setEditDate(date.toISOString().split('T')[0]);
+            setEditDate(localInputDate(log.timestamp));setSymptoms(log.symptoms??'');
         } else {
             // New
-            setEditDate(new Date().toISOString().split('T')[0]);
+            setEditDate(localInputDate());setSymptoms('');
         }
         setSelectedTooth(tooth);
     };
 
-    const handleSaveTooth = () => {
-        if (!selectedTooth) return;
-
-        // Remove existing first (to update or toggle off)
-        const existingLog = getLogForTooth(selectedTooth);
-        if (existingLog && removeLog) {
-            removeLog(l => l.timestamp === existingLog.timestamp);
-        }
-
-        // Add new log if we are saving (not deleting)
-        // Wait, if I want to just delete, I should have a delete button.
-        // This function assumes "Save" = "Erupted with this date".
-
-        addLog({
-            timestamp: new Date(editDate).getTime(),
-            toothId: selectedTooth.id,
-            babyId: currentBaby.id
-        });
-
-        if (navigator.vibrate) navigator.vibrate(50);
-        setSelectedTooth(null);
+    const handleSaveTooth=async()=>{
+        if(!selectedTooth)return;
+        const timestamp=parseRecordDate(editDate);
+        if(timestamp===null||timestamp<currentBaby.birthDate){setSaveError('Elige una fecha entre su nacimiento y hoy.');return;}
+        const existing=getLogForTooth(selectedTooth),entry={timestamp,toothId:selectedTooth.id,symptoms,babyId:currentBaby.id};
+        if(!await save(entry,existing))return;
+        setSaveError('');setSelectedTooth(null);
     };
 
     const handleDeleteTooth = () => {
         if (!selectedTooth) return;
         const existingLog = getLogForTooth(selectedTooth);
         if (existingLog && removeLog) {
-            removeLog(l => l.timestamp === existingLog.timestamp);
+            removeLog(record=>sameRecord(record,existingLog));
         }
         setSelectedTooth(null);
     };
@@ -286,7 +212,7 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
     const lowerRight = ALL_TEETH.filter(t => t.jaw === 'lower' && t.side === 'right').sort((a, b) => b.position - a.position);
     const lowerLeft = ALL_TEETH.filter(t => t.jaw === 'lower' && t.side === 'left').sort((a, b) => a.position - b.position);
 
-    if (!currentBaby) return null;
+    if (!currentBaby) return <ProfileNeeded/>;
 
     return (
         <div className="flex flex-col h-full bg-slate-950 relative">
@@ -314,7 +240,7 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
                                 <span className="text-xs font-bold">{baby.name}</span>
                             </button>
                         ))}
-                        <button onClick={onOpenSettings} className="p-1.5 ml-auto rounded-full bg-slate-800 text-slate-500 hover:text-white border border-transparent hover:border-slate-700">
+                        <button aria-label="Abrir ajustes del perfil" onClick={onOpenSettings} className="p-1.5 ml-auto rounded-full bg-slate-800 text-slate-500 hover:text-white border border-transparent hover:border-slate-700">
                             <Settings size={14} />
                         </button>
                     </div>
@@ -370,99 +296,17 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
                     </div>
                 </div>
 
-                {/* Info Section */}
-                <div className="p-6 space-y-8 pb-24">
-                    <section>
-                        <h4 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-                            {t('tool_teething_chart_title')}
-                        </h4>
-                        <div className="bg-slate-900 rounded-xl p-4 border border-white/5 space-y-3">
-                            <div className="flex justify-between text-xs border-b border-white/5 pb-2 mb-2 font-bold text-slate-400">
-                                <span>Diente</span>
-                                <span>Meses (Aprox)</span>
-                            </div>
-                            {ALL_TEETH.filter(t => t.side === 'right').sort((a, b) => a.position - b.position || (a.jaw === 'upper' ? -1 : 1)).slice(0, 5).map((t) => (
-                                <div key={t.label} className="flex justify-between text-sm text-slate-300">
-                                    <span>{t.label}</span>
-                                    <span className="text-pink-300 tabular-nums">{t.months}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
-                </div>
+                <p className="p-5 text-sm text-slate-400">Toca un diente para guardar cuándo lo viste por primera vez. Sus fechas se añadirán a la historia mes a mes. Los registros anteriores se conservan.</p>
             </div>
 
-            {/* Edit Modal */}
-            {selectedTooth && (
-                <div className="absolute inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in zoom-in-95 duration-200">
-                    <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-xs shadow-2xl space-y-4">
-                        <div className="text-center">
-                            <h3 className="text-lg font-bold text-white mb-1">{selectedTooth.label}</h3>
-                            <p className="text-xs text-slate-400 uppercase tracking-wider">{selectedTooth.jaw === 'upper' ? t('jaw_upper') : 'Inferior'} · {selectedTooth.side === 'left' ? 'Izquierda' : 'Derecha'}</p>
-                        </div>
+            {selectedTooth&&<RecordDialog title={selectedTooth.label} onClose={()=>!saving&&setSelectedTooth(null)} onSave={()=>void handleSaveTooth()} saving={saving} saveLabel="Guardar diente">
+                <p className="text-sm text-slate-400">{selectedTooth.jaw==='upper'?'Superior':'Inferior'} · {selectedTooth.side==='left'?'Izquierdo':'Derecho'}</p>
+                <label className="block text-sm text-slate-300">Cuándo lo viste<input aria-label="Fecha en que salió el diente" min={localInputDate(currentBaby.birthDate)} max={localInputDate()} type="date" value={editDate} onChange={event=>setEditDate(event.target.value)} className="app-input mt-2"/></label>
+                <label className="block text-sm text-slate-300">Qué quieres recordar<textarea aria-label="Recuerdo del diente" rows={4} maxLength={2000} value={symptoms} onChange={event=>setSymptoms(event.target.value)} placeholder="Lo descubrimos mientras sonreías…" className="app-input mt-2"/></label>
+                {(saveError||error)&&<p role="alert" className="text-sm text-red-200">{saveError||error}</p>}
+                {getLogForTooth(selectedTooth)&&<button type="button" disabled={saving} onClick={handleDeleteTooth} className="app-button-secondary">Retirar este registro</button>}
+            </RecordDialog>}
 
-                        <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50 flex flex-col gap-3">
-                        <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-slate-500 uppercase">{t('tool_teething_symptoms')}</label>
-                            <div className="grid grid-cols-2 gap-2">
-                                {[
-                                    { id: 'drool', label: t('tool_teething_symptom_drool') },
-                                    { id: 'irritability', label: t('tool_teething_symptom_irritability') },
-                                    { id: 'fever', label: t('tool_teething_symptom_fever') },
-                                    { id: 'biting', label: t('tool_teething_symptom_biting') }
-                                ].map(s => (
-                                    <button
-                                        key={s.id}
-                                        onClick={() => {
-                                            const current = symptoms.split(', ').filter(Boolean);
-                                            const next = current.includes(s.label) 
-                                                ? current.filter(x => x !== s.label)
-                                                : [...current, s.label];
-                                            setSymptoms(next.join(', '));
-                                        }}
-                                        className={`px-3 py-2 rounded-xl text-[10px] font-bold border transition-all ${symptoms.includes(s.label) ? 'bg-amber-500 border-amber-400 text-white' : 'bg-slate-900 border-white/5 text-slate-400'}`}
-                                    >
-                                        {s.label}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="space-y-1">
-                            <label className="text-[10px] font-bold text-slate-500 uppercase">{t('tool_teething_eruption_date')}</label>
-                            <input 
-                                type="date" 
-                                value={editDate} 
-                                onChange={e => setEditDate(e.target.value)}
-                                className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500"
-                            />
-                        </div>
-
-                        <div className="flex gap-2 pt-2">
-                            {getLogForTooth(selectedTooth) && (
-                                <button
-                                    onClick={handleDeleteTooth}
-                                    className="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition-colors"
-                                    title="Marcar como no salido"
-                                >
-                                    <Trash2 size={20} />
-                                </button>
-                            )}
-                            <button
-                                onClick={handleSaveTooth}
-                                className="flex-1 py-3 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl shadow-lg shadow-rose-900/20 active:scale-95 transition-all flex items-center justify-center gap-2"
-                            >
-                                <Check size={18} />
-                                {getLogForTooth(selectedTooth) ? 'Actualizar' : 'Marcar Salido'}
-                            </button>
-                        </div>
-                        <button onClick={() => setSelectedTooth(null)} className="w-full py-2 text-xs font-bold text-slate-500 hover:text-slate-300 mt-2">
-                            CANCELAR
-                        </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 };

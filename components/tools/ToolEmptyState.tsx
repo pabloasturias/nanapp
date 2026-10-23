@@ -1,0 +1,4 @@
+import React from 'react';
+import { Heart } from 'lucide-react';
+export const ToolEmptyState:React.FC<{title:string;description:string;action?:string;onAction?:()=>void}>=({title,description,action,onAction})=><div className="p-6 py-10 text-center rounded-3xl border border-white/10 bg-slate-900/60"><Heart size={28} className="mx-auto mb-4 text-orange-100/70"/><h3 className="text-lg text-orange-50">{title}</h3><p className="text-sm text-slate-400 mt-2 leading-relaxed">{description}</p>{action&&onAction&&<button type="button" onClick={onAction} className="app-button-primary mt-5">{action}</button>}</div>;
+export const ProfileNeeded:React.FC=()=> <div className="p-5"><ToolEmptyState title="Cada recuerdo, con su nombre" description="Crea o selecciona un perfil para guardar su historia desde el principio." action="Crear o elegir perfil" onAction={()=>window.dispatchEvent(new Event('nanapp_open_profile'))}/></div>;

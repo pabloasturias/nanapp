@@ -2,6 +2,7 @@ import { LucideIcon } from 'lucide-react';
 import { StoredLog } from '../../services/toolLogs';
 
 export type ToolId =
+    | 'baby_story'
     | 'breastfeeding'
     | 'bottle'
     | 'diapers'
@@ -120,6 +121,7 @@ export interface VaccineLog extends StoredLog {
 }
 
 export interface MilestoneLog extends StoredLog {
+    title?: string;
     timestamp: number;
     milestoneId: string; // 'smile', 'roll', etc
     note?: string;
@@ -127,6 +129,7 @@ export interface MilestoneLog extends StoredLog {
 }
 
 export interface TeethingLog extends StoredLog {
+    symptoms?: string;
     timestamp: number;
     toothId: string; // 'incisor_upper_left', etc
 }
@@ -140,6 +143,7 @@ export interface NoteLog extends StoredLog {
 }
 
 export interface AppointmentLog extends StoredLog {
+    preparedItems?:string[];
     timestamp: number; // Date of appointment
     doctorName?: string;
     reason: string;
@@ -155,6 +159,11 @@ export interface FirstWordsLog extends StoredLog {
     notes?: string; // "Dicho en la bañera"
 }
 
+export interface MemoryLog extends StoredLog {
+    title: string;
+    content: string;
+}
+
 export interface RoutineLog extends StoredLog {
     timestamp: number; // Created timestamp
     startTime: string; // "08:00"
@@ -164,6 +173,7 @@ export interface RoutineLog extends StoredLog {
 }
 
 export interface HeadPositionLog extends StoredLog {
+    orientation?:'left'|'right'|'center';
     timestamp: number;
     side: 'left' | 'right' | 'back';
     babyId?: string;

@@ -19,10 +19,10 @@ export const useToolData = <T extends StoredLog>(toolId: ToolId, options?: { bab
     const logs = useMemo(() => selectLogs(allLogs, babyId), [allLogs, babyId]);
 
     // All instances write against current shared data, never a stale component snapshot.
-    const mutate = useCallback((change: (current: T[]) => T[]) => {
+    const mutate = useCallback((change: (current: T[]) => T[],action='saved') => {
         const updated = parseLogs<T>(JSON.stringify(change(parseLogs<T>(NativeStorage.getItem(key)))));
         NativeStorage.setItem(key, JSON.stringify(updated));
-        window.dispatchEvent(new CustomEvent('nanapp_data_changed', { detail: { toolId } }));
+        window.dispatchEvent(new CustomEvent('nanapp_data_changed', { detail: { toolId,action } }));
     }, [key, toolId]);
 
     const addLog = useCallback((newLog: Omit<T, 'timestamp'> & { timestamp?: number }) => {
@@ -45,7 +45,7 @@ export const useToolData = <T extends StoredLog>(toolId: ToolId, options?: { bab
             const removed = current.filter(log => belongsToBaby(log,babyId) && predicate(log));
             retainDeletedRecords(NativeStorage,toolId,removed);
             return current.filter(log=>!removed.includes(log));
-        });
+        },'removed');
     }, [babyId, mutate]);
     const getLatestLog = useCallback(() => logs[0] ?? null, [logs]);
     const getLogsByDate = useCallback((date: Date = new Date()) => {

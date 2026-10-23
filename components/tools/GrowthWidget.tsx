@@ -194,7 +194,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
 
                 {/* Unified Add Modal (Overlay) */}
                 {showAdd && (
-                    <RecordDialog title={editing?'Editar medidas':'Nuevo registro'} onClose={closeForm} onSave={()=>void handleSave()} saving={saving}>
+                    <RecordDialog title={editing?'Editar medidas':'Nuevo registro'} closeLabel="Cerrar formulario de medidas" hint={editing?'Los cambios se aplican al guardar.':'Puedes cerrar y continuar después. El borrador se conserva en este dispositivo.'} onClose={closeForm} onSave={()=>void handleSave()} saving={saving}>
                         <p className="text-sm text-orange-100">Medidas de {babies.find(b=>b.id===formBabyId)?.name}</p>
                         <label className="block text-xs text-slate-300">Fecha
                             <input aria-label="Fecha de las medidas" type="date" value={formDate} max={localInputDate()} onChange={e=>setFormDate(e.target.value)} className="app-input mt-2"/>

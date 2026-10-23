@@ -1,3 +1,6 @@
+import { useRecordActions } from '../../services/hooks/useRecordActions';
+import { localInputDate,parseRecordDate } from '../../services/recordDates';
+import { sameRecord } from '../../services/toolLogs';
 import React, { useState } from 'react';
 import { Droplets, Disc, Check, History, Clock, Trash2, PieChart, AlertTriangle } from 'lucide-react';
 import { useToolData } from '../../services/hooks/useToolData';
@@ -64,7 +67,10 @@ export const DiaperDashboard: React.FC = () => {
 export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { t } = useLanguage();
     const { activeBaby } = useBaby();
-    const { addLog, getLogsByDate, removeLog, logs } = useToolData<DiaperLog>('diapers', { babyId: activeBaby?.id ?? null });
+    const {save,saving,error,setError,getLogsByDate,removeLog,logs}=useRecordActions<DiaperLog>('diapers');
+    const [entryDate,setEntryDate]=useState(()=>localInputDate(Date.now(),true));
+    const [historyDate,setHistoryDate]=useState(localInputDate);
+    const [notes,setNotes]=useState('');
     const { logs: unassignedLogs } = useToolData<DiaperLog>('diapers', { babyId: null });
     const STOOL_COLORS = getStoolColors(t);
     const STOOL_TEXTURES = getStoolTextures(t);
@@ -72,41 +78,22 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const [selectedColor, setSelectedColor] = useState<string | null>(null);
     const [selectedTexture, setSelectedTexture] = useState<string | null>(null);
 
-    const handleQuickLog = (type: DiaperLog['type']) => {
-        addLog({
-            type
-        });
-        if (navigator.vibrate) navigator.vibrate(50);
-        onClose();
-    };
+    const handleQuickLog=async(type:DiaperLog['type'])=>{if(await save({type,timestamp:Date.now()}))setHistoryDate(localInputDate());};
 
     const hoursSinceWet = hoursSinceLastWet(logs);
 
-    const handleSave = () => {
-        if (!selectedType) return;
-        addLog({
-            type: selectedType,
-            color: selectedColor || undefined,
-            texture: selectedTexture || undefined
-        });
-        setSelectedType(null);
-        setSelectedColor(null);
-        setSelectedTexture(null);
-        if (navigator.vibrate) navigator.vibrate(50);
-        onClose();
+    const handleSave=async()=>{
+        if(!selectedType)return;const timestamp=parseRecordDate(entryDate);
+        if(timestamp===null||activeBaby&&timestamp<activeBaby.birthDate){setError('Elige una fecha entre su nacimiento y ahora.');return;}
+        if(await save({timestamp,type:selectedType,color:selectedColor||undefined,texture:selectedTexture||undefined,notes:notes.trim()})){setSelectedType(null);setSelectedColor(null);setSelectedTexture(null);setHistoryDate(entryDate.slice(0,10));setNotes('');setEntryDate(localInputDate(Date.now(),true));}
     };
-
-    const handleDelete = (timestamp: number) => {
-        if (window.confirm(t('diaper_delete_confirm'))) {
-            removeLog((l) => l.timestamp === timestamp);
-        }
-    };
-
-    const history = getLogsByDate(new Date());
+    const handleDelete=(log:DiaperLog)=>removeLog(record=>sameRecord(record,log));
+    const history=getLogsByDate(new Date(`${historyDate}T00:00`));
+    const todayHistory=getLogsByDate(new Date());
 
     // Stats
-    const wetCount = history.filter(l => l.type === 'wet' || l.type === 'mixed').length;
-    const dirtyCount = history.filter(l => l.type === 'dirty' || l.type === 'mixed').length;
+    const wetCount = todayHistory.filter(l => l.type === 'wet' || l.type === 'mixed').length;
+    const dirtyCount = todayHistory.filter(l => l.type === 'dirty' || l.type === 'mixed').length;
 
     return (
         <div className="flex flex-col h-full bg-slate-950 p-6 overflow-y-auto">
@@ -255,10 +242,13 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <p className="mt-1 text-slate-400">Este historial solo refleja lo que has anotado.</p>
             </div>
 
+            <label className="block text-sm text-slate-300 mb-4">Fecha y hora del cambio<input aria-label="Fecha y hora del cambio de pañal" type="datetime-local" max={localInputDate(Date.now(),true)} min={activeBaby?localInputDate(activeBaby.birthDate,true):undefined} value={entryDate} onChange={event=>setEntryDate(event.target.value)} className="app-input mt-2"/></label>
+            <label className="block text-sm text-slate-300 mb-4">Una nota, si quieres<textarea aria-label="Nota del pañal" value={notes} maxLength={2000} rows={2} onChange={event=>setNotes(event.target.value)} className="app-input mt-2"/></label>
+            {error&&<p role="alert" className="text-sm text-red-200 mb-4">{error}</p>}
             {/* Save Button */}
             <button
-                disabled={!selectedType}
-                onClick={handleSave}
+                disabled={!selectedType||saving}
+                onClick={()=>void handleSave()}
                 className={`w-full py-4 rounded-2xl font-bold text-lg transition-all mb-8 ${selectedType
                         ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:scale-[1.02]'
                         : 'bg-slate-900 text-slate-500 cursor-not-allowed'
@@ -291,8 +281,9 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <div className="flex-1 mt-4">
                 <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
                     <History size={12} />
-                    Historial de Hoy
+                    Historial del día
                 </h3>
+                <label className="block text-sm text-slate-300 mb-4">Consultar otro día<input aria-label="Día del historial de pañales" type="date" max={localInputDate()} value={historyDate} onChange={event=>setHistoryDate(event.target.value)} className="app-input mt-2"/></label>
                 <div className="space-y-3 pb-8">
                     {history.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-10 bg-slate-900/30 rounded-3xl border border-white/5 border-dashed">
@@ -326,7 +317,7 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                     </div>
                                 </div>
                                 <button 
-                                    onClick={() => handleDelete(log.timestamp)}
+                                    onClick={() => handleDelete(log)}
                                     className="p-2 text-slate-600 hover:text-red-400 hover:bg-red-500/10 rounded-full transition-colors"
                                 >
                                     <Trash2 size={18} />

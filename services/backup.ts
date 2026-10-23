@@ -7,13 +7,23 @@ import { readAudioLedger } from './audioLedger';
 import { readDeletedRecords } from './deletedRecords';
 import { readSoundSelection } from './soundPreferences';
 import { readListeningPreset } from './listeningPreset';
+import { readMamaRecords,MAMA_KEYS } from './mamaRecords';
+import { readReminders } from './reminders';
 
 export const isAppKey = (key: string) => /^(nanapp_|dw_)[a-zA-Z0-9_-]+$/.test(key) && key !== 'nanapp_restore_journal';
 export interface Backup { format: 'nanapp'; version: 1; createdAt: number; entries: Record<string, string> }
 
 export function createBackup(data: Record<string, string>, now = Date.now()): Backup {
+    const entries={...data};
+    for(const kind of ['hydration','mood','rest'] as const){
+        const previous=entries[`mama_${kind}`];
+        if(entries[MAMA_KEYS[kind]]===undefined&&previous!==undefined){
+            readMamaRecords(previous,kind);
+            entries[MAMA_KEYS[kind]]=previous;
+        }
+    }
     return { format: 'nanapp', version: 1, createdAt: now,
-        entries: Object.fromEntries(Object.entries(data).filter(([key]) => isAppKey(key))) };
+        entries: Object.fromEntries(Object.entries(entries).filter(([key]) => isAppKey(key))) };
 }
 
 export function validateBackup(value: unknown): Backup {
@@ -26,7 +36,7 @@ export function validateBackup(value: unknown): Backup {
     for (const [key, value] of Object.entries(backup.entries)) {
         if (key.startsWith('dw_tool_data_')) {
             const records = parseLogs<any>(value);
-            const stringFields = ['id','title','content','reason','doctorName','location','medName','dose','word','pronunciation','notes','food','vaccineName','note','activity','startTime','icon','milestoneId','toothId','type','side','quality','color','texture','unit','reaction','amount'];
+            const stringFields = ['id','title','content','reason','doctorName','location','medName','dose','word','pronunciation','notes','food','vaccineName','note','activity','startTime','icon','milestoneId','toothId','symptoms','orientation','type','side','quality','color','texture','unit','reaction','amount'];
             const numberFields = ['endTime','durationMinutes','durationSeconds','weightKg','heightCm','headCm','amountMl','doseNumber'];
             for (const record of records) {
                 if (stringFields.some(field => record[field] !== undefined && typeof record[field] !== 'string' && !(field === 'amount' && typeof record.amount === 'number'))
@@ -35,7 +45,7 @@ export function validateBackup(value: unknown): Backup {
                 if (key === 'dw_tool_data_bottle' && (!Number.isFinite(record.amount) || record.amount <= 0 || !['ml','oz'].includes(record.unit))) throw new Error('La copia contiene una toma no válida.');
                 const required: Record<string,string[]> = {
                     pediatrician_notes: ['content'], meds: ['medName'], first_words: ['word'], solids: ['food','reaction'],
-                    routines: ['activity','startTime'], medical_agenda: ['reason'], teething: ['toothId'], milestones: ['milestoneId'], vaccines: ['vaccineName']
+                    routines: ['activity','startTime'], medical_agenda: ['reason'], teething: ['toothId'], milestones: ['milestoneId'], vaccines: ['vaccineName'], baby_story:['title','content']
                 };
                 if ((required[key.slice('dw_tool_data_'.length)] ?? []).some(field=>typeof record[field] !== 'string')) throw new Error('La copia contiene registros incompletos.');
             }
@@ -45,8 +55,12 @@ export function validateBackup(value: unknown): Backup {
         if (key === 'nanapp_deleted_records') readDeletedRecords(value);
         if (key === 'nanapp_active_sounds') readSoundSelection(value);
         if (key.startsWith('nanapp_listening_')) readListeningPreset(value);
+        for(const kind of ['hydration','mood','rest'] as const)if(key===MAMA_KEYS[kind])readMamaRecords(value,kind);
+        const parsed=key==='dw_tool_data_medical_agenda'?parseLogs<any>(value):[];
+        if(parsed.some(log=>log.preparedItems!==undefined&&(!Array.isArray(log.preparedItems)||log.preparedItems.some((item:unknown)=>typeof item!=='string'))))throw new Error('La copia contiene una preparación de cita no válida.');
         if (key === 'nanapp_sound_history') parseSoundHistory(value);
         if (key === 'nanapp_treatments' || key.startsWith('nanapp_treatments_')) parseTreatments(value);
+        if(key==='nanapp_reminders')readReminders(value);
         if (['nanapp_treatments', 'nanapp_reminders', 'nanapp_pediatrician_notes', 'dw_tools_active', 'nanapp_active_sounds', 'dw_fav_sounds', 'dw_fav_tools'].includes(key)
             && !Array.isArray(JSON.parse(value))) throw new Error('La copia contiene una lista no válida.');
     }

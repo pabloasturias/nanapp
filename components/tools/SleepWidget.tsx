@@ -1,3 +1,7 @@
+import { useRecordActions } from '../../services/hooks/useRecordActions';
+import { localInputDate,parseRecordDate } from '../../services/recordDates';
+import { sameRecord } from '../../services/toolLogs';
+import { RecordDialog } from '../RecordDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Moon, Sun, Clock, History, Play, StopCircle, Pause, Calendar, ChevronLeft, ChevronRight, X, AlertCircle, Trash2, CheckCircle2, Music, Volume2 } from 'lucide-react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
@@ -12,8 +16,7 @@ export const SleepDashboard: React.FC = () => {
     const { activeBaby } = useBaby();
 
     const latest = useMemo(() => {
-        if (!activeBaby) return logs[0];
-        return logs.find(l => !l.babyId || l.babyId === activeBaby.id);
+        return logs.find(log=>!log.endTime&&log.timestamp<=Date.now())??logs[0];
     }, [logs, activeBaby]);
 
     const isSleeping = latest && !latest.endTime;
@@ -37,7 +40,7 @@ export const SleepDashboard: React.FC = () => {
             <div className="flex flex-col">
                 <span className="font-bold text-indigo-200 flex items-center gap-1">
                     <Moon size={12} className="fill-current" />
-                    Durmiendo
+                    Sueño en curso
                 </span>
                 <span className="text-[10px] opacity-70">
                     Lleva {timeString(Date.now() - latest!.timestamp)}
@@ -55,7 +58,7 @@ export const SleepDashboard: React.FC = () => {
         <div className="flex flex-col">
             <span className="font-bold text-amber-100 flex items-center gap-1">
                 <Sun size={12} />
-                Despierto
+                Último despertar anotado
             </span>
             <span className="text-[10px] opacity-70">
                 Hace {timeString(awakeTime)}
@@ -65,98 +68,21 @@ export const SleepDashboard: React.FC = () => {
 };
 
 
-const ManualEntryForm: React.FC<{ onClose: () => void; onSave: (start: number, end: number) => void }> = ({ onClose, onSave }) => {
-    const { t } = useLanguage();
-    // Default to last 1 hour
-    const now = new Date();
-    const oneHourAgo = new Date(now.getTime() - 3600000);
-
-    const formatForInput = (d: Date) => {
-        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    };
-
-    const [startStr, setStartStr] = useState(formatForInput(oneHourAgo));
-    const [endStr, setEndStr] = useState(formatForInput(now));
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!startStr || !endStr) return;
-        const start = new Date(startStr).getTime();
-        const end = new Date(endStr).getTime();
-        if (end <= start) {
-            alert('La hora de fin debe ser posterior a la de inicio');
-            return;
-        }
-        onSave(start, end);
-    };
-
-    const setQuickPreset = (hours: number) => {
-        const endD = new Date();
-        const startD = new Date(endD.getTime() - (hours * 3600000));
-        setStartStr(formatForInput(startD));
-        setEndStr(formatForInput(endD));
-    };
-
-    return (
-        <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex flex-col p-6 animate-[fade-in_0.2s]">
-            <div className="bg-slate-900 border border-white/10 rounded-3xl p-6 shadow-2xl mt-10">
-                <div className="flex items-center justify-between mb-8">
-                    <h3 className="text-xl font-bold text-white font-['Outfit']">{t('add_sleep_manual_title')}</h3>
-                    <button onClick={onClose} className="p-2 bg-slate-800 rounded-full text-slate-400 hover:text-white">
-                        <X size={20} />
-                    </button>
-                </div>
-
-                {/* Quick Presets */}
-                <div className="mb-6 flex gap-3">
-                    <button onClick={() => setQuickPreset(0.5)} className="flex-1 py-2 text-xs font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-xl hover:bg-indigo-500/20">30 min</button>
-                    <button onClick={() => setQuickPreset(1)} className="flex-1 py-2 text-xs font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-xl hover:bg-indigo-500/20">1 hora</button>
-                    <button onClick={() => setQuickPreset(2)} className="flex-1 py-2 text-xs font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-xl hover:bg-indigo-500/20">2 horas</button>
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('sleep_start_label')}</label>
-                        <input
-                            type="datetime-local"
-                            value={startStr}
-                            onChange={e => setStartStr(e.target.value)}
-                            className="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-white focus:outline-none focus:border-indigo-500 shadow-inner"
-                            required
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('sleep_end_label')}</label>
-                        <input
-                            type="datetime-local"
-                            value={endStr}
-                            onChange={e => setEndStr(e.target.value)}
-                            className="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-white focus:outline-none focus:border-indigo-500 shadow-inner"
-                            required
-                        />
-                    </div>
-
-                    <div className="pt-6">
-                        <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-2xl shadow-[0_0_20px_rgba(79,70,229,0.3)] active:scale-[0.98] transition-all">
-                            Guardar Registro
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    );
+const ManualEntryForm:React.FC<{onClose:()=>void;onSave:(start:number,end:number)=>Promise<void>;saving:boolean;saveError:string}>=({onClose,onSave,saving,saveError})=>{
+    const [start,setStart]=useState(()=>localInputDate(Date.now()-3600000,true)),[end,setEnd]=useState(()=>localInputDate(Date.now(),true)),[error,setError]=useState('');
+    const submit=()=>{const first=parseRecordDate(start),last=parseRecordDate(end);if(first===null||last===null||last<=first){setError('Indica horas válidas: el final debe ser posterior al inicio y no estar en el futuro.');return;}setError('');void onSave(first,last);};
+    return <RecordDialog title="Anotar un sueño anterior" onClose={onClose} onSave={submit} saving={saving}><div className="flex gap-2">{[.5,1,2].map(hours=><button type="button" key={hours} className="app-button-secondary text-xs flex-1" onClick={()=>{setEnd(localInputDate(Date.now(),true));setStart(localInputDate(Date.now()-hours*3600000,true));}}>{hours===.5?'30 min':`${hours} h`}</button>)}</div><label className="block text-sm text-slate-300">Se durmió a las<input aria-label="Inicio del sueño" type="datetime-local" max={localInputDate(Date.now(),true)} value={start} onChange={event=>setStart(event.target.value)} className="app-input mt-2"/></label><label className="block text-sm text-slate-300">Se despertó a las<input aria-label="Final del sueño" type="datetime-local" max={localInputDate(Date.now(),true)} value={end} onChange={event=>setEnd(event.target.value)} className="app-input mt-2"/></label>{(error||saveError)&&<p role="alert" className="text-sm text-red-200">{error||saveError}</p>}</RecordDialog>;
 };
 
 export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { t } = useLanguage();
-    const { addLog, updateLog, logs, removeLog } = useToolData<SleepLog>('sleep');
+    const {save,saving,error,logs,removeLog}=useRecordActions<SleepLog>('sleep');
     const { activeBaby } = useBaby();
     const [_, setTick] = useState(0);
     const [viewDate, setViewDate] = useState(new Date());
     const [isAddingManual, setIsAddingManual] = useState(false);
     const [showWakeReason, setShowWakeReason] = useState(false);
     const [lastReason, setLastReason] = useState('');
-    const [isNoisePlaying, setIsNoisePlaying] = useState(false);
 
     const WAKE_REASONS = [
         { id: 'hunger', label: t('wake_reason_hunger'), icon: '🍼' },
@@ -171,7 +97,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         return logs.filter(l => !l.babyId || l.babyId === activeBaby.id);
     }, [logs, activeBaby]);
 
-    const latest = babyLogs.length > 0 ? babyLogs[0] : null; 
+    const latest=babyLogs.find(log=>!log.endTime&&log.timestamp<=Date.now())??babyLogs[0];
     const isSleeping = latest && !latest.endTime;
 
     useEffect(() => {
@@ -182,47 +108,18 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         return () => clearInterval(interval);
     }, [isSleeping]);
 
-    const handleSleep = () => {
-        addLog({
-            timestamp: Date.now(),
-            type: 'nap',
-            babyId: activeBaby?.id
-        });
-        if (navigator.vibrate) navigator.vibrate(50);
+    const handleSleep=async()=>{if(isSleeping||saving)return;await save({timestamp:Date.now(),type:'nap',babyId:activeBaby?.id});};
+    const handleWake=async(reason?:string)=>{
+        if(!latest||saving)return;const end=Date.now();
+        if(await save({...latest,endTime:end,durationMinutes:Math.floor((end-latest.timestamp)/60000),quality:reason as any},latest))setShowWakeReason(false);
+    };
+    const handleSaveManual=async(start:number,end:number)=>{
+        if(await save({timestamp:start,endTime:end,durationMinutes:Math.floor((end-start)/60000),type:'nap',babyId:activeBaby?.id}))setIsAddingManual(false);
     };
 
-    const handleWake = (reason?: string) => {
-        if (!latest) return;
-        const end = Date.now();
-        const duration = Math.floor((end - latest.timestamp) / 60000);
-        updateLog(l => l.timestamp === latest.timestamp && l.babyId === latest.babyId, {
-            endTime: end,
-            durationMinutes: duration,
-            quality: reason as any // We use quality field to store reason for now or add new field
-        });
-        setShowWakeReason(false);
-        if (navigator.vibrate) navigator.vibrate(50);
-    };
-
-    const toggleNoise = () => {
-        setIsNoisePlaying(!isNoisePlaying);
-        if (navigator.vibrate) navigator.vibrate(10);
-    };
-
-    const handleSaveManual = (start: number, end: number) => {
-        addLog({
-            timestamp: start,
-            endTime: end,
-            durationMinutes: Math.floor((end - start) / 60000),
-            type: 'nap',
-            babyId: activeBaby?.id
-        });
-        setIsAddingManual(false);
-    };
-
-    const handleDelete = (timestamp: number) => {
+    const handleDelete = (log: SleepLog) => {
         if(window.confirm(t('sleep_delete_confirm'))) {
-            removeLog(l => l.timestamp === timestamp);
+            removeLog(l => sameRecord(l,log));
         }
     }
 
@@ -270,7 +167,8 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     return (
         <div className="flex flex-col h-full bg-slate-950 relative overflow-y-auto">
-            {isAddingManual && <ManualEntryForm onClose={() => setIsAddingManual(false)} onSave={handleSaveManual} />}
+            {error&&<p role="alert" className="px-4 py-3 text-sm text-red-200">{error}</p>}
+            {isAddingManual && <ManualEntryForm saving={saving} saveError={error} onClose={() => setIsAddingManual(false)} onSave={handleSaveManual} />}
 
             {/* Top Section: Realtime Control */}
             <div className="flex-none p-6 pb-2 flex flex-col items-center justify-center space-y-6">
@@ -308,13 +206,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         </div>
                     </button>
 
-                    <button 
-                        onClick={toggleNoise}
-                        className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all border ${isNoisePlaying ? 'bg-indigo-500 border-indigo-400 text-white shadow-lg shadow-indigo-500/20' : 'bg-slate-900 border-white/5 text-slate-500'}`}
-                    >
-                        {isNoisePlaying ? <Volume2 size={20} className="animate-pulse" /> : <Music size={20} />}
-                        <span className="text-[8px] font-bold uppercase">Ruido</span>
-                    </button>
+                    <button type="button" aria-label="Elegir una nana" onClick={()=>window.dispatchEvent(new Event('nanapp_open_audio'))} className="w-16 h-16 rounded-2xl flex flex-col items-center justify-center gap-1 border border-white/10 bg-slate-900 text-orange-100"><Music size={20}/><span className="text-[10px]">Mis nanas</span></button>
                 </div>
             </div>
 
@@ -324,10 +216,10 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     <div className="bg-slate-900 border border-white/10 rounded-[2.5rem] p-6 w-full max-w-sm shadow-2xl">
                         <h3 className="text-xl font-bold text-white mb-2 text-center">{t('why_woke_up_question')}</h3>
                         <p className="text-xs text-slate-500 text-center mb-6">{t('why_woke_up_desc')}</p>
-                        
+
                         <div className="grid grid-cols-3 gap-3 mb-8">
                             {WAKE_REASONS.map(r => (
-                                <button 
+                                <button
                                     key={r.id}
                                     onClick={() => handleWake(r.label)}
                                     className="aspect-square bg-slate-800 rounded-2xl flex flex-col items-center justify-center gap-2 hover:bg-slate-700 active:scale-95 transition-all border border-white/5"
@@ -337,8 +229,8 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                 </button>
                             ))}
                         </div>
-                        
-                        <button onClick={() => setShowWakeReason(false)} className="w-full py-4 text-slate-500 font-bold uppercase text-xs tracking-widest">Omitir</button>
+
+                        <button onClick={()=>void handleWake()} className="w-full py-4 text-slate-500 font-bold uppercase text-xs tracking-widest">Omitir</button>
                     </div>
                 </div>
             )}
@@ -436,8 +328,8 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                             </p>
                                         </div>
                                     </div>
-                                    <button 
-                                        onClick={() => handleDelete(log.timestamp)}
+                                    <button
+                                        onClick={() => handleDelete(log)}
                                         className="p-2 text-slate-600 hover:text-red-400 hover:bg-red-500/10 rounded-full transition-colors"
                                     >
                                         <Trash2 size={18} />

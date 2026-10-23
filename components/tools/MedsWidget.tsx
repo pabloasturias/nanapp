@@ -1,3 +1,7 @@
+import { RecordDialog } from '../RecordDialog';
+import { sameRecord } from '../../services/toolLogs';
+import { useRecordActions } from '../../services/hooks/useRecordActions';
+import { localInputDate,parseRecordDate } from '../../services/recordDates';
 import { NativeStorage } from '../../services/StorageService';
 import React, { useState, useMemo } from 'react';
 import { Pill, Check, Clock, History, Plus, Trash2, TrendingUp, Bell, BellOff, Edit2, X, Calculator, AlertTriangle } from 'lucide-react';
@@ -74,7 +78,9 @@ const COLORS = [
 
 export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const { t } = useLanguage();
-    const { addLog, logs, removeLog } = useToolData<MedsLog>('meds');
+    const {save,saving,error,setError,reset,logs,removeLog}=useRecordActions<MedsLog>('meds');
+    const [pendingTreatment,setPendingTreatment]=useState<Treatment|null>(null);
+    const [doseDate,setDoseDate]=useState(()=>localInputDate(Date.now(),true));
     const { activeBaby } = useBaby();
 
     // Treatments Configuration State
@@ -93,30 +99,27 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     }, [logs, activeBaby]);
 
     // Add Log
-    const handleTake = (t: Treatment) => {
-        addLog({
-            medName: t.name,
-            dose: t.dose,
-            babyId: activeBaby?.id
-        });
-        if (navigator.vibrate) navigator.vibrate(50);
-
+    const handleTake=(treatment:Treatment)=>{reset();setPendingTreatment(treatment);setDoseDate(localInputDate(Date.now(),true));};
+    const confirmTake=async()=>{
+        if(!pendingTreatment)return;const timestamp=parseRecordDate(doseDate);
+        if(timestamp===null){setError('Elige una fecha y hora válidas, que no estén en el futuro.');return;}
+        if(await save({timestamp,medName:pendingTreatment.name,dose:pendingTreatment.dose,babyId:activeBaby?.id}))setPendingTreatment(null);
     };
 
     const [newFrequency, setNewFrequency] = useState('');
     const handleAddTreatment = () => {
-        if (!newName) return;
+        if (!newName.trim()) return;
         const newTreatment: Treatment = {
             id: Date.now().toString(),
-            name: newName,
-            dose: newDose,
-            frequency: newFrequency,
+            name: newName.trim(),
+            dose: newDose.trim(),
+            frequency: newFrequency.trim(),
             notify: false,
             color: COLORS[treatments.length % COLORS.length]
         };
         setTreatments(current => [...current, newTreatment]);
         setNewName('');
-        setNewDose('');
+        setNewDose('');setNewFrequency('');
         setShowConfig(false);
     };
 
@@ -224,7 +227,7 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
                             <div className="flex items-center gap-3">
                                 <button
-                                    onClick={() => handleTake(t)}
+                                    aria-label={`Anotar toma de ${t.name}`} onClick={() => handleTake(t)}
                                     className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                                 >
                                     <Plus size={20} />
@@ -235,7 +238,7 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                             <Check size={10} /> Hoy
                                         </span>
                                     ) : (
-                                        <span className="text-[10px] font-bold opacity-40">Pendiente</span>
+                                        <span className="text-[10px] font-bold opacity-70">Sin registro hoy</span>
                                     )}
                                     {lastTaken && (
                                         <p className="text-[10px] opacity-50">
@@ -246,7 +249,7 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
                                 {showConfig && (
                                     <button
-                                        onClick={() => handleDeleteTreatment(t.id)}
+                                        aria-label={`Retirar tratamiento ${t.name}`} onClick={() => handleDeleteTreatment(t.id)}
                                         className="p-2 text-red-400 hover:bg-red-500/20 rounded-lg"
                                     >
                                         <Trash2 size={16} />
@@ -277,16 +280,18 @@ export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 {/* Raw History List */}
                 <div className="flex-1 overflow-y-auto px-4 pb-6 mt-4">
                     <div className="space-y-2">
-                        {babyLogs.sort((a, b) => b.timestamp - a.timestamp).slice(0, 10).map((l, i) => (
+                        {[...babyLogs].sort((a, b) => b.timestamp - a.timestamp).map((l, i) => (
                             <div key={i} className="flex justify-between items-center text-xs text-slate-400 py-2 border-b border-white/5">
-                                <span>{l.medName}</span>
+                                <span>{l.medName}<span className="block text-slate-400 mt-1">{l.dose}</span></span>
                                 <span>{new Date(l.timestamp).toLocaleString()}</span>
+                                <button type="button" aria-label={`Retirar toma de ${l.medName}`} onClick={()=>removeLog(record=>sameRecord(record,l))} className="p-3 text-slate-400"><Trash2 size={16}/></button>
                             </div>
                         ))}
                     </div>
                 </div>
             </div>
 
+            {pendingTreatment&&<RecordDialog title="Confirmar toma anotada" onClose={()=>!saving&&setPendingTreatment(null)} onSave={()=>void confirmTake()} saving={saving} saveLabel="Confirmar registro"><p className="text-lg text-orange-50">{pendingTreatment.name}</p><p className="text-sm text-slate-300">Dosis que tienes anotada: {pendingTreatment.dose||'sin especificar'}</p><label className="block text-sm text-slate-300">Cuándo se tomó<input aria-label="Fecha y hora de la toma de medicamento" type="datetime-local" max={localInputDate(Date.now(),true)} value={doseDate} onChange={event=>setDoseDate(event.target.value)} className="app-input mt-2"/></label><p className="text-xs text-slate-400">Este registro conserva la pauta que tú has escrito. No calcula ni modifica dosis.</p>{error&&<p role="alert" className="text-sm text-red-200">{error}</p>}</RecordDialog>}
         </div>
     );
 };
