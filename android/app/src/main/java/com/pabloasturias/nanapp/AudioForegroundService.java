@@ -82,11 +82,11 @@ public class AudioForegroundService extends Service {
     }
     static void changeVolume(float volume) {
         AudioForegroundService target = instance;
-        if (target == null) return;
+        if (target == null || !Float.isFinite(volume) || volume < 0f || volume > 1f) return;
+        if (Math.abs(target.currentVolume - volume) < .000001f) return;
         target.currentVolume = volume;
-        target.volumeRampRevision++;
-        if (target.currentPlayer != null) target.currentPlayer.setVolume(volume,volume);
-        if (target.nextPlayer != null) target.nextPlayer.setVolume(volume,volume);
+        if (target.playing) target.rampVolumeTo(volume, 120);
+        else { target.outputVolume = volume; target.applyPlayerVolumes(); }
     }
     private MediaSessionCompat mediaSession;
     private NotificationManager notificationManager;
@@ -94,21 +94,35 @@ public class AudioForegroundService extends Service {
     private PowerManager.WakeLock wakeLock;
     private String currentSoundFile = null;
     private float currentVolume = 0.5f;
+    private float outputVolume = 0f;
+    private float timerGain = 1f;
+    private int timerGainRevision = 0;
     private int volumeRampRevision = 0;
-    private void rampInVolume() {
+    private void applyPlayerVolumes() {
+        float value = Math.max(0f, Math.min(1f, outputVolume * timerGain));
+        if (currentPlayer != null) currentPlayer.setVolume(value, value);
+        if (nextPlayer != null) nextPlayer.setVolume(value, value);
+    }
+    private void rampVolumeTo(float destination, long milliseconds) {
         final int revision=++volumeRampRevision;
         final long started=SystemClock.elapsedRealtime();
+        final float from = outputVolume;
         Runnable ramp=new Runnable(){@Override public void run(){
             if(revision!=volumeRampRevision||!playing)return;
-            float progress=Math.min(1f,(SystemClock.elapsedRealtime()-started)/300f);
+            float progress=Math.min(1f,(SystemClock.elapsedRealtime()-started)/(float)milliseconds);
+            float eased = progress * progress * (3f - 2f * progress);
             try{
-                float value=currentVolume*progress;
-                if(currentPlayer!=null)currentPlayer.setVolume(value,value);
-                if(nextPlayer!=null)nextPlayer.setVolume(value,value);
+                outputVolume = from + (destination - from) * eased;
+                applyPlayerVolumes();
             }catch(IllegalStateException ignored){return;}
             if(progress<1f)timerHandler.postDelayed(this,20);
         }};
         ramp.run();
+    }
+    private void rampInVolume() {
+        outputVolume = 0f;
+        applyPlayerVolumes();
+        rampVolumeTo(currentVolume, 1200);
     }
     private AudioManager audioManager;
     private AudioFocusRequest focusRequest;
@@ -125,6 +139,37 @@ public class AudioForegroundService extends Service {
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private long timerDeadline = 0;
     private long pausedTimerMs = -1;
+    private static final long TIMER_FADE_MS = 8000;
+    private final Runnable fadeTimer = new Runnable() { @Override public void run() {
+        if (!playing || timerDeadline <= 0) return;
+        float remaining = Math.max(0, timerDeadline - SystemClock.elapsedRealtime());
+        float fraction = Math.min(1f, remaining / TIMER_FADE_MS);
+        timerGain = fraction * fraction * (3f - 2f * fraction);
+        try { applyPlayerVolumes(); } catch (IllegalStateException ignored) { return; }
+        if (remaining > 0) timerHandler.postDelayed(this, 40);
+    }};
+    private void scheduleTimerFade() {
+        timerHandler.removeCallbacks(fadeTimer);
+        final int revision = ++timerGainRevision;
+        if (playing && timerDeadline > 0) {
+            long untilFade = Math.max(0, timerDeadline - SystemClock.elapsedRealtime() - TIMER_FADE_MS);
+            if (untilFade == 0) { fadeTimer.run(); return; }
+            else timerHandler.postDelayed(fadeTimer, untilFade);
+        }
+        if (!playing || timerGain >= 1f) { timerGain = 1f; applyPlayerVolumes(); return; }
+        // Extending/disabling a timer during its fade restores volume gradually too.
+        final float from = timerGain;
+        final long started = SystemClock.elapsedRealtime();
+        Runnable restore = new Runnable() { @Override public void run() {
+            if (revision != timerGainRevision || !playing) return;
+            float progress = Math.min(1f, (SystemClock.elapsedRealtime() - started) / 300f);
+            float eased = progress * progress * (3f - 2f * progress);
+            timerGain = from + (1f - from) * eased;
+            try { applyPlayerVolumes(); } catch (IllegalStateException ignored) { return; }
+            if (progress < 1f) timerHandler.postDelayed(this, 20);
+        }};
+        restore.run();
+    }
     private final Runnable expireTimer = new Runnable() { @Override public void run() {
         if (timerDeadline > 0 && SystemClock.elapsedRealtime() >= timerDeadline) {
             stopSelf();
@@ -295,7 +340,7 @@ public class AudioForegroundService extends Service {
             currentSoundFile = soundFile;
         }
 
-        currentVolume = intent.getFloatExtra("volume", currentVolume);
+        changeVolume(intent.getFloatExtra("volume", currentVolume));
         
         String nextBaby = intent.getStringExtra("babyId");
         if (!java.util.Objects.equals(babyId, nextBaby)) checkpointHistory(false);
@@ -313,6 +358,7 @@ public class AudioForegroundService extends Service {
 
     private MediaPlayer currentPlayer = null;
     private MediaPlayer nextPlayer = null;
+    private int playerRevision = 0;
 
     private void playAudio() {
         if (currentSoundFile == null) return;
@@ -323,6 +369,13 @@ public class AudioForegroundService extends Service {
                 updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
                 updateNotification(currentLabel, false);
                 stopForeground(false);
+                return;
+            }
+            if (playing) {
+                // Repeated media commands must not restart an already playing phrase.
+                beginHistory();
+                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+                NativeAudioServicePlugin.onNotificationAction(ACTION_PLAY);
                 return;
             }
             if (pausedPlayer != null) {
@@ -367,14 +420,17 @@ public class AudioForegroundService extends Service {
     }
 
     private void setupPingPong(final MediaPlayer primary, final MediaPlayer secondary) {
+        final int revision = playerRevision;
+        final String soundFile = currentSoundFile;
         primary.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
             @Override
             public void onCompletion(MediaPlayer mp) {
-                primary.reset();
+                if (revision != playerRevision) return;
                 try {
-                    try (AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + currentSoundFile)) {
+                    primary.reset();
+                    try (AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + soundFile)) {
                         primary.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-                        primary.setVolume(currentVolume, currentVolume);
+                        primary.setVolume(outputVolume * timerGain, outputVolume * timerGain);
                         primary.prepare();
                         secondary.setNextMediaPlayer(primary);
                     }
@@ -401,11 +457,13 @@ public class AudioForegroundService extends Service {
 
     private void pauseAudio() {
         volumeRampRevision++;
+        timerGainRevision++;
         checkpointHistory(false);
         playing = false;
         if (timerDeadline > 0) pausedTimerMs = Math.max(0, timerDeadline - SystemClock.elapsedRealtime());
         timerDeadline = 0;
         timerHandler.removeCallbacks(expireTimer);
+        timerHandler.removeCallbacks(fadeTimer);
         releaseWakeLock();
         if (currentPlayer != null && currentPlayer.isPlaying()) {
             pausedPlayer = currentPlayer;
@@ -423,7 +481,11 @@ public class AudioForegroundService extends Service {
     }
 
     private void stopAudio() {
+        playerRevision++;
         volumeRampRevision++;
+        timerGainRevision++;
+        timerHandler.removeCallbacks(fadeTimer);
+        timerGain = 1f;
         checkpointHistory(false);
         playing = false;
         pausedPlayer = null;
@@ -568,6 +630,7 @@ public class AudioForegroundService extends Service {
             timerDeadline = SystemClock.elapsedRealtime() + pausedTimerMs;
             timerHandler.postDelayed(expireTimer, pausedTimerMs);
         }
+        scheduleTimerFade();
     }
 
     private void applyRequestedTimer() {
@@ -578,6 +641,7 @@ public class AudioForegroundService extends Service {
         pausedTimerMs = timerDeadline > 0 ? Math.max(0, timerDeadline - SystemClock.elapsedRealtime()) : -1;
         if (playing && timerDeadline > 0) timerHandler.postDelayed(expireTimer, pausedTimerMs);
         else timerDeadline = 0;
+        scheduleTimerFade();
     }
 
     static JSObject playbackState() {

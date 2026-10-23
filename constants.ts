@@ -25,25 +25,25 @@ export const SOUNDS: SoundOption[] = [
     id: SoundType.HEARTBEAT,
     label: 'Útero Materno',
     Icon: Heart,
-    description: 'Un latido lento y repetitivo'
+    description: 'Latidos dobles, suaves y regulares'
   },
   {
     id: SoundType.SHUSH,
     label: 'Shhh Rítmico',
     Icon: ShushIcon,
-    description: 'Un susurro que se repite con suavidad'
+    description: 'Un shhh largo que entra y se aleja despacio'
   },
   {
     id: SoundType.RAIN,
     label: 'Lluvia',
     Icon: CloudRain,
-    description: 'Tormenta constante'
+    description: 'Lluvia uniforme, sin truenos ni golpes fuertes'
   },
   {
     id: SoundType.OCEAN,
     label: 'Fondo Marino',
     Icon: Waves,
-    description: 'Ambiente sintético con un vaivén suave'
+    description: 'Oleaje sintético que crece y se aleja despacio'
   },
   {
     id: SoundType.HAIR_DRYER,
@@ -55,49 +55,49 @@ export const SOUNDS: SoundOption[] = [
     id: SoundType.FOREST,
     label: 'Bosque',
     Icon: Trees,
-    description: 'Naturaleza y pájaros suaves'
+    description: 'Hojas y pájaros en un ambiente sintético suave'
   },
   {
     id: SoundType.FAN,
     label: 'Ventilador',
     Icon: Fan,
-    description: 'Zumbido de aire blanco'
+    description: 'Aire continuo con un zumbido redondo y suave'
   },
   {
     id: SoundType.TRAIN,
     label: 'Tren',
     Icon: TrainFront,
-    description: 'Un traqueteo rítmico de síntesis'
+    description: 'Traqueteo sintético suave sobre un fondo grave'
   },
   {
     id: SoundType.CAT_PURR,
     label: 'Ronroneo',
     Icon: PawPrint,
-    description: 'Vibración felina relajante'
+    description: 'Un ronroneo sintético grave y mullido'
   },
   {
     id: SoundType.STREAM,
     label: 'Arroyo',
     Icon: Droplets,
-    description: 'Ambiente sintético de agua y burbujas'
+    description: 'Agua sintética que corre de forma continua'
   },
   {
     id: SoundType.LULLABY,
     label: 'Caja de Música',
     Icon: Music,
-    description: 'Melodía suave para relajar'
+    description: 'Una melodía original de campanillas suaves'
   },
   {
     id: SoundType.FIREPLACE,
     label: 'Fuego',
     Icon: Flame,
-    description: 'Crepitar de madera cálida'
+    description: 'Un crepitar sintético suave, sin chasquidos bruscos'
   },
   {
     id: SoundType.NIGHT_CRICKETS,
     label: 'Grillos',
     Icon: Moon,
-    description: 'Ambiente sintético con pulsos agudos'
+    description: 'Grillos sintéticos discretos sobre un fondo suave'
   }
 ];
 

@@ -40,7 +40,7 @@ export const useAudioEngine = (initialVolume = 0.5, babyId?: string) => {
         ++request.current;
         setIsPlaying(false); setIsPaused(true);
         if (android()) void NativeAudio.pauseService().catch(() => toast('No se pudo confirmar la pausa. Vuelve a intentarlo.'));
-        else engineRef.current?.stopAll(false);
+        else engineRef.current?.pause();
     }, []);
     const stop = useCallback((longFade = false) => {
         ++request.current;
@@ -59,7 +59,10 @@ export const useAudioEngine = (initialVolume = 0.5, babyId?: string) => {
 
     useEffect(() => {
         if (!android()) {
-            const engine = new AudioEngine(); engineRef.current = engine;
+            const engine = new AudioEngine((_sound,fallback)=>{
+                setCurrentSound(fallback);setIsPlaying(fallback!==null);setIsPaused(false);
+                toast('No se pudo abrir esa nana. Prueba con otra.');
+            }); engineRef.current = engine;
             engine.setVolume(volume); engine.setFadeTime(fadeDuration);
             return () => {engine.stopAll(false);engineRef.current=null;};
         }

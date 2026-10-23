@@ -1,140 +1,134 @@
 import { Howl } from 'howler';
 import { SoundType } from '../types';
 
+/** Preview engine only. Android playback remains in the foreground media service. */
 export class AudioEngine {
   private activeHowl: Howl | null = null;
+  private pendingHowl: Howl | null = null;
   private currentSound: SoundType | null = null;
-  private currentVolume: number = 0.5;
-  private isMuted: boolean = false;
-  private fadeTime: number = 1.5;
-  private isWarmthActive: boolean = false; // Warmth is kept in state but not actively filtering in HTML5 mode
+  private currentVolume = 0.5;
+  private isMuted = false;
+  private fadeTime = 1.5;
+  private revision = 0;
   private heartbeatHowl: Howl | null = null;
-  private isHeartbeatLayerActive: boolean = false;
+  private heartbeatEnabled = false;
+  private retiring = new Map<Howl, { timer: ReturnType<typeof setTimeout>; deadline: number }>();
 
-  constructor() {}
+  constructor(private onError?: (sound: SoundType, fallback: SoundType | null) => void) {}
+  public init() {}
+  public setWarmth(_active: boolean) {}
 
-  public init() {
-    // Howler auto-initializes AudioContext on user interaction if needed,
-    // but we use HTML5 Audio mostly, which doesn't strictly need a resumed AudioContext
-  }
+  private get volume() { return this.isMuted ? 0 : this.currentVolume; }
 
-  public setVolume(val: number) {
-    this.currentVolume = val;
+  public setVolume(value: number) {
+    if (!Number.isFinite(value)) return;
+    const next = Math.max(0, Math.min(1, value));
+    if (next === this.currentVolume) return;
+    this.currentVolume = next;
     this.updateVolume();
   }
+
+  public toggleMute(muted: boolean) { this.isMuted = muted; this.updateVolume(); }
 
   private updateVolume() {
-    const vol = this.isMuted ? 0 : this.currentVolume;
-    if (this.activeHowl) {
-        this.activeHowl.volume(vol);
+    if (this.activeHowl?.playing()) this.activeHowl.fade(this.activeHowl.volume(), this.volume, 120);
+    if (this.heartbeatHowl?.playing()) this.heartbeatHowl.fade(this.heartbeatHowl.volume(), this.volume * .22, 120);
+    // Lowering volume or muting also reaches tails that are still fading out.
+    for (const [howl, state] of this.retiring) if (howl.volume() > this.volume) {
+      howl.volume(this.volume);
+      howl.fade(this.volume, 0, Math.max(1, state.deadline - Date.now()));
     }
-    if (this.heartbeatHowl) {
-        this.heartbeatHowl.volume(vol * 0.8);
-    }
-  }
-
-  public toggleMute(muted: boolean) {
-    this.isMuted = muted;
-    this.updateVolume();
-  }
-
-  public setWarmth(active: boolean) {
-    this.isWarmthActive = active;
-    // With static MP3s/WAVs and html5: true, Web Audio API filters are not easily applied without breaking mobile playback efficiency.
-    // We bypass the warmth filter to prioritize CPU performance.
   }
 
   public setFadeTime(seconds: number) {
-    this.fadeTime = Math.max(0.1, seconds);
+    if (Number.isFinite(seconds)) this.fadeTime = Math.max(.1, Math.min(5, seconds));
   }
 
-  public toggleHeartbeatLayer(active: boolean) {
-    this.isHeartbeatLayerActive = active;
-    if (active) {
-      if (!this.heartbeatHowl) {
-          this.heartbeatHowl = new Howl({
-              src: ['/sounds/heartbeat.wav'],
-              loop: true,
-              volume: 0,
-              html5: true, 
-          });
-      }
-      if (!this.heartbeatHowl.playing()) {
-          this.heartbeatHowl.play();
-          this.heartbeatHowl.fade(0, (this.isMuted ? 0 : this.currentVolume) * 0.8, this.fadeTime * 1000);
-      }
-    } else {
-      if (this.heartbeatHowl) {
-          this.heartbeatHowl.fade(this.heartbeatHowl.volume(), 0, this.fadeTime * 1000);
-          setTimeout(() => {
-              if (this.heartbeatHowl) {
-                  this.heartbeatHowl.stop();
-                  this.heartbeatHowl.unload();
-                  this.heartbeatHowl = null;
-              }
-          }, this.fadeTime * 1000);
-      }
+  private release(howl: Howl) {
+    const retired = this.retiring.get(howl);
+    if (retired) clearTimeout(retired.timer);
+    this.retiring.delete(howl);
+    howl.off(); howl.stop(); howl.unload();
+  }
+
+  private retire(howl: Howl, milliseconds: number) {
+    const previous = this.retiring.get(howl);
+    if (previous && previous.deadline <= Date.now() + milliseconds) return;
+    if (previous) clearTimeout(previous.timer);
+    howl.fade(howl.volume(), 0, milliseconds);
+    this.retiring.set(howl, { deadline: Date.now() + milliseconds, timer: setTimeout(() => this.release(howl), milliseconds) });
+  }
+
+  private cancelPending() {
+    if (this.pendingHowl) this.release(this.pendingHowl);
+    this.pendingHowl = null;
+  }
+
+  public toggleHeartbeatLayer(enabled: boolean) {
+    this.heartbeatEnabled = enabled;
+    if (!enabled) {
+      if (this.heartbeatHowl) this.retire(this.heartbeatHowl, this.fadeTime * 1000);
+      this.heartbeatHowl = null;
+      return;
     }
+    if (!this.activeHowl?.playing() || this.currentSound === SoundType.HEARTBEAT || this.heartbeatHowl) return;
+    const layer = new Howl({ src: ['/sounds/heartbeat.wav'], loop: true, volume: 0, html5: false });
+    this.heartbeatHowl = layer;
+    layer.once('play', () => { if (this.heartbeatHowl === layer) layer.fade(0, this.volume * .22, this.fadeTime * 1000); });
+    const failed = () => { if (this.heartbeatHowl === layer) this.heartbeatHowl = null; this.release(layer); };
+    layer.once('loaderror', failed); layer.once('playerror', failed);
+    layer.play();
+  }
+
+  public pause() {
+    ++this.revision; this.cancelPending();
+    this.activeHowl?.pause(); this.heartbeatHowl?.pause();
+    for (const howl of [...this.retiring.keys()]) this.release(howl);
   }
 
   public stopAll(fadeOut = true, longFade = false) {
-    const duration = longFade ? 10000 : this.fadeTime * 1000;
-    
-    if (fadeOut && this.activeHowl) {
-        const h = this.activeHowl;
-        h.fade(h.volume(), 0, duration);
-        setTimeout(() => {
-            h.stop();
-            h.unload();
-        }, duration);
-    } else if (this.activeHowl) {
-        this.activeHowl.stop();
-        this.activeHowl.unload();
+    ++this.revision; this.cancelPending();
+    const milliseconds = longFade ? 10000 : this.fadeTime * 1000;
+    for (const howl of [this.activeHowl, this.heartbeatHowl]) if (howl) {
+      if (fadeOut && howl.playing()) this.retire(howl, milliseconds); else this.release(howl);
     }
-    
-    if (fadeOut && this.heartbeatHowl) {
-        const hb = this.heartbeatHowl;
-        hb.fade(hb.volume(), 0, duration);
-        setTimeout(() => {
-            hb.stop();
-            hb.unload();
-        }, duration);
-    } else if (this.heartbeatHowl) {
-        this.heartbeatHowl.stop();
-        this.heartbeatHowl.unload();
-    }
-
-    this.activeHowl = null;
-    this.heartbeatHowl = null;
-    
-    if (!fadeOut) {
-        this.currentSound = null;
-    }
+    this.activeHowl = null; this.heartbeatHowl = null; this.currentSound = null;
+    if (!fadeOut) for (const howl of [...this.retiring.keys()]) this.release(howl);
   }
 
   public play(sound: SoundType) {
-    if (this.currentSound === sound && this.activeHowl?.playing()) return;
-    
-    if (this.activeHowl) {
-        this.stopAll(true, false); // Stop current with crossfade
+    const revision = ++this.revision;
+    this.cancelPending();
+    if (this.currentSound === sound && this.activeHowl) {
+      if (this.activeHowl.playing()) return;
+      const resumed = this.activeHowl;
+      resumed.volume(0);
+      resumed.once('play', () => { if (revision === this.revision) resumed.fade(0, this.volume, this.fadeTime * 1000); });
+      resumed.once('playerror', () => { if (revision === this.revision) this.onError?.(sound, null); });
+      resumed.play();
+      if (this.heartbeatHowl) { this.heartbeatHowl.volume(0); this.heartbeatHowl.play(); this.heartbeatHowl.fade(0, this.volume * .22, this.fadeTime * 1000); }
+      else if (this.heartbeatEnabled) this.toggleHeartbeatLayer(true);
+      return;
     }
-    
-    this.currentSound = sound;
-    
-    const filename = sound.toLowerCase() + '.wav';
-    
-    this.activeHowl = new Howl({
-        src: [`/sounds/${filename}`],
-        loop: true,
-        volume: 0,
-        html5: true, // Use HTML5 Audio node (much lower CPU overhead)
+    const next = new Howl({ src: [`/sounds/${sound.toLowerCase()}.wav`], loop: true, volume: 0, html5: false });
+    this.pendingHowl = next;
+    const fail = () => {
+      if (revision !== this.revision || this.pendingHowl !== next) return;
+      this.pendingHowl = null; this.release(next);
+      this.onError?.(sound, this.activeHowl?.playing() ? this.currentSound : null);
+    };
+    next.once('loaderror', fail); next.once('playerror', fail);
+    next.once('play', () => {
+      if (revision !== this.revision || this.pendingHowl !== next) { this.release(next); return; }
+      const previous = this.activeHowl;
+      this.pendingHowl = null; this.activeHowl = next; this.currentSound = sound;
+      // Wait for the incoming track to start before releasing the outgoing one.
+      if (previous) this.retire(previous, this.fadeTime * 1000);
+      for (const howl of this.retiring.keys()) this.retire(howl, this.fadeTime * 1000);
+      next.fade(0, this.volume, this.fadeTime * 1000);
+      if (sound === SoundType.HEARTBEAT && this.heartbeatHowl) { this.retire(this.heartbeatHowl, this.fadeTime * 1000); this.heartbeatHowl = null; }
+      else if (this.heartbeatEnabled) this.toggleHeartbeatLayer(true);
     });
-    
-    this.activeHowl.play();
-    this.activeHowl.fade(0, this.isMuted ? 0 : this.currentVolume, this.fadeTime * 1000);
-    
-    if (this.isHeartbeatLayerActive && !this.heartbeatHowl) {
-        this.toggleHeartbeatLayer(true);
-    }
+    next.play();
   }
 }

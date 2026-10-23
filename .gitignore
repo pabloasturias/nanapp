@@ -26,3 +26,4 @@ dist-ssr
 work/
 tmp/
 output/
+__pycache__/
