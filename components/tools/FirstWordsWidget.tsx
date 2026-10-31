@@ -10,7 +10,7 @@ import { FirstWordsLog } from './types';
 import { RecordDialog } from '../RecordDialog';
 import { ProfileNeeded,ToolEmptyState } from './ToolEmptyState';
 
-export const FirstWordsDashboard:React.FC=()=>{const {logs}=useBabyToolData<FirstWordsLog>('first_words');return <span>{logs.length?`${logs.length} palabras · «${logs[0].pronunciation||logs[0].word}»`:'Sus palabras, tal como las decía'}</span>;};
+export const FirstWordsDashboard:React.FC=()=>{const {logs}=useBabyToolData<FirstWordsLog>('first_words');return <span>{logs.length?`${logs.length} ${logs.length===1?'palabra':'palabras'} · «${logs[0].pronunciation||logs[0].word}»`:'Sus palabras, tal como las decía'}</span>;};
 export const FirstWordsFull:React.FC<{onClose:()=>void}>=()=>{
     const {activeBaby}=useBaby();const {logs,save,saving,error,setError,reset,removeLog}=useRecordActions<FirstWordsLog>('first_words');
     const [open,setOpen]=useState(false),[editing,setEditing]=useState<FirstWordsLog|null>(null);

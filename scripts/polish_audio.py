@@ -19,7 +19,10 @@ RATE, SECONDS = 32000, 24
 COUNT = RATE * SECONDS
 TIME = np.arange(COUNT) / RATE
 FREQ = np.fft.rfftfreq(COUNT, 1 / RATE)
-BASELINE = '041689a0b637900c25ec3b5a24501ecdf98c9b49'
+BASELINE = '4d208fe'
+MASTER_GAIN_DB = 8
+MASTER_GAIN = 10 ** (MASTER_GAIN_DB / 20)
+PEAK_CEILING = .32 * MASTER_GAIN
 NAMES = ['white_noise', 'waves', 'brown_noise', 'heartbeat', 'shush', 'rain', 'ocean',
          'hair_dryer', 'forest', 'fan', 'train', 'cat_purr', 'stream', 'lullaby', 'fireplace', 'night_crickets']
 
@@ -152,11 +155,11 @@ def synthesize(name):
 
 def master(audio, name):
     audio -= np.mean(audio)
-    target = -32 if name == 'night_crickets' else -28 if name in ['heartbeat', 'lullaby'] else -26
+    target = (-32 if name == 'night_crickets' else -28 if name in ['heartbeat', 'lullaby'] else -26) + MASTER_GAIN_DB
     # Attenuation plus spectral weighting, not automatic playback volume changes.
     gain = min(10 ** ((target - k_level(audio, RATE)) / 20),
-               10 ** (-24 / 20) / np.sqrt(np.mean(audio ** 2)),
-               .32 / max(interpolated_peak(audio), 1e-12))
+               10 ** ((-24 + MASTER_GAIN_DB) / 20) / np.sqrt(np.mean(audio ** 2)),
+               PEAK_CEILING / max(interpolated_peak(audio), 1e-12))
     audio *= gain
     # TPDF dither below one PCM16 step. Fixed seed keeps masters reproducible.
     rng = np.random.default_rng(700 + sum(name.encode()))
@@ -167,13 +170,14 @@ def master(audio, name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'public/sounds')
-    parser.add_argument('--report', type=Path, default=ROOT / 'scratch/audio-review-2026-10-23.json')
+    parser.add_argument('--report', type=Path, default=ROOT / 'scratch/audio-review-2026-10-31.json')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    report = {'version': 2, 'baseline_commit': BASELINE, 'origin': 'Original deterministic synthesis; no recordings or downloads',
+    report = {'version': 3, 'baseline_commit': BASELINE, 'origin': 'Original deterministic synthesis; no recordings or downloads',
               'meter': 'Continuous-loop K-weighted estimate, not certified/gated LUFS',
-              'targets': {'main_k_db': -26, 'heartbeat_and_music_k_db': -28, 'crickets_k_db': -32,
-                          'rms_ceiling_dbfs': -24, 'interpolated_peak_ceiling': .32},
+              'targets': {'main_k_db': -18, 'heartbeat_and_music_k_db': -20, 'crickets_k_db': -24,
+                          'rms_ceiling_dbfs': -16, 'interpolated_peak_ceiling': PEAK_CEILING,
+                          'master_gain_db': MASTER_GAIN_DB, 'playback_curve': 'services/volumeCurve.ts'},
               'aliases': {'pink_noise.wav': 'waves.wav'}, 'tracks': []}
     # Prepare and validate everything before replacing any catalogue file.
     with tempfile.TemporaryDirectory(prefix='nanapp-audio-') as temporary:
@@ -184,7 +188,7 @@ def main():
             with wave.open(str(output), 'wb') as writer:
                 writer.setnchannels(1); writer.setsampwidth(2); writer.setframerate(RATE); writer.writeframes(pcm.tobytes())
             after = file_metrics(output)
-            if after['interpolated_peak_4x'] > .321 or abs(after['dc']) > .00001 or after['join_step_in_typical_steps'] > 5:
+            if after['interpolated_peak_4x'] > PEAK_CEILING + .001 or abs(after['dc']) > .00001 or after['join_step_in_typical_steps'] > 5:
                 raise ValueError(f'Invalid master: {name}: {after}')
             baseline = staged / 'baseline.wav'
             previous = subprocess.run(['git', 'show', f'{BASELINE}:public/sounds/{name}.wav'], cwd=ROOT, check=True, capture_output=True)

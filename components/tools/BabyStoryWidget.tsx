@@ -13,7 +13,7 @@ import type { FirstWordsLog,GrowthLog,MemoryLog,MilestoneLog,TeethingLog,ToolId 
 import { RecordDialog } from '../RecordDialog';
 import { ProfileNeeded,ToolEmptyState } from './ToolEmptyState';
 
-export const BabyStoryDashboard:React.FC=()=>{const {logs}=useBabyToolData<MemoryLog>('baby_story');return <span>{logs.length?`${logs.length} recuerdos propios, junto a sus primeras veces`:'Sus medidas, sus primeras veces y lo que no quieres olvidar'}</span>;};
+export const BabyStoryDashboard:React.FC=()=>{const {logs}=useBabyToolData<MemoryLog>('baby_story');return <span>{logs.length?`${logs.length} ${logs.length===1?'recuerdo propio':'recuerdos propios'}, junto a sus primeras veces`:'Sus medidas, sus primeras veces y lo que no quieres olvidar'}</span>;};
 export const BabyStoryFull:React.FC<{onClose:()=>void}>=()=>{
     const {activeBaby}=useBaby();
     const memories=useRecordActions<MemoryLog>('baby_story');

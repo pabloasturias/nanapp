@@ -10,7 +10,7 @@ test('prepared WAV loops have headroom, controlled RMS and distinct catalogue va
         while(position+8<=bytes.length){const kind=bytes.toString('ascii',position,position+4),length=bytes.readUInt32LE(position+4);if(kind==='fmt '){channels=bytes.readUInt16LE(position+10);rate=bytes.readUInt32LE(position+12);width=bytes.readUInt16LE(position+22);}if(kind==='data')data=bytes.subarray(position+8,position+8+length);position+=8+length+(length%2);}
         assert.ok(data);assert.equal(channels,1);assert.equal(width,16);assert.equal(rate,32000);assert.equal(data.length/(rate*2),24);
         let squared=0,peak=0;for(let i=0;i<data.length;i+=2){const value=data.readInt16LE(i)/32768;squared+=value*value;peak=Math.max(peak,Math.abs(value));}
-        const rms=Math.sqrt(squared/(data.length/2));assert.ok(20*Math.log10(rms)<-23.9,`${name} RMS`);assert.ok(peak<=.321,`${name} peak`);
+        const rms=Math.sqrt(squared/(data.length/2));assert.ok(20*Math.log10(rms)<-15.9,`${name} RMS`);assert.ok(peak<=.805,`${name} peak`);
         let sum=0,steps=0;for(let i=0;i<data.length;i+=2){sum+=data.readInt16LE(i)/32768;if(i)steps+=((data.readInt16LE(i)-data.readInt16LE(i-2))/32768)**2;}
         assert.ok(Math.abs(sum/(data.length/2))<.00001,`${name} DC offset`);
         const join=Math.abs(data.readInt16LE(0)-data.readInt16LE(data.length-2))/32768;
@@ -52,12 +52,13 @@ test('white, pink and brown noises retain their distinct spectral slopes',()=>{
 });
 
 test('the acoustic report matches shipped masters and maintains balanced weighted levels',()=>{
-    const report=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../scratch/audio-review-2026-10-23.json'),'utf8'));
+    const report=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../scratch/audio-review-2026-10-31.json'),'utf8'));
     const main=[];
-    for(const {file,after} of report.tracks){
+    for(const {file,before,after} of report.tracks){
+        assert.ok(Math.abs(after.k_weighted_db_estimate-before.k_weighted_db_estimate-8)<.02,`${file} high-volume headroom`);
         const bytes=fs.readFileSync(path.resolve(__dirname,'../public/sounds',file));
         assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),after.sha256);
-        assert.ok(after.interpolated_peak_4x<=.321,`${file} interpolated peak`);
+        assert.ok(after.interpolated_peak_4x<=.805,`${file} interpolated peak`);
         if(!['heartbeat.wav','lullaby.wav','night_crickets.wav'].includes(file))main.push(after.k_weighted_db_estimate);
     }
     assert.ok(Math.max(...main)-Math.min(...main)<.5);

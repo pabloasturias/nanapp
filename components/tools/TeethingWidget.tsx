@@ -136,7 +136,7 @@ const VisualTooth: React.FC<{
     );
 };
 
-export const TeethingDashboard:React.FC=()=>{const {logs}=useToolData<TeethingLog>('teething');return <span>{new Set(logs.map(log=>log.toothId)).size} dientes anotados</span>;};
+export const TeethingDashboard:React.FC=()=>{const {logs}=useToolData<TeethingLog>('teething');const count=new Set(logs.map(log=>log.toothId)).size;return <span>{count} {count===1?'diente anotado':'dientes anotados'}</span>;};
 
 export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () => void }> = ({ onClose, onOpenSettings }) => {
     const {logs,removeLog,save,saving,error,reset}=useRecordActions<TeethingLog>('teething');

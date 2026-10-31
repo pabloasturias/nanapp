@@ -1,3 +1,4 @@
+import { playbackVolume } from '../volumeCurve';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { NativeStorage } from '../StorageService';
@@ -28,9 +29,9 @@ export const useAudioEngine = (initialVolume = 0.5, babyId?: string) => {
         const nextVolume=chosenVolume===undefined?volume:Math.max(0,Math.min(1,chosenVolume));
         if(chosenVolume!==undefined)setVolume(nextVolume);
         setCurrentSound(sound); setIsPlaying(true); setIsPaused(false);
-        if (!android()) {engineRef.current?.setVolume(isMuted?0:nextVolume);engineRef.current?.play(sound); return; }
+        if (!android()) {engineRef.current?.setVolume(isMuted?0:playbackVolume(nextVolume));engineRef.current?.play(sound); return; }
         void NativeAudio.startService({ label: `Nanapp: ${t(sound as any)}`, soundFile: `${sound.toLowerCase()}.wav`,
-            volume: isMuted ? 0 : nextVolume, babyId, timerSeconds }).catch(() => {
+            volume: isMuted ? 0 : playbackVolume(nextVolume), babyId, timerSeconds }).catch(() => {
                 if (revision !== request.current) return;
                 setIsPlaying(false); setIsPaused(true);
                 toast('No se pudo iniciar la nana. Vuelve a intentarlo.');
@@ -63,7 +64,7 @@ export const useAudioEngine = (initialVolume = 0.5, babyId?: string) => {
                 setCurrentSound(fallback);setIsPlaying(fallback!==null);setIsPaused(false);
                 toast('No se pudo abrir esa nana. Prueba con otra.');
             }); engineRef.current = engine;
-            engine.setVolume(volume); engine.setFadeTime(fadeDuration);
+            engine.setVolume(playbackVolume(volume)); engine.setFadeTime(fadeDuration);
             return () => {engine.stopAll(false);engineRef.current=null;};
         }
         let mounted = true;
@@ -95,8 +96,8 @@ export const useAudioEngine = (initialVolume = 0.5, babyId?: string) => {
         if (android()) void NativeAudio.setBaby({babyId:babyId ?? null}).catch(() => toast('No se pudo cambiar el perfil de estas nanas.'));
     }, [babyId]);
     useEffect(() => {
-        engineRef.current?.setVolume(isMuted ? 0 : volume);
-        if (android()) void NativeAudio.setVolume({volume:isMuted ? 0 : volume}).catch(() => {});
+        engineRef.current?.setVolume(isMuted ? 0 : playbackVolume(volume));
+        if (android()) void NativeAudio.setVolume({volume:isMuted ? 0 : playbackVolume(volume)}).catch(() => {});
         NativeStorage.setItem('dw_volume',String(volume));
     }, [volume,isMuted]);
     useEffect(() => {if(currentSound)NativeStorage.setItem('dw_sound',currentSound);},[currentSound]);

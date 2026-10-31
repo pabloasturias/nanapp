@@ -18,11 +18,18 @@ import { DevelopmentGuide } from './guides/DevelopmentGuide';
 import { PostpartumGuide } from './guides/PostpartumGuide';
 import { WalkingGuide } from './guides/WalkingGuide';
 
+const GUIDE_TITLES:Record<string,string>={
+    endocrine_info:'tool_endocrine_info',sleep:'guide_sleep_title',mental:'guide_mental_title',
+    safety:'guide_safety_title',babywear:'guide_babywear_title',blw:'guide_blw_title',
+    signing:'guide_signing_title',development:'guide_dev_title',postpartum:'guide_post_title',walking:'guide_walk_title'
+};
+
 export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSettings }) => {
     const { t } = useLanguage();
-    const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
+    const [selectedGuideId,setSelectedGuideId]=useState<string|null>(()=>Object.hasOwn(GUIDE_TITLES,window.history.state?.guideId)?window.history.state.guideId:null);
 
     const handleOpenGuide = (id: string) => {
+        if(!Object.hasOwn(GUIDE_TITLES,id))return;
         setSelectedGuideId(id);
         window.history.pushState({ tab: 'academy', guideId: id }, '');
     };
@@ -39,7 +46,7 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
     React.useEffect(() => {
         const handlePopState = (event: PopStateEvent) => {
             const state = event.state;
-            if (state && state.guideId) {
+            if (state && Object.hasOwn(GUIDE_TITLES,state.guideId)) {
                 setSelectedGuideId(state.guideId);
             } else {
                 setSelectedGuideId(null);
@@ -82,11 +89,11 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
                             <ChevronRight className="rotate-180" size={24} />
                         </button>
                         <h2 className="text-lg font-bold text-white flex-1 text-center pr-8">
-                            {selectedGuideId === 'endocrine_info' ? t('tool_endocrine_info') : t('tab_academy')}
+                            {t(GUIDE_TITLES[selectedGuideId])}
                         </h2>
                         <PlaybackShortcut/>
                     </div>
-                    <div className="flex-1 overflow-hidden">
+                    <div key={selectedGuideId} className="flex-1 min-h-0 overflow-hidden">
                         {renderGuideContent(selectedGuideId)}
                     </div>
                 </div>
