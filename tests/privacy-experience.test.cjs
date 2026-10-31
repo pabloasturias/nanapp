@@ -71,7 +71,7 @@ test('Android data cleanup cancels scheduled reminders and clears its native pri
 });
 test('native media surfaces expose the ordered library, timer action, artwork and pause-safe skipping',()=>{
     const source=fs.readFileSync(path.resolve(__dirname,'../android/app/src/main/java/com/pabloasturias/nanapp/AudioForegroundService.java'),'utf8');
-    for(const token of ['ACTION_SKIP_TO_PREVIOUS','ACTION_SKIP_TO_NEXT','Apagar en 15 minutos','public/media-artwork-v2.png','METADATA_KEY_DISPLAY_TITLE','PLAYBACK_POSITION_UNKNOWN','pausedSelection = !resume','soundQueue.indexOf(currentSoundFile)'])assert.ok(source.includes(token),token);
+    for(const token of ['ACTION_SKIP_TO_PREVIOUS','ACTION_SKIP_TO_NEXT','Apagar en 15 minutos','public/media-artwork-flat-v3.png','METADATA_KEY_DISPLAY_TITLE','PLAYBACK_POSITION_UNKNOWN','pausedSelection = !resume','soundQueue.indexOf(currentSoundFile)'])assert.ok(source.includes(token),token);
     const plugin=fs.readFileSync(path.resolve(__dirname,'../android/app/src/main/java/com/pabloasturias/nanapp/NanappFilesPlugin.java'),'utf8');assert.ok(plugin.includes('"application/octet-stream".equals(mime)'),'encrypted backup MIME is supported by native picker');
 });
 

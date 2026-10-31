@@ -325,7 +325,7 @@ public class AudioForegroundService extends Service {
     }
     private Bitmap loadArtBitmap() {
         if (cachedArt != null) return cachedArt;
-        for (String path : new String[]{"public/media-artwork-v2.png", "public/premium_artwork.png", "public/moon_logo.png"}) {
+        for (String path : new String[]{"public/media-artwork-flat-v3.png", "public/app_logo.png"}) {
             try (InputStream input = getAssets().open(path)) {
                 Bitmap source = BitmapFactory.decodeStream(input);
                 if (source != null) {

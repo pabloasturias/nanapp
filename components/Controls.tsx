@@ -26,9 +26,7 @@ export const Controls: React.FC<ControlsProps> = props => {
     const time = counting ? `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}` : `${props.timerDuration} min`;
     const action = props.isPlaying ? 'Pausar nana' : props.isPaused ? 'Continuar nana' : 'Escuchar nana';
     const haptic = () => { void Haptics.impact({style:ImpactStyle.Light}).catch(()=>{}); };
-    return <section aria-label="Reproductor de nanas" className="nana-player relative overflow-hidden isolate rounded-[26px] border border-orange-100/15 bg-gradient-to-br from-[#202a3c] via-[#171f30] to-[#121a29] p-4 shadow-[0_12px_36px_-20px_rgba(0,0,0,0.7)]">
-        <img src="/media-artwork-v2.png" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-right opacity-40 pointer-events-none -z-10"/>
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/65 to-slate-950/30 pointer-events-none -z-10"/>
+    return <section aria-label="Reproductor de nanas" className="nana-player rounded-[26px] border border-orange-100/15 bg-gradient-to-br from-[#202a3c] via-[#171f30] to-[#121a29] p-4 shadow-[0_12px_36px_-20px_rgba(0,0,0,0.7)]">
         <div className="nana-heading flex items-center gap-3 mb-3">
             <div aria-hidden="true" className="nana-emblem shrink-0 w-14 h-14 rounded-full grid place-items-center bg-orange-100/[0.08] text-orange-200 border border-orange-200/20"><Icon size={26} strokeWidth={1.4}/></div>
             <div className="min-w-0 flex-1"><p className="text-[10px] tracking-[0.16em] uppercase text-orange-100/65 mb-1">{props.isPlaying ? 'Vuestro momento de calma' : props.isPaused ? 'A vuestro ritmo' : 'Un ratito juntos'}</p>

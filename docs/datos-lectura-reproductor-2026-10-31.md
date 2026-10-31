@@ -30,7 +30,9 @@ Se aumentan los textos secundarios y su contraste, se ofrecen tres tamaños en A
 
 ## Reproductor del sistema
 
-Nueva ilustración original a pantalla completa, sin marco ni márgenes blancos, guardada en `public/media-artwork-v2.png`. También se usa como fondo del reproductor en la app. La portada anterior se conserva como alternativa de carga.
+La portada de notificación y pantalla bloqueada usa `public/media-artwork-flat-v3.png`: una ilustración de formas limpias, azul marino y melocotón, siguiendo el estilo de `public/app_logo.png`. El icono original sirve como alternativa de carga. Se retiran las portadas pictóricas de esta ruta. El reproductor dentro de la app recupera su degradado azul original, sin imagen de fondo.
+
+La portada se generó con la herramienta integrada de imágenes, en modo generación con `public/app_logo.png` como referencia de estilo. Instrucción: bebé simbólico dormido en una luna creciente, estrellas discretas, siluetas curvas y rellenos lisos azul marino/melocotón; sin pintura, textura, paisaje, texto, marco ni márgenes blancos. El icono de la aplicación no se modifica.
 
 El reproductor nativo recibe título del sonido, estado y tiempo aproximado restante del temporizador, portada limitada a 512 × 512 y acceso para volver a la app. No incluye nombres, fotografías ni datos del bebé en la pantalla bloqueada.
 

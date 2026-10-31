@@ -287,7 +287,7 @@ const AppContent: React.FC = () => {
                     artist: 'Nanapp',
                     album: t('app_slogan'),
                     artwork: [
-                        { src: '/media-artwork-v2.png', sizes: '1254x1254', type: 'image/png' },
+                        { src: '/media-artwork-flat-v3.png', sizes: '1254x1254', type: 'image/png' },
                     ]
                 });
                 const silentAudio = document.getElementById('silent-audio') as HTMLAudioElement;
