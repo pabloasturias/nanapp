@@ -1,3 +1,4 @@
+import { hasSafetyAcknowledgment, hasCheckedSafetyNotice } from '../safetyNotice';
 import { playbackVolume } from '../volumeCurve';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
@@ -25,6 +26,7 @@ export const useAudioEngine = (initialVolume = 0.5, babyId?: string) => {
     const [heartbeatLayer, setHeartbeatLayer] = useState(false);
 
     const play = useCallback((sound: SoundType, timerSeconds: number | null = null, chosenVolume?:number) => {
+        if (!hasSafetyAcknowledgment()) { toast('Lee primero las indicaciones de uso y supervisión.'); return false; }
         const revision = ++request.current;
         const nextVolume=chosenVolume===undefined?volume:Math.max(0,Math.min(1,chosenVolume));
         if(chosenVolume!==undefined)setVolume(nextVolume);
@@ -71,6 +73,7 @@ export const useAudioEngine = (initialVolume = 0.5, babyId?: string) => {
         let listener: {remove(): Promise<void>} | undefined;
         const applyState = (state: NativePlaybackState) => {
             if (!mounted) return;
+            if (state.playing && hasCheckedSafetyNotice() && !hasSafetyAcknowledgment()) { void NativeAudio.pauseService().catch(() => {}); setIsPlaying(false); setIsPaused(true); return; }
             setIsPlaying(state.playing); setIsPaused(state.paused);
             if (state.sound && Object.values(SoundType).includes(state.sound)) setCurrentSound(state.sound);
             else setCurrentSound(null);

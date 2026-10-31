@@ -6,6 +6,8 @@ import { NativeStorage } from './StorageService';
 
 export interface NativePlaybackState { playing: boolean; paused: boolean; sound: SoundType | null; remaining: number | null }
 export const NativeAudio = registerPlugin<{
+    getSafetyNotice(): Promise<{acknowledged: boolean}>;
+    acknowledgeSafetyNotice(): Promise<void>;
     startService(options: {label: string; soundFile: string; volume: number; babyId?: string; timerSeconds: number | null}): Promise<void>;
     pauseService(): Promise<void>;
     stopService(): Promise<void>;

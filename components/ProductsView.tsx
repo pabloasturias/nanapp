@@ -146,7 +146,7 @@ export const ProductsView: React.FC = () => {
                             </div>
 
                             <h2 className="text-3xl font-bold text-white leading-tight font-['Quicksand'] mb-2">{selectedProduct.name}</h2>
-                            <p className="text-lg text-slate-400 font-light mb-6">{selectedProduct.shortDesc}</p>
+                            <p className="text-lg text-slate-400 font-light mb-6">{selectedProduct.shortDesc}</p><p className="text-xs text-slate-400 leading-relaxed rounded-2xl border border-white/10 p-4 mb-5">Catálogo orientativo con enlaces de afiliado. Nanapp no ha verificado prestaciones, certificaciones o adecuación individual. No son recomendaciones sanitarias ni productos que garanticen seguridad. Revisa las instrucciones del modelo antes de comprar o utilizarlo.</p>
 
                             <a
                                 href={selectedProduct.affiliateLink}
@@ -200,6 +200,7 @@ export const ProductsView: React.FC = () => {
                 </div>
             </div>
 
+            <p className="text-xs text-slate-400 leading-relaxed rounded-2xl border border-white/10 p-4 mb-5">Catálogo orientativo con enlaces de afiliado. Nanapp no ha verificado prestaciones, certificaciones o adecuación individual. No son recomendaciones sanitarias ni productos que garanticen seguridad. Revisa las instrucciones del modelo antes de comprar o utilizarlo.</p>
             <div className="grid gap-4">
                 {/* Top 50 Card */}
                 <button
@@ -326,7 +327,7 @@ export const ProductsView: React.FC = () => {
                 <div className="px-4 mb-6 relative space-y-4">
                     {/* Category Filter */}
                     <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar mask-gradient-r">
-                        {CATEGORIES.map(cat => (
+                        {CATEGORIES.filter(cat => cat.id === 'all' || products.some(product => product.category.toLowerCase() === cat.id)).map(cat => (
                             <button
                                 key={cat.id}
                                 onClick={() => setActiveCategory(cat.id)}
@@ -344,7 +345,7 @@ export const ProductsView: React.FC = () => {
                     </div>
                     
                     {/* Age Filter */}
-                    <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar mask-gradient-r">
+                    {availableAges.length > 1 && <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar mask-gradient-r">
                         {availableAges.map(age => (
                             <button
                                 key={age}
@@ -359,11 +360,11 @@ export const ProductsView: React.FC = () => {
                                 {age === 'all' ? t('cat_all') : age}
                             </button>
                         ))}
-                    </div>
+                    </div>}
                 </div>
             )}
 
-            {currentView === 'toys' && (
+            {currentView === 'toys' && availableAges.length > 1 && (
                 <div className="px-4 mb-6">
                     <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar justify-center">
                         {availableAges.map(age => (

@@ -137,6 +137,8 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 ))}
             </div>
 
+            <p className="px-5 pb-4 text-xs leading-relaxed text-slate-400">Un diario personal, sin evaluación de salud. El objetivo de agua es una preferencia personal, no una pauta médica. Si necesitas apoyo, puedes pedirlo en cualquier momento; no hace falta acumular varios días difíciles.</p>
+
             {/* Content */}
             <div className="flex-1 overflow-y-auto px-4 pb-8">
                 <AnimatePresence mode="wait">
@@ -287,13 +289,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                         <span className="text-4xl font-bold text-white">{restHours}</span>
                                         <span className="text-lg text-slate-400 ml-1">h</span>
                                     </div>
-                                    <div className={`text-xs font-bold px-2 py-1 rounded-lg ${
-                                        restHours >= 6 ? 'bg-emerald-500/20 text-emerald-300' :
-                                        restHours >= 4 ? 'bg-yellow-500/20 text-yellow-300' :
-                                        'bg-rose-500/20 text-rose-300'
-                                    }`}>
-                                        {restHours >= 6 ? '😌 Bien descansada' : restHours >= 4 ? '😐 Poco descanso' : '😴 Muy poco'}
-                                    </div>
+                                    <div className="text-xs px-2 py-1 rounded-lg bg-slate-800 text-slate-300">Tu anotación</div>
                                 </div>
                                 <input
                                     type="range"

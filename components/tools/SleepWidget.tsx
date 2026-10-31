@@ -174,7 +174,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <div className="flex-none p-6 pb-2 flex flex-col items-center justify-center space-y-6">
                 <div className="text-center">
                     <h3 className={`text-xl font-bold mb-1 font-['Outfit'] ${isSleeping ? 'text-indigo-300' : 'text-amber-200'}`}>
-                        {isSleeping ? 'Durmiendo zZZ' : 'Despierto'}
+                        {isSleeping ? 'Sueño en registro' : 'Sin sueño en curso'}
                     </h3>
                     {isSleeping ? (
                         <div className="text-6xl font-mono font-light text-white tracking-widest drop-shadow-md">
@@ -201,7 +201,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         <div className="flex flex-col items-center gap-1">
                             {isSleeping ? <Sun size={32} fill="currentColor" /> : <Moon size={32} fill="currentColor" />}
                             <span className="font-bold text-[10px] uppercase tracking-widest mt-1">
-                                {isSleeping ? 'Despertar' : 'Dormir'}
+                                {isSleeping ? 'Anotar despertar' : 'Anotar sueño'}
                             </span>
                         </div>
                     </button>

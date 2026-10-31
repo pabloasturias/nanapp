@@ -22,9 +22,10 @@ test('the volume curve is bounded and monotonic and rejects invalid input',()=>{
     for(const value of [NaN,Infinity,-Infinity])assert.equal(curve.playbackVolume(value),0);
 });
 
-function playerFixture(platform){
+function playerFixture(platform,nativePlaying=false){
     const slots=[],effects=[],cleanups=[],storage=new Map(),levels=[],starts=[];
-    let cursor=0,effectCursor=0,output;
+    let cursor=0,effectCursor=0,output,pauses=0;
+    const gate={acknowledged:true,checked:true};
     const originalWindow=global.window,originalDocument=global.document;
     global.window={addEventListener(){},removeEventListener(){},dispatchEvent(){}};
     global.document={hidden:false,addEventListener(){},removeEventListener(){}};
@@ -34,8 +35,8 @@ function playerFixture(platform){
     }
     const api={
         startService:async options=>{starts.push(options);},setVolume:async({volume})=>{levels.push(volume);},
-        getState:async()=>({playing:false,paused:false,sound:null,remaining:null}),
-        addListener:async()=>({remove:async()=>{}}),setBaby:async()=>{},stopService:async()=>{},pauseService:async()=>{},setTimer:async()=>{}
+        getState:async()=>({playing:nativePlaying,paused:false,sound:nativePlaying?'WHITE_NOISE':null,remaining:null}),
+        addListener:async()=>({remove:async()=>{}}),setBaby:async()=>{},stopService:async()=>{},pauseService:async()=>{pauses++;},setTimer:async()=>{}
     };
     const {useAudioEngine}=load('services/hooks/useAudioEngine.ts',{
         react:{
@@ -45,13 +46,14 @@ function playerFixture(platform){
             useEffect:(callback,deps)=>{const index=effectCursor++,previous=effects[index];if(!previous||deps.some((value,i)=>!Object.is(value,previous.deps[i])))effects[index]={callback,deps,pending:true};}
         },
         '@capacitor/core':{Capacitor:{getPlatform:()=>platform}},
+        '../safetyNotice':{hasSafetyAcknowledgment:()=>gate.acknowledged,hasCheckedSafetyNotice:()=>gate.checked},
         '../StorageService':{NativeStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)}},
         '../audioEngine':{AudioEngine:Preview},'../LanguageContext':{useLanguage:()=>({t:key=>key})},
         '../nativeAudio':{NativeAudio:api,syncNativeHistory:async()=>{}},
         '../../types':{SoundType:{WHITE_NOISE:'WHITE_NOISE'}},'../volumeCurve':curve
     });
     return {
-        levels,starts,storage,get output(){return output;},
+        levels,starts,storage,gate,get pauses(){return pauses;},get output(){return output;},
         render(){cursor=0;effectCursor=0;output=useAudioEngine(.4,'baby-one');for(let i=0;i<effects.length;i++){const effect=effects[i];if(effect.pending){effect.pending=false;cleanups[i]?.();cleanups[i]=effect.callback();}}return output;},
         cleanup(){for(const cleanup of cleanups)cleanup?.();global.window=originalWindow;global.document=originalDocument;}
     };
@@ -69,4 +71,27 @@ for(const platform of ['android','web'])test(`${platform} uses the same gain for
         if(platform==='android')assert.equal(env.starts.at(-1).babyId,'baby-one');
         await Promise.resolve();
     }finally{env.cleanup();}
+});
+
+for(const platform of ['android','web'])test(`${platform} refuses all play/resume/preset starts until the notice is acknowledged`,async()=>{
+    const env=playerFixture(platform);
+    try{
+        env.gate.acknowledged=false;env.render();
+        for(const args of [['WHITE_NOISE'],['WHITE_NOISE',30],['WHITE_NOISE',null,1]])assert.equal(env.output.play(...args),false);
+        env.render();assert.equal(env.starts.length,0);assert.equal(env.output.isPlaying,false);assert.equal(env.output.currentSound,null);
+        env.gate.acknowledged=true;env.render();assert.equal(env.starts.length,0,'acknowledgment never autoplays');
+        env.output.play('WHITE_NOISE');assert.equal(env.starts.length,1);
+        await Promise.resolve();
+    }finally{env.cleanup();}
+});
+test('an older Android session is paused while the current safety notice is unread',async()=>{
+    const env=playerFixture('android',true);
+    try{env.gate.acknowledged=false;env.render();await Promise.resolve();env.render();assert.equal(env.pauses,1);assert.equal(env.output.isPlaying,false);assert.equal(env.starts.length,0);}
+    finally{env.cleanup();}
+});
+
+test('a valid background session is not interrupted just because the acknowledgment read is still pending',async()=>{
+    const env=playerFixture('android',true);
+    try{env.gate.checked=false;env.gate.acknowledged=false;env.render();await Promise.resolve();env.render();assert.equal(env.pauses,0);assert.equal(env.output.isPlaying,true);env.gate.checked=true;env.gate.acknowledged=true;env.render();assert.equal(env.pauses,0);}
+    finally{env.cleanup();}
 });

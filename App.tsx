@@ -13,6 +13,8 @@ import { AcademyView } from './components/AcademyView';
 import { WhyItWorksModal } from './components/WhyItWorksModal';
 import { QuickInfoModal } from './components/QuickInfoModal';
 import { SupportModal } from './components/SupportModal';
+import { SafetyNoticeModal } from './components/SafetyNoticeModal';
+import { acknowledgeSafetyNotice, loadSafetyAcknowledgment } from './services/safetyNotice';
 import { LegalModal } from './components/LegalModal';
 import { Toast } from './components/Toast';
 import { Header } from './components/Header';
@@ -77,9 +79,13 @@ const AppContent: React.FC = () => {
         setupNative();
     }, []);
 
+    const [safetyStatus, setSafetyStatus] = useState<'checking' | 'needed' | 'ready'>('checking');
+    const safetyReady = safetyStatus === 'ready';
+    useEffect(() => { let mounted = true; void loadSafetyAcknowledgment().then(ok => { if (mounted) setSafetyStatus(ok ? 'ready' : 'needed'); }); return () => { mounted = false; }; }, []);
+
     // Custom Hooks
-    const audio = useAudioEngine(parseFloat(NativeStorage.getItem('dw_volume') || '0.4'), activeBaby?.id);
-    const timer = useTimer(parseInt(NativeStorage.getItem('dw_duration') || '40', 10));
+    const audio = useAudioEngine(parseFloat(NativeStorage.getItem('dw_volume') || '0.2'), activeBaby?.id);
+    const timer = useTimer(parseInt(NativeStorage.getItem('dw_duration') || '15', 10));
     const { logSession } = useStatistics();
     const { activeSoundIds, toggleSoundVisibility, reorderSounds, preferencesUnavailable } = useSoundPreferences();
     const [presetRevision,refreshPreset]=useState(0);
@@ -99,6 +105,10 @@ const AppContent: React.FC = () => {
         timer.stop();
     }, [audio.pause, timer.stop]);
 
+    useEffect(() => {
+        if (safetyStatus === 'needed' && audio.isPlaying) handlePause();
+    }, [safetyStatus, audio.isPlaying, handlePause]);
+
     const handleStop = useCallback((longFade = false) => {
         audio.stop(longFade);
         timer.stop();
@@ -106,6 +116,7 @@ const AppContent: React.FC = () => {
     }, [audio.stop, timer.stop]);
 
     const handleSoundSelect = useCallback((soundId: SoundType) => {
+        if (!safetyReady) return;
         if (audio.currentSound === soundId && audio.isPlaying) {
             handlePause();
         } else if (audio.currentSound === soundId && audio.isPaused) {
@@ -115,9 +126,10 @@ const AppContent: React.FC = () => {
             audio.play(soundId, timer.isActive ? timer.duration * 60 : null);
             timer.start(true);
         }
-    }, [audio.currentSound, audio.isPlaying, audio.isPaused, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handlePause]);
+    }, [safetyReady, audio.currentSound, audio.isPlaying, audio.isPaused, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handlePause]);
 
     const handlePlay = useCallback(() => {
+        if (!safetyReady) return;
         if (audio.currentSound) {
             audio.play(audio.currentSound, timer.isActive ? timer.remaining ?? timer.duration * 60 : null);
             timer.start(false);
@@ -125,7 +137,7 @@ const AppContent: React.FC = () => {
             // The profile preset prepares the controls; honor any adjustments made since.
             handleSoundSelect(selectedSound.id);
         }
-    }, [audio.currentSound, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handleSoundSelect,selectedSound.id]);
+    }, [safetyReady, audio.currentSound, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handleSoundSelect,selectedSound.id]);
 
     const handleNextSound = useCallback(() => {
         if (!audio.currentSound) return;
@@ -202,9 +214,11 @@ const AppContent: React.FC = () => {
     useEffect(() => {
         if (!Capacitor.isNativePlatform()) return;
         
-        let sub: any;
+        let sub: {remove:()=>Promise<void>} | undefined;
+        let disposed = false;
         const initBackButton = async () => {
-            sub = await CapacitorApp.addListener('backButton', () => {
+            const listener = await CapacitorApp.addListener('backButton', () => {
+                if (!safetyReady) { void CapacitorApp.minimizeApp(); return; }
                 if (showSettings || showManageSounds || showWhyModal || showSupportModal || showLegalModal || showKeepsake || quickInfoType !== null || window.history.state?.toolId || window.history.state?.guideId) {
                     closeModal();
                 } else if (activeTab !== 'audio') {
@@ -213,17 +227,21 @@ const AppContent: React.FC = () => {
                     CapacitorApp.minimizeApp();
                 }
             });
+            if (disposed) { void listener.remove(); return; }
+            sub = listener;
         };
-        initBackButton();
+        void initBackButton().catch(() => showNotification('No se pudo conectar el botón de volver. Cierra y vuelve a abrir Nanapp.'));
         
         return () => {
-            if (sub) sub.remove();
+            disposed = true;
+            void sub?.remove();
         };
-    }, [showSettings, showManageSounds, showWhyModal, showSupportModal, showLegalModal, showKeepsake, quickInfoType, activeTab]);
+    }, [safetyReady, showSettings, showManageSounds, showWhyModal, showSupportModal, showLegalModal, showKeepsake, quickInfoType, activeTab]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.code === 'Space') {
+                if (!safetyReady || (e.target as HTMLElement)?.closest('[role="dialog"]')) return;
                 if ((e.target as HTMLElement)?.closest('input, textarea, select, button, [contenteditable="true"]')) return;
                 e.preventDefault();
                 if (audio.isPlaying) handlePause();
@@ -232,7 +250,7 @@ const AppContent: React.FC = () => {
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [audio.isPlaying, audio.pause, audio.play, handlePlay, handlePause]);
+    }, [safetyReady, audio.isPlaying, audio.pause, audio.play, handlePlay, handlePause]);
 
     useEffect(() => {
         const handleVisibilityChange = () => setIsPageVisible(!document.hidden);
@@ -328,7 +346,7 @@ const AppContent: React.FC = () => {
                 <div className="shrink-0">
                     <Controls sound={selectedSound} isPlaying={audio.isPlaying} isPaused={audio.isPaused} onPlay={handlePlay} onPause={handlePause} onStop={()=>handleStop(false)}
                         timerDuration={timer.duration} timerRemaining={timer.remaining} onAdjustTimer={delta=>timer.adjust(delta)} isTimerActive={timer.isActive} onToggleTimerActive={()=>timer.toggleActive(audio.isPlaying)} onPresetTimer={minutes=>timer.applyPreset(minutes,audio.isPlaying)}
-                        volume={audio.volume} isMuted={audio.isMuted} onVolumeChange={audio.setVolume} onToggleMute={audio.toggleMute}/>
+                        volume={audio.volume} isMuted={audio.isMuted} onVolumeChange={audio.setVolume} onToggleMute={audio.toggleMute} onOpenSafety={()=>openModal('legal')}/>
                 </div>
                 <div className="flex-1 min-h-0 overflow-y-auto mt-4 pb-4 nana-library">
                     {activeBaby&&<button type="button" className="w-full text-left text-xs text-orange-100/80 rounded-xl border border-orange-100/15 p-3 mb-3" onClick={()=>{NativeStorage.setItem(presetKey(activeBaby.id),JSON.stringify({sound:selectedSound.id,volume:audio.volume,minutes:timer.isActive?timer.duration:null}));refreshPreset(value=>value+1);showNotification(`Nana personal guardada para ${activeBaby.name}.`);}}>{listeningPreset?'Actualizar su nana personal':'Guardar esta combinación para '+activeBaby.name}</button>}
@@ -358,7 +376,10 @@ const AppContent: React.FC = () => {
     return (
         <PlaybackContext.Provider value={audio.currentSound&&(audio.isPlaying||audio.isPaused)?{name:t(audio.currentSound as any),playing:audio.isPlaying,onToggle:audio.isPlaying?handlePause:handlePlay,onStop:()=>handleStop(false)}:null}><div className="fixed inset-0 bg-slate-950 overflow-hidden flex flex-col items-center justify-center">
             
+            {safetyStatus === 'needed' && <SafetyNoticeModal firstUse onAcknowledge={async()=>{ await acknowledgeSafetyNotice(); setSafetyStatus('ready'); }}/> }
+            {safetyStatus === 'checking' && <div role="status" className="fixed inset-0 z-[250] bg-slate-950 flex items-center justify-center text-orange-100">Preparando Nanapp…</div>}
             <motion.div 
+                inert={!safetyReady}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.25 }}

@@ -1,0 +1,122 @@
+[
+  {
+    "id": 2,
+    "name": "Ecus Kids Colchón Pigü",
+    "category": "sleep"
+  },
+  {
+    "id": 4,
+    "name": "Love To Dream Swaddle UP",
+    "category": "sleep"
+  },
+  {
+    "id": 8,
+    "name": "Levoit Dual 150 Humidificador",
+    "category": "health"
+  },
+  {
+    "id": 9,
+    "name": "Nosiboo Pro Aspirador Nasal",
+    "category": "health"
+  },
+  {
+    "id": 22,
+    "name": "Sophie La Girafe",
+    "category": "health"
+  },
+  {
+    "id": 24,
+    "name": "Pelota Pilates Galetoss",
+    "category": "mom"
+  },
+  {
+    "id": 26,
+    "name": "Owlet Dream Sock",
+    "category": "health"
+  },
+  {
+    "id": 27,
+    "name": "Nanny Monitor Respiración",
+    "category": "health"
+  },
+  {
+    "id": 43,
+    "name": "MAM Clip It!",
+    "category": "sleep"
+  },
+  {
+    "id": 45,
+    "name": "Loop Quiet Tapones",
+    "category": "mom"
+  },
+  {
+    "id": 47,
+    "name": "Banbaloo Barrera Cama",
+    "category": "sleep"
+  },
+  {
+    "id": 48,
+    "name": "Baby Shusher Original",
+    "category": "sleep"
+  },
+  {
+    "id": 49,
+    "name": "Jellycat Doudou Conejito",
+    "category": "sleep"
+  },
+  {
+    "id": 51,
+    "name": "Rockit Rocker (Recargable)",
+    "category": "travel"
+  },
+  {
+    "id": 106,
+    "name": "VTech Correpasillos Andandín",
+    "category": "toys"
+  },
+  {
+    "id": 107,
+    "name": "Magna-Tiles 32 Piezas",
+    "category": "toys"
+  },
+  {
+    "id": 128,
+    "name": "Bloques Magnéticos",
+    "category": "toys"
+  },
+  {
+    "id": 200,
+    "name": "FridaBaby Windi",
+    "category": "health"
+  },
+  {
+    "id": 205,
+    "name": "Biberones Dr. Brown's Anti-Colic",
+    "category": "health"
+  },
+  {
+    "id": 207,
+    "name": "Cojín Mimos Plagiocefalia",
+    "category": "health"
+  },
+  {
+    "id": 216,
+    "name": "Mordedor Matchstick Monkey",
+    "category": "health"
+  },
+  {
+    "id": 241,
+    "name": "Vitaminas Gestagyn Lactancia",
+    "category": "mom"
+  },
+  {
+    "id": 242,
+    "name": "Té Lactancia Weleda",
+    "category": "mom"
+  },
+  {
+    "id": 245,
+    "name": "Flotador Cuello Swimava",
+    "category": "toys"
+  }
+]

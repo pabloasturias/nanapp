@@ -28,7 +28,7 @@ export const QuickInfoModal: React.FC<QuickInfoModalProps> = ({ isOpen, type, on
         <div className={`p-6 ${bgClass} border-b`}>
             <div className="flex justify-between items-start">
                 <div className="p-3 bg-slate-900/50 rounded-2xl shadow-sm">{icon}</div>
-                <button onClick={onClose} className="p-2 rounded-full bg-slate-900/50 text-slate-400 hover:text-white transition-colors">
+                <button aria-label="Cerrar información sobre el llanto" onClick={onClose} className="p-2 rounded-full bg-slate-900/50 text-slate-400 hover:text-white transition-colors">
                     <X size={20} />
                 </button>
             </div>
@@ -38,7 +38,7 @@ export const QuickInfoModal: React.FC<QuickInfoModalProps> = ({ isOpen, type, on
             <p className="text-sm text-slate-300 leading-relaxed font-medium">{content}</p>
             <div className="mt-6 pt-4 border-t border-slate-800">
                 <p className="text-xs text-slate-500 text-center">
-                    {t('legal_med')}
+                    {t('legal_med')}<a href="https://www.nhs.uk/baby/caring-for-a-newborn/soothing-a-crying-baby/" target="_blank" rel="noopener noreferrer" className="block text-orange-100 underline mt-3 py-2">NHS · Información sobre el llanto (en inglés)</a>
                 </p>
             </div>
         </div>

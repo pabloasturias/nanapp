@@ -1,3 +1,4 @@
+import { SAFETY_COPY } from '../services/safetyNotice';
 import React from 'react';
 import { Play, Pause, Square, Plus, Minus, Clock, Volume2, VolumeX } from 'lucide-react';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -6,6 +7,7 @@ import { useLanguage } from '../services/LanguageContext';
 
 interface ControlsProps {
     sound: SoundOption;
+    onOpenSafety: () => void;
     isPlaying: boolean; isPaused: boolean;
     onPlay: () => void; onPause: () => void; onStop: () => void;
     timerDuration: number; timerRemaining: number | null;
@@ -53,5 +55,6 @@ export const Controls: React.FC<ControlsProps> = props => {
             <input aria-label="Volumen de la nana" aria-valuetext={props.isMuted ? 'Silenciado' : `${Math.round(props.volume*100)} %`} type="range" min="0" max="1" step="0.01" value={props.volume} onChange={event=>{props.onVolumeChange(Number(event.target.value));if(props.isMuted)props.onToggleMute();}} className="nana-volume flex-1 min-w-0"/>
             <span className="text-[11px] tabular-nums text-slate-400 w-9 text-right">{props.isMuted ? '—' : `${Math.round(props.volume*100)} %`}</span>
         </div>
+        <button type="button" onClick={props.onOpenSafety} className="w-full text-left text-[11px] leading-relaxed text-orange-100/80 mt-1 py-1">{SAFETY_COPY.short}. <span className="underline underline-offset-2">Cuidados</span></button>
     </section>;
 };

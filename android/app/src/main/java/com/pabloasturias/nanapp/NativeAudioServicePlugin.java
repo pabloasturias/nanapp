@@ -52,7 +52,21 @@ public class NativeAudioServicePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getSafetyNotice(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("acknowledged", SafetyNotice.isAcknowledged(getContext()));
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void acknowledgeSafetyNotice(PluginCall call) {
+        try { SafetyNotice.acknowledge(getContext()); call.resolve(); }
+        catch (Exception error) { call.reject("Cannot persist safety notice", error); }
+    }
+
+    @PluginMethod
     public void startService(PluginCall call) {
+        if (!SafetyNotice.isAcknowledged(getContext())) { call.reject("Read the safety notice before playback"); return; }
         call.getData().put("requestId", ++playbackRequest);
         if (Build.VERSION.SDK_INT >= 33) {
             if (getPermissionState("notifications") != PermissionState.GRANTED) {
@@ -70,6 +84,7 @@ public class NativeAudioServicePlugin extends Plugin {
     }
 
     private void executeStartService(PluginCall call) {
+        if (!SafetyNotice.isAcknowledged(getContext())) { call.reject("Read the safety notice before playback"); return; }
         if (call.getInt("requestId", -1) != playbackRequest) { call.reject("Playback request cancelled"); return; }
         String label = call.getString("label", "Nanapp activo");
         String soundFile = call.getString("soundFile", "white_noise.wav");

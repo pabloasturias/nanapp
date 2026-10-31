@@ -1,3 +1,4 @@
+import { SOUND_SOURCES } from '../services/safetyNotice';
 import React from 'react';
 import { X, Brain, Ear, Activity } from 'lucide-react';
 import { useLanguage } from '../services/LanguageContext';
@@ -26,7 +27,7 @@ export const WhyItWorksModal: React.FC<WhyItWorksModalProps> = ({ isOpen, onClos
         {/* Header */}
         <div className="p-5 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
             <h2 className="text-lg font-bold text-orange-50 font-['Quicksand']">{t('why_works')}</h2>
-            <button onClick={onClose} className="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-orange-50 transition-colors">
+            <button aria-label="Cerrar información sobre sonidos" onClick={onClose} className="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-orange-50 transition-colors">
                 <X size={20} />
             </button>
         </div>
@@ -70,6 +71,7 @@ export const WhyItWorksModal: React.FC<WhyItWorksModalProps> = ({ isOpen, onClos
                 </div>
             </div>
 
+            <a href={SOUND_SOURCES[0].url} target="_blank" rel="noopener noreferrer" className="block text-xs text-orange-100 underline">{SOUND_SOURCES[0].title}</a>
         </div>
       </div>
     </div>

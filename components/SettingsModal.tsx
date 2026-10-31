@@ -1,3 +1,4 @@
+import { SAFETY_COPY } from '../services/safetyNotice';
 import { NativeStorage } from '../services/StorageService';
 import React from 'react';
 import { X, Thermometer, Volume2, VolumeX, Globe, Heart, Shield, Info, Clock, ChevronRight, Check, Users, Plus, Trash2, Calendar, AlertTriangle, Moon, Music, Baby } from 'lucide-react';
@@ -164,25 +165,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     className="w-full h-1.5 bg-slate-700 rounded-full appearance-none cursor-pointer accent-orange-400"
                                 />
 
-                                {/* Safety Disclaimer */}
-                                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-3">
-                                    <Shield size={16} className="text-red-400 shrink-0 mt-0.5" />
-                                    <div>
-                                        <h4 className="text-[10px] font-bold text-red-300 uppercase tracking-wide mb-0.5">{t('audio_safety_title')}</h4>
-                                        <p className="text-[10px] text-red-200/70 leading-relaxed">
-                                            {t('audio_safety_desc')}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Legal Warning */}
-                                <div className="p-3 bg-amber-500/5 border border-amber-500/10 rounded-xl flex items-start gap-3">
-                                    <AlertTriangle size={16} className="text-amber-500/50 shrink-0 mt-0.5" />
-                                    <div>
-                                        <p className="text-[9px] text-slate-400 leading-relaxed text-justify">
-                                            {t('audio_legal_warning')}
-                                        </p>
-                                    </div>
+                                <div className="p-3 bg-orange-100/5 border border-orange-100/15 rounded-xl space-y-2">
+                                    <p className="text-xs text-orange-100 leading-relaxed">{SAFETY_COPY.short}.</p>
+                                    <p className="text-xs text-slate-400 leading-relaxed">{SAFETY_COPY.volume}</p>
+                                    <button type="button" onClick={onOpenLegal} className="min-h-11 text-xs text-orange-100 underline">Leer uso y responsabilidad</button>
                                 </div>
                             </div>
 

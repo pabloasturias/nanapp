@@ -23,7 +23,7 @@ export const SOUNDS: SoundOption[] = [
   },
   {
     id: SoundType.HEARTBEAT,
-    label: 'Útero Materno',
+    label: 'Latidos',
     Icon: Heart,
     description: 'Latidos dobles, suaves y regulares'
   },

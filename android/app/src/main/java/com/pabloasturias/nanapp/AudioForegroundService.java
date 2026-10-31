@@ -361,6 +361,14 @@ public class AudioForegroundService extends Service {
     private int playerRevision = 0;
 
     private void playAudio() {
+        if (!SafetyNotice.isAcknowledged(this)) {
+            stopAudio();
+            updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+            NativeAudioServicePlugin.onNotificationAction(ACTION_STOP);
+            stopForeground(true);
+            stopSelf();
+            return;
+        }
         if (currentSoundFile == null) return;
         
         try {
