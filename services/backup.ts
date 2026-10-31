@@ -10,7 +10,7 @@ import { readListeningPreset } from './listeningPreset';
 import { readMamaRecords,MAMA_KEYS } from './mamaRecords';
 import { readReminders } from './reminders';
 
-export const isAppKey = (key: string) => /^(nanapp_|dw_)[a-zA-Z0-9_-]+$/.test(key) && key !== 'nanapp_restore_journal' && key !== 'nanapp_safety_notice_version';
+export const isAppKey = (key: string) => /^(nanapp_|dw_)[a-zA-Z0-9_-]+$/.test(key) && !['nanapp_restore_journal','nanapp_safety_notice_version','nanapp_erase_pending','nanapp_backup_reminder'].includes(key);
 export interface Backup { format: 'nanapp'; version: 1; createdAt: number; entries: Record<string, string> }
 
 export function createBackup(data: Record<string, string>, now = Date.now()): Backup {

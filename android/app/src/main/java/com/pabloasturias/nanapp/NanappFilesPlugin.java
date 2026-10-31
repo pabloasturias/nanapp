@@ -3,6 +3,7 @@ package com.pabloasturias.nanapp;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.Context;
 import android.net.Uri;
 import android.util.Base64;
 import androidx.activity.result.ActivityResult;
@@ -22,9 +23,18 @@ import java.util.UUID;
 
 @CapacitorPlugin(name = "NanappFiles")
 public class NanappFilesPlugin extends Plugin {
-    private static final int MAX_FILE_BYTES = 24 * 1024 * 1024;
+    private static final int MAX_FILE_BYTES = 32 * 1024 * 1024;
     private static final int MAX_CHUNK_BASE64 = 128 * 1024;
     private volatile boolean documentPickerOpen = false;
+
+    static void erasePrivateFiles(Context context) throws IOException {
+        File root = new File(context.getCacheDir(), "keepsakes").getCanonicalFile();
+        File[] files = root.listFiles();
+        if (files == null) { if (root.exists()) throw new IOException("Cannot read private exports"); return; }
+        for (File file : files) {
+            if (!root.equals(file.getCanonicalFile().getParentFile()) || !file.isFile() || !file.delete()) throw new IOException("Cannot erase private export");
+        }
+    }
 
     private File directory() throws IOException {
         File directory = new File(getContext().getCacheDir(), "keepsakes");
@@ -40,7 +50,7 @@ public class NanappFilesPlugin extends Plugin {
     private File readyFile(PluginCall call) throws IOException {
         String mime = call.getString("mime");
         Integer size = call.getInt("size");
-        if (call.getString("name") == null || !("image/png".equals(mime) || "application/pdf".equals(mime) || "text/calendar".equals(mime)) || size == null || size <= 0 || size > MAX_FILE_BYTES) throw new IOException("Invalid file");
+        if (call.getString("name") == null || !("image/png".equals(mime) || "application/pdf".equals(mime) || "text/calendar".equals(mime) || "application/octet-stream".equals(mime)) || size == null || size <= 0 || size > MAX_FILE_BYTES) throw new IOException("Invalid file");
         File file = stagedFile(call.getString("token"));
         if (!file.isFile() || file.length() != size) throw new IOException("Incomplete file");
         return file;

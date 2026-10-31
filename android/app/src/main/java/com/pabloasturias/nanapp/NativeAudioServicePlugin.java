@@ -29,6 +29,44 @@ public class NativeAudioServicePlugin extends Plugin {
     private int playbackRequest = 0;
     private String selectedBabyId;
     private boolean babySelected = false;
+    private java.util.ArrayList<String> selectedQueue = SoundCatalog.defaults();
+
+    private java.util.ArrayList<String> queueFrom(JSArray ids) throws Exception {
+        java.util.ArrayList<String> result = new java.util.ArrayList<>();
+        if (ids == null || ids.length() > 8) throw new Exception("Invalid queue");
+        for (int i = 0; i < ids.length(); i++) {
+            String file = SoundCatalog.file(ids.getString(i));
+            if (file == null || result.contains(file)) throw new Exception("Invalid queue");
+            result.add(file);
+        }
+        return result;
+    }
+
+    @PluginMethod
+    public void setQueue(PluginCall call) {
+        try {
+            java.util.ArrayList<String> next = queueFrom(call.getArray("sounds"));
+            getActivity().runOnUiThread(() -> {
+                selectedQueue = next;
+                AudioForegroundService.updateQueue(next);
+                call.resolve();
+            });
+        } catch (Exception error) { call.reject("Cannot update sound queue", error); }
+    }
+
+    @PluginMethod
+    public void eraseLocalData(PluginCall call) {
+        playbackRequest++;
+        getActivity().runOnUiThread(() -> { try {
+            AudioForegroundService.finishPlayback();
+            getContext().stopService(new Intent(getContext(), AudioForegroundService.class));
+            NativeSoundHistory.erase(getContext());
+            SafetyNotice.erase(getContext());
+            NanappFilesPlugin.erasePrivateFiles(getContext());
+            selectedBabyId = null; babySelected = false; selectedQueue = SoundCatalog.defaults();
+            call.resolve();
+        } catch (Exception error) { call.reject("Cannot finish local data erasure", error); } });
+    }
 
     @Override
     public void load() {
@@ -91,9 +129,12 @@ public class NativeAudioServicePlugin extends Plugin {
         Float volume = call.getFloat("volume", 0.5f);
         
         try {
+            if (call.getArray("queue") != null) selectedQueue = queueFrom(call.getArray("queue"));
+            if (!soundFile.equals(SoundCatalog.file(soundFile.replace(".wav", "").toUpperCase(java.util.Locale.ROOT)))) throw new Exception("Invalid sound file");
             Intent serviceIntent = new Intent(getContext(), AudioForegroundService.class);
             serviceIntent.putExtra("inputExtra", label);
             serviceIntent.putExtra("soundFile", soundFile);
+            serviceIntent.putStringArrayListExtra("soundQueue", new java.util.ArrayList<>(selectedQueue));
             serviceIntent.putExtra("volume", volume);
             serviceIntent.putExtra("babyId", babySelected ? selectedBabyId : call.getString("babyId"));
             Double seconds = call.getDouble("timerSeconds");

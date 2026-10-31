@@ -10,6 +10,7 @@ import { BackupPanel } from './BackupPanel';
 import { DeletedRecordsPanel } from './DeletedRecordsPanel';
 import { Capacitor } from '@capacitor/core';
 import { BabyProfileForm } from './BabyProfileForm';
+import { ReadingSettings } from './ReadingSettings';
 
 
 
@@ -28,6 +29,7 @@ interface SettingsModalProps {
     heartbeatLayer: boolean;
     onToggleHeartbeatLayer: () => void;
     onOpenLegal: () => void;
+    onOpenData: () => void;
     timerDuration: number;
     onTimerChange: (val: number) => void;
     onGoToStory: () => void;
@@ -39,7 +41,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     volume, onVolumeChange, isMuted, onToggleMute,
     fadeDuration, onFadeChange,
     heartbeatLayer, onToggleHeartbeatLayer,
-    onOpenLegal, onGoToStory,
+    onOpenLegal, onOpenData, onGoToStory,
     timerDuration, onTimerChange
 }) => {
 
@@ -73,7 +75,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     );
 
     return (
-        <div className="safe-modal fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div className="safe-modal fixed inset-0 z-[100] readable-surface flex items-center justify-center p-4">
             <div
                 className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"
                 onClick={onClose}
@@ -143,6 +145,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                     </div>
 
+                    <ReadingSettings/>
                     {/* SECTION: AUDIO */}
                     <div className="space-y-4">
                         <div className="flex items-center gap-2 text-slate-500 uppercase tracking-widest text-[10px] font-bold">
@@ -193,38 +196,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                     </div>
 
-                    {/* SECTION: PRIVACY */}
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2 text-slate-500 uppercase tracking-widest text-[10px] font-bold">
-                            <Shield size={12} />
-                            <span>{t('privacy_title')}</span>
-                        </div>
-
-                        <div className="bg-slate-800/30 p-5 rounded-3xl border border-slate-700/30">
-                            <div className="flex items-start gap-3">
-                                <div className="p-2 bg-emerald-500/10 rounded-xl text-emerald-400 shrink-0">
-                                    <Shield size={18} />
-                                </div>
-                                <div>
-                                    <span className="text-sm font-semibold text-slate-200 block mb-1">{t('privacy_local_first_title')}</span>
-                                    <p className="text-xs text-slate-400 leading-relaxed">
-                                        Los perfiles y registros se guardan en el dispositivo. Los enlaces a otras aplicaciones o páginas están sujetos a sus propias condiciones de privacidad.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* SECTION: BACKUP */}
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-2 text-slate-500 uppercase tracking-widest text-[10px] font-bold">
-                            <Shield size={12} />
-                            <span>{t('settings_backup_title')}</span>
-                        </div>
-
-                        <BackupPanel />
-                        <DeletedRecordsPanel />
-                    </div>
+                    <button type="button" onClick={onOpenData} className="w-full rounded-3xl border border-orange-100/20 bg-orange-100/5 p-5 text-left flex gap-4 items-center">
+                        <Shield size={24} className="text-orange-100 shrink-0"/><span className="flex-1"><span className="block text-lg font-medium text-orange-50">Tus datos</span><span className="block text-sm text-slate-300 mt-1 leading-relaxed">Qué guardas, copias protegidas y opciones de borrado.</span></span><ChevronRight size={20} className="text-orange-100"/>
+                    </button>
                     {/* SECTION: LAYERS */}
                     {Capacitor.getPlatform() !== 'android' && <div className="space-y-4">
                         <div className="flex items-center gap-2 text-slate-500 uppercase tracking-widest text-[10px] font-bold">

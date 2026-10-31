@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { PlaybackShortcut } from '../services/PlaybackContext';
 
-export const RecordDialog:React.FC<{title:string;onClose:()=>void;onSave:()=>void;saving:boolean;children:React.ReactNode;saveLabel?:string;hint?:string;closeLabel?:string}>=({title,onClose,onSave,saving,children,saveLabel='Guardar registro',hint,closeLabel='Cerrar formulario'})=>{
+export const RecordDialog:React.FC<{title:string;onClose:()=>void;onSave:()=>void;saving:boolean;children:React.ReactNode;saveLabel?:string;hint?:string;closeLabel?:string;saveDisabled?:boolean}>=({title,onClose,onSave,saving,children,saveLabel='Guardar registro',hint,closeLabel='Cerrar formulario',saveDisabled=false})=>{
     const [height,setHeight]=useState(()=>window.visualViewport?.height??window.innerHeight);
     const dialog=useRef<HTMLDivElement>(null);
     useEffect(()=>{
@@ -22,11 +22,11 @@ export const RecordDialog:React.FC<{title:string;onClose:()=>void;onSave:()=>voi
             else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
         }
     };window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[onClose,saving]);
-    return createPortal(<div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="record-dialog fixed inset-x-0 top-0 z-[140] bg-slate-950/90 p-3 flex items-center justify-center" style={{height}}>
-        <form onSubmit={event=>{event.preventDefault();if(!saving)onSave();}} className="w-full max-w-md max-h-full min-h-0 flex flex-col rounded-3xl border border-slate-700 bg-slate-900 shadow-2xl">
+    return createPortal(<div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="readable-surface record-dialog fixed inset-x-0 top-0 z-[140] bg-slate-950/90 p-3 flex items-center justify-center" style={{height}}>
+        <form onSubmit={event=>{event.preventDefault();if(!saving&&!saveDisabled)onSave();}} className="w-full max-w-md max-h-full min-h-0 flex flex-col rounded-3xl border border-slate-700 bg-slate-900 shadow-2xl">
             <div className="flex shrink-0 items-center gap-2 p-4 border-b border-white/10"><h3 className="text-lg text-orange-50 font-medium flex-1">{title}</h3><PlaybackShortcut/><button type="button" aria-label={closeLabel} disabled={saving} onClick={onClose} className="w-11 h-11 grid place-items-center rounded-xl text-slate-300"><X size={20}/></button></div>
             <fieldset disabled={saving} className="min-h-0 overflow-y-auto p-4 space-y-5">{children}</fieldset>
-            <div className="shrink-0 p-4 border-t border-white/10"><button type="submit" disabled={saving} className="app-button-primary w-full">{saving?'Guardando…':saveLabel}</button>{hint&&<p className="text-xs text-slate-400 mt-2">{hint}</p>}</div>
+            <div className="shrink-0 p-4 border-t border-white/10"><button type="submit" disabled={saving||saveDisabled} className="app-button-primary w-full">{saving?'Guardando…':saveLabel}</button>{hint&&<p className="text-xs text-slate-400 mt-2">{hint}</p>}</div>
         </form>
     </div>,document.body);
 };

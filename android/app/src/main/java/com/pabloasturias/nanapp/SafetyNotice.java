@@ -33,4 +33,10 @@ final class SafetyNotice {
         }
         if (!temporary.renameTo(target)) throw new IOException("Cannot persist safety notice");
     }
+    static synchronized void erase(Context context) throws IOException {
+        File target = marker(context);
+        File temporary = new File(target.getPath() + ".tmp");
+        if (target.exists() && !target.delete()) throw new IOException("Cannot erase safety notice");
+        if (temporary.exists() && !temporary.delete()) throw new IOException("Cannot erase temporary safety notice");
+    }
 }

@@ -4,8 +4,9 @@ import { Backup, createBackup, decryptBackup, encryptBackup } from '../services/
 import { saveFile } from '../services/fileExport';
 import { Capacitor } from '@capacitor/core';
 import { syncNativeHistory, NativeAudio } from '../services/nativeAudio';
+import { completedBackup, persistBackupReminder, readBackupReminder, BACKUP_REMINDER_KEY } from '../services/backupReminder';
 
-export const BackupPanel: React.FC = () => {
+export const BackupPanel: React.FC<{onBusyChange?:(busy:boolean)=>void}> = ({onBusyChange}) => {
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
     const [pending, setPending] = useState<Backup | null>(null);
@@ -15,14 +16,21 @@ export const BackupPanel: React.FC = () => {
     const exportData = async (name: string) => {
         await syncNativeHistory();
         await NativeStorage.flush();
-        const encrypted = await encryptBackup(createBackup(NativeStorage.getAllData()), password);
-        return saveFile(name, 'application/octet-stream', new TextEncoder().encode(encrypted));
+        const snapshot = NativeStorage.getAllData();
+        const encrypted = await encryptBackup(createBackup(snapshot), password);
+        const result = await saveFile(name, 'application/octet-stream', new TextEncoder().encode(encrypted));
+        let reminderUpdated = true;
+        if (!result.cancelled) {
+            try { await persistBackupReminder(NativeStorage, completedBackup(readBackupReminder(NativeStorage.getItem(BACKUP_REMINDER_KEY)),snapshot)); }
+            catch { reminderUpdated = false; }
+        }
+        return {...result,reminderUpdated};
     };
     const run = async (action: () => Promise<void>) => {
-        setBusy(true); setMessage('');
+        setBusy(true); onBusyChange?.(true); setMessage('');
         try { await action(); }
         catch (error) { setMessage(error instanceof Error ? error.message : 'No se ha podido completar la operación.'); }
-        finally { setBusy(false); }
+        finally { setBusy(false); onBusyChange?.(false); }
     };
     const inspect = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -54,7 +62,7 @@ export const BackupPanel: React.FC = () => {
         <button type="button" disabled={busy || password.length < 8 || password !== confirmation} className="w-full py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold disabled:opacity-40"
             onClick={() => void run(async () => {
                 const result = await exportData(`nanapp-copia-${new Date().toISOString().slice(0, 10)}.nanapp`);
-                setMessage(result.cancelled ? 'Guardado cancelado.' : 'Archivo de copia creado. Guárdalo en un lugar que puedas recuperar.');
+                setMessage(result.cancelled ? 'Guardado cancelado.' : result.reminderUpdated ? 'Archivo de copia creado. Guárdalo en un lugar que puedas recuperar.' : 'El archivo se ha creado, pero no se pudo actualizar el recordatorio. Comprueba dónde lo guardaste.');
             })}>Crear copia</button>
         <label className={`block text-center p-3 rounded-xl border border-slate-500 text-sm text-slate-200 ${busy || !password ? 'opacity-40' : 'cursor-pointer'}`}>
             Abrir una copia

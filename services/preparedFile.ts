@@ -6,10 +6,10 @@ export interface PreparedFileBridge {
 }
 
 export const FILE_CHUNK_BYTES = 96 * 1024;
-export const MAX_EXPORT_BYTES = 24 * 1024 * 1024;
+export const MAX_EXPORT_BYTES = 32 * 1024 * 1024;
 
 export async function withPreparedFile<T>(bridge: PreparedFileBridge, data: Uint8Array, use: (token: string) => Promise<T>): Promise<T> {
-    if (!data.length || data.length > MAX_EXPORT_BYTES) throw new Error('El recuerdo es demasiado grande. Prueba sin foto.');
+    if (!data.length || data.length > MAX_EXPORT_BYTES) throw new Error('El archivo está vacío o es demasiado grande para exportarlo.');
     const { token } = await bridge.beginFile({ size: data.length });
     try {
         for (let offset = 0; offset < data.length; offset += FILE_CHUNK_BYTES) {

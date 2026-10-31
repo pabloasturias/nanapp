@@ -255,3 +255,31 @@ body {
     0% { height: 20%; }
     100% { height: 100%; }
 }
+
+/* Readable text overrides belong after the legacy component styles. */
+:root { font-size:16px; }
+:root[data-text-size="large"] { font-size:18px; }
+:root[data-text-size="larger"] { font-size:20px; }
+.readable-surface :is(.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]) { font-size:.75rem; line-height:1.5; }
+.readable-surface .text-xs { font-size:.8125rem; line-height:1.5; }
+.readable-surface .text-sm { font-size:.9375rem; line-height:1.5; }
+.readable-surface .text-slate-500 { color:#a5b3c8; }
+.readable-surface .text-slate-600 { color:#9aa9c0; }
+.readable-surface :is(input,select,textarea) { font-size:1rem; }
+.readable-surface button { touch-action:manipulation; }
+.nana-player h2 { font-size:1.4375rem; }
+.nana-screen { overflow-y:hidden; }
+@media (max-height:740px) {
+    .nana-screen { overflow-y:auto; display:block; }
+    .nana-screen .nana-library { overflow-y:visible; }
+}
+:root:is([data-text-size="large"],[data-text-size="larger"]) .nana-screen { overflow-y:auto; display:block; }
+:root:is([data-text-size="large"],[data-text-size="larger"]) .nana-screen .nana-library { overflow-y:visible; }
+
+
+.nana-volume-row button { min-width:44px; min-height:44px; }
+
+.bottom-nav span { overflow-wrap:anywhere; text-align:center; line-height:1.25; }
+.bottom-nav button { padding-block:8px; }
+.nana-slogan { white-space:nowrap; }
+@media(max-width:420px) { .nana-header .nana-slogan { display:none; } }

@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.os.Handler;
@@ -41,6 +42,20 @@ public class AudioForegroundService extends Service {
     public static final String ACTION_STOP = "com.pabloasturias.nanapp.ACTION_STOP";
     public static final String ACTION_DISMISS = "com.pabloasturias.nanapp.ACTION_DISMISS";
     
+    public static final String ACTION_PREVIOUS = "com.pabloasturias.nanapp.ACTION_PREVIOUS";
+    public static final String ACTION_NEXT = "com.pabloasturias.nanapp.ACTION_NEXT";
+    public static final String ACTION_TIMER_15 = "com.pabloasturias.nanapp.ACTION_TIMER_15";
+    private java.util.ArrayList<String> soundQueue = SoundCatalog.defaults();
+    private boolean pausedSelection = false;
+    private Bitmap cachedArt;
+    static void updateQueue(java.util.ArrayList<String> queue) {
+        AudioForegroundService target = instance;
+        if (target == null) return;
+        target.soundQueue = new java.util.ArrayList<>(queue);
+        if (!target.playing && target.pausedPlayer == null && !target.pausedSelection) return;
+        target.updatePlaybackState(target.playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED);
+        target.updateNotification(target.currentLabel, target.playing);
+    }
     private static final String TAG = "NanappAudioService";
     private static volatile boolean running = false;
     private static volatile AudioForegroundService instance;
@@ -208,6 +223,12 @@ public class AudioForegroundService extends Service {
             } else if (ACTION_PLAY.equals(action)) {
                 promoteToForeground();
                 playAudio();
+            } else if (ACTION_PREVIOUS.equals(action)) {
+                moveSound(-1);
+            } else if (ACTION_NEXT.equals(action)) {
+                moveSound(1);
+            } else if (ACTION_TIMER_15.equals(action)) {
+                timerForFifteen();
             } else if (ACTION_STOP.equals(action)) {
                 stopSelf();
             } else if (ACTION_DISMISS.equals(action)) {
@@ -244,6 +265,11 @@ public class AudioForegroundService extends Service {
                 stopForeground(false);
             }
 
+            @Override public void onSkipToNext() { moveSound(1); }
+            @Override public void onSkipToPrevious() { moveSound(-1); }
+            @Override public void onCustomAction(String action, Bundle extras) {
+                if (ACTION_TIMER_15.equals(action)) timerForFifteen();
+            }
             @Override
             public void onStop() {
                 super.onStop();
@@ -258,10 +284,14 @@ public class AudioForegroundService extends Service {
         }
         
         updateMetadata(currentLabel);
+        mediaSession.setSessionActivity(openAppIntent());
         mediaSession.setActive(true);
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(ACTION_PAUSE);
+        filter.addAction(ACTION_PREVIOUS);
+        filter.addAction(ACTION_NEXT);
+        filter.addAction(ACTION_TIMER_15);
         filter.addAction(ACTION_PLAY);
         filter.addAction(ACTION_STOP);
         filter.addAction(ACTION_DISMISS);
@@ -275,40 +305,87 @@ public class AudioForegroundService extends Service {
         else registerReceiver(noisyReceiver, noisy);
     }
 
+    private String timerSummary() {
+        long remaining = playing && timerDeadline > 0 ? timerDeadline - SystemClock.elapsedRealtime() : pausedTimerMs;
+        String status = playing ? "Sonando" : "En pausa";
+        if (remaining < 0) return status + " · Sin temporizador";
+        return status + " · Quedan " + Math.max(1, (long) Math.ceil(remaining / 60000.0)) + " min";
+    }
     private void updateMetadata(String title) {
         Bitmap art = loadArtBitmap();
         MediaMetadataCompat metadata = new MediaMetadataCompat.Builder()
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Nanapp")
+                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, title)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Nanapp · " + timerSummary())
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Un ratito de calma")
+                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, timerSummary())
                 .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, art)
                 .build();
         mediaSession.setMetadata(metadata);
     }
-
     private Bitmap loadArtBitmap() {
-        try {
-            try (InputStream is = getAssets().open("public/premium_artwork.png")) {
-                return BitmapFactory.decodeStream(is);
-            }
-        } catch (Exception e) {
-            try {
-                try (InputStream is = getAssets().open("public/moon_logo.png")) {
-                    return BitmapFactory.decodeStream(is);
+        if (cachedArt != null) return cachedArt;
+        for (String path : new String[]{"public/media-artwork-v2.png", "public/premium_artwork.png", "public/moon_logo.png"}) {
+            try (InputStream input = getAssets().open(path)) {
+                Bitmap source = BitmapFactory.decodeStream(input);
+                if (source != null) {
+                    cachedArt = Bitmap.createScaledBitmap(source, 512, 512, true);
+                    if (source != cachedArt) source.recycle();
+                    return cachedArt;
                 }
-            } catch (Exception e2) {
-                return BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
-            }
+            } catch (Exception ignored) { }
         }
+        cachedArt = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+        return cachedArt;
     }
-
     private void updatePlaybackState(int state) {
-        PlaybackStateCompat.Builder stateBuilder = new PlaybackStateCompat.Builder()
-                .setActions(PlaybackStateCompat.ACTION_PLAY | 
-                           PlaybackStateCompat.ACTION_PAUSE | 
-                           PlaybackStateCompat.ACTION_STOP);
-        
-        stateBuilder.setState(state, 0, 1.0f);
+        long actions = PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_STOP;
+        if (soundQueue.size() > 1) actions |= PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS | PlaybackStateCompat.ACTION_SKIP_TO_NEXT;
+        PlaybackStateCompat.Builder stateBuilder = new PlaybackStateCompat.Builder().setActions(actions)
+                .addCustomAction(new PlaybackStateCompat.CustomAction.Builder(ACTION_TIMER_15, "Apagar en 15 minutos", R.drawable.ic_timer_white).build());
+        // These are continuous loops, not a 24-second song: do not expose a fictional seek bar.
+        stateBuilder.setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, state == PlaybackStateCompat.STATE_PLAYING ? 1f : 0f);
         mediaSession.setPlaybackState(stateBuilder.build());
+        updateMetadata(currentLabel);
+        if (state == PlaybackStateCompat.STATE_PLAYING || state == PlaybackStateCompat.STATE_PAUSED) updateNotification(currentLabel, state == PlaybackStateCompat.STATE_PLAYING);
+        timerHandler.removeCallbacks(refreshMedia);
+        if (state == PlaybackStateCompat.STATE_PLAYING) timerHandler.postDelayed(refreshMedia, 30000);
+    }
+    private final Runnable refreshMedia = new Runnable() { @Override public void run() {
+        if (!playing) return;
+        updateMetadata(currentLabel);
+        updateNotification(currentLabel, true);
+        timerHandler.postDelayed(this, 30000);
+    }};
+    private PendingIntent openAppIntent() {
+        Intent intent = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+    private void timerForFifteen() {
+        if (!SafetyNotice.isAcknowledged(this)) return;
+        scheduleTimer(15 * 60);
+        applyRequestedTimer();
+        updatePlaybackState(playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED);
+        updateNotification(currentLabel, playing);
+        NativeAudioServicePlugin.onNotificationAction("timer");
+    }
+    private void moveSound(int direction) {
+        if (!SafetyNotice.isAcknowledged(this)) { playAudio(); return; }
+        if (soundQueue.size() < 2 || currentSoundFile == null) return;
+        int index = soundQueue.indexOf(currentSoundFile);
+        int next = index < 0 ? 0 : (index + direction + soundQueue.size()) % soundQueue.size();
+        boolean resume = playing;
+        long remaining = playing && timerDeadline > 0 ? Math.max(0, timerDeadline - SystemClock.elapsedRealtime()) : pausedTimerMs;
+        stopAudio();
+        timerHandler.removeCallbacks(expireTimer);
+        timerDeadline = 0;
+        pausedTimerMs = remaining;
+        currentSoundFile = soundQueue.get(next);
+        currentLabel = SoundCatalog.label(currentSoundFile);
+        pausedSelection = !resume;
+        if (resume) { promoteToForeground(); playAudio(); }
+        else { updatePlaybackState(PlaybackStateCompat.STATE_PAUSED); updateNotification(currentLabel, false); }
+        NativeAudioServicePlugin.onNotificationAction("soundChanged");
     }
 
     private void promoteToForeground() {
@@ -340,6 +417,9 @@ public class AudioForegroundService extends Service {
             currentSoundFile = soundFile;
         }
 
+        java.util.ArrayList<String> requestedQueue = intent.getStringArrayListExtra("soundQueue");
+        if (requestedQueue != null) soundQueue = requestedQueue;
+        currentLabel = SoundCatalog.label(currentSoundFile);
         changeVolume(intent.getFloatExtra("volume", currentVolume));
         
         String nextBaby = intent.getStringExtra("babyId");
@@ -391,6 +471,7 @@ public class AudioForegroundService extends Service {
                 pausedPlayer.start();
                 pausedPlayer = null;
                 playing = true;
+                pausedSelection = false;
                 rampInVolume();
                 beginHistory();
                 updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
@@ -412,6 +493,7 @@ public class AudioForegroundService extends Service {
                 nextPlayer.setVolume(0f, 0f);
                 currentPlayer.start();
                 playing = true;
+                pausedSelection = false;
                 rampInVolume();
                 beginHistory();
                 updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
@@ -497,6 +579,7 @@ public class AudioForegroundService extends Service {
         checkpointHistory(false);
         playing = false;
         pausedPlayer = null;
+        pausedSelection = false;
         releaseWakeLock();
         if (currentPlayer != null) {
             currentPlayer.stop();
@@ -516,12 +599,8 @@ public class AudioForegroundService extends Service {
     }
 
     private Notification buildNotification(String content, boolean isPlaying) {
-        Intent notificationIntent = new Intent(this, MainActivity.class);
-        int pendingFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S 
-            ? PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT 
-            : PendingIntent.FLAG_UPDATE_CURRENT;
-
-        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, pendingFlags);
+        int pendingFlags = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
+        PendingIntent pendingIntent = openAppIntent();
 
         Intent pauseIntent = new Intent(ACTION_PAUSE).setPackage(getPackageName());
         Intent playIntent = new Intent(ACTION_PLAY).setPackage(getPackageName());
@@ -533,11 +612,17 @@ public class AudioForegroundService extends Service {
         PendingIntent pendingStop = PendingIntent.getBroadcast(this, 3, stopIntent, pendingFlags);
         PendingIntent pendingDismiss = PendingIntent.getBroadcast(this, 4, dismissIntent, pendingFlags);
 
+        PendingIntent previous = PendingIntent.getBroadcast(this, 5, new Intent(ACTION_PREVIOUS).setPackage(getPackageName()), pendingFlags);
+        PendingIntent next = PendingIntent.getBroadcast(this, 6, new Intent(ACTION_NEXT).setPackage(getPackageName()), pendingFlags);
+        PendingIntent timer = PendingIntent.getBroadcast(this, 7, new Intent(ACTION_TIMER_15).setPackage(getPackageName()), pendingFlags);
         Bitmap art = loadArtBitmap();
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle(content)
-                .setContentText(isPlaying ? "Reproduciendo" : "Pausado")
+                .setContentText(timerSummary())
+                .setSubText("Nanapp · Un ratito de calma")
+                .setShowWhen(false)
+                .setOnlyAlertOnce(true)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setLargeIcon(art)
                 .setContentIntent(pendingIntent)
@@ -546,19 +631,23 @@ public class AudioForegroundService extends Service {
                 .setColor(0xFFFDBA74) // Oro Nanapp
                 .setColorized(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setCategory(NotificationCompat.CATEGORY_TRANSPORT);
 
+        boolean canSkip = soundQueue.size() > 1;
+        if (canSkip) builder.addAction(R.drawable.ic_previous_white, "Nana anterior", previous);
         if (isPlaying) {
             builder.addAction(R.drawable.ic_pause_white, "Pausa", pendingPause);
         } else {
             builder.addAction(R.drawable.ic_play_white, "Reproducir", pendingPlay);
         }
-        builder.addAction(R.drawable.ic_stop_white, "Detener", pendingStop);
+        if (canSkip) builder.addAction(R.drawable.ic_next_white, "Nana siguiente", next);
+        builder.addAction(R.drawable.ic_stop_white, "Finalizar nana", pendingStop);
+        builder.addAction(R.drawable.ic_timer_white, "Apagar en 15 minutos", timer);
 
         builder.setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
                 .setMediaSession(mediaSession.getSessionToken())
-                .setShowActionsInCompactView(0, 1));
+                .setShowActionsInCompactView(0, 1, 2));
 
         return builder.build();
     }
@@ -572,6 +661,7 @@ public class AudioForegroundService extends Service {
         stopForeground(true);
         if (notificationManager != null) notificationManager.cancel(1);
         timerHandler.removeCallbacks(expireTimer);
+        timerHandler.removeCallbacks(refreshMedia);
         timerDeadline = 0;
         running = false;
         instance = null;
@@ -650,14 +740,15 @@ public class AudioForegroundService extends Service {
         if (playing && timerDeadline > 0) timerHandler.postDelayed(expireTimer, pausedTimerMs);
         else timerDeadline = 0;
         scheduleTimerFade();
+        if (playing || pausedPlayer != null || pausedSelection) updatePlaybackState(playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED);
     }
 
     static JSObject playbackState() {
         AudioForegroundService target = instance;
         JSObject state = new JSObject();
         state.put("playing", target != null && target.playing);
-        state.put("paused", target != null && target.pausedPlayer != null);
-        state.put("sound", target == null || (!target.playing && target.pausedPlayer == null) || target.currentSoundFile == null ? JSONObjectNull() : target.currentSoundFile.replace(".wav", "").toUpperCase(Locale.ROOT));
+        state.put("paused", target != null && (target.pausedPlayer != null || target.pausedSelection));
+        state.put("sound", target == null || (!target.playing && target.pausedPlayer == null && !target.pausedSelection) || target.currentSoundFile == null ? JSONObjectNull() : target.currentSoundFile.replace(".wav", "").toUpperCase(Locale.ROOT));
         long remaining = target == null ? -1 : target.playing && target.timerDeadline > 0
             ? Math.max(0, target.timerDeadline - SystemClock.elapsedRealtime()) : target.pausedTimerMs;
         state.put("remaining", remaining < 0 ? JSONObjectNull() : Math.ceil(remaining / 1000.0));

@@ -5,6 +5,13 @@ const path = require('node:path');
 const Module = require('node:module');
 const ts = require('typescript');
 
+test('the bounded native export accommodates the encrypted envelope of a validated 20 MB backup',()=>{
+    const {MAX_EXPORT_BYTES}=loadExport('android',{})('services/preparedFile.ts');
+    assert.ok(MAX_EXPORT_BYTES>=Math.ceil(20_000_000*4/3)+1024);
+    const native=fs.readFileSync(path.resolve(__dirname,'../android/app/src/main/java/com/pabloasturias/nanapp/NanappFilesPlugin.java'),'utf8');
+    assert.match(native,/MAX_FILE_BYTES = 32 \* 1024 \* 1024/);
+});
+
 function loadExport(platform, bridge) {
     const cache = new Map();
     function load(file) {

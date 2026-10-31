@@ -31,7 +31,7 @@ export const SafetyNoticeModal: React.FC<Props> = ({ firstUse = false, onClose, 
         try { await onAcknowledge(); }
         catch { setError('No se pudo guardar el aviso. El audio sigue detenido. Vuelve a intentarlo.'); setSaving(false); }
     };
-    return createPortal(<div className="safe-modal fixed inset-0 z-[250] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    return createPortal(<div className="readable-surface safe-modal fixed inset-0 z-[250] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
         <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="safety-title" aria-describedby="safety-purpose" className="w-full max-w-lg max-h-full min-h-0 flex flex-col rounded-[28px] bg-slate-900 border border-orange-100/15 shadow-2xl outline-none">
             <div className="p-5 border-b border-white/10 flex gap-3 items-center shrink-0">
                 <ShieldCheck className="text-orange-100 shrink-0" size={25}/>

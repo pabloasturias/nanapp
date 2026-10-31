@@ -8,7 +8,9 @@ export interface NativePlaybackState { playing: boolean; paused: boolean; sound:
 export const NativeAudio = registerPlugin<{
     getSafetyNotice(): Promise<{acknowledged: boolean}>;
     acknowledgeSafetyNotice(): Promise<void>;
-    startService(options: {label: string; soundFile: string; volume: number; babyId?: string; timerSeconds: number | null}): Promise<void>;
+    eraseLocalData(): Promise<void>;
+    setQueue(options: {sounds: string[]}): Promise<void>;
+    startService(options: {label: string; soundFile: string; volume: number; babyId?: string; timerSeconds: number | null; queue?: readonly string[]}): Promise<void>;
     pauseService(): Promise<void>;
     stopService(): Promise<void>;
     setVolume(options: {volume: number}): Promise<void>;

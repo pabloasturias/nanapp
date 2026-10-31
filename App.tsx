@@ -1,3 +1,6 @@
+import { readingSize } from './components/ReadingSettings';
+import { YourDataModal } from './components/YourDataModal';
+import { BackupReminder } from './components/BackupReminder';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
 import { SoundButton } from './components/SoundButton';
@@ -62,6 +65,8 @@ const AppContent: React.FC = () => {
         };
     }, []);
 
+    useEffect(()=>{const apply=()=>{document.documentElement.dataset.textSize=readingSize(NativeStorage.getItem('nanapp_text_size'));};apply();window.addEventListener('nanapp_reading_changed',apply);return()=>window.removeEventListener('nanapp_reading_changed',apply);},[]);
+
     // Native Capacitor Setup
     useEffect(() => {
         const setupNative = async () => {
@@ -70,7 +75,7 @@ const AppContent: React.FC = () => {
                     await NativeSplashScreen.hide();
                     await ScreenOrientation.lock({ orientation: 'portrait' });
                     await StatusBar.setStyle({ style: Style.Dark });
-                    
+
                 } catch (err) {
                     console.error('Native setup error:', err);
                 }
@@ -84,10 +89,10 @@ const AppContent: React.FC = () => {
     useEffect(() => { let mounted = true; void loadSafetyAcknowledgment().then(ok => { if (mounted) setSafetyStatus(ok ? 'ready' : 'needed'); }); return () => { mounted = false; }; }, []);
 
     // Custom Hooks
-    const audio = useAudioEngine(parseFloat(NativeStorage.getItem('dw_volume') || '0.2'), activeBaby?.id);
+    const { activeSoundIds, toggleSoundVisibility, reorderSounds, preferencesUnavailable } = useSoundPreferences();
+    const audio = useAudioEngine(parseFloat(NativeStorage.getItem('dw_volume') || '0.2'), activeBaby?.id, activeSoundIds);
     const timer = useTimer(parseInt(NativeStorage.getItem('dw_duration') || '15', 10));
     const { logSession } = useStatistics();
-    const { activeSoundIds, toggleSoundVisibility, reorderSounds, preferencesUnavailable } = useSoundPreferences();
     const [presetRevision,refreshPreset]=useState(0);
     let listeningPreset:ReturnType<typeof readListeningPreset>=null;
     try{listeningPreset=activeBaby?readListeningPreset(NativeStorage.getItem(presetKey(activeBaby.id))):null;}catch{}
@@ -116,7 +121,7 @@ const AppContent: React.FC = () => {
     }, [audio.stop, timer.stop]);
 
     const handleSoundSelect = useCallback((soundId: SoundType) => {
-        if (!safetyReady) return;
+        if (!safetyReady || NativeStorage.isErasing()) return;
         if (audio.currentSound === soundId && audio.isPlaying) {
             handlePause();
         } else if (audio.currentSound === soundId && audio.isPaused) {
@@ -129,7 +134,7 @@ const AppContent: React.FC = () => {
     }, [safetyReady, audio.currentSound, audio.isPlaying, audio.isPaused, audio.play, timer.start, timer.isActive, timer.remaining, timer.duration, handlePause]);
 
     const handlePlay = useCallback(() => {
-        if (!safetyReady) return;
+        if (!safetyReady || NativeStorage.isErasing()) return;
         if (audio.currentSound) {
             audio.play(audio.currentSound, timer.isActive ? timer.remaining ?? timer.duration * 60 : null);
             timer.start(false);
@@ -151,6 +156,7 @@ const AppContent: React.FC = () => {
         if(previous!==audio.currentSound)handleSoundSelect(previous);
     }, [audio.currentSound, handleSoundSelect,activeSoundIds]);
 
+    const [showData, setShowData] = useState(()=>window.history.state?.modal === 'data');
     const [showSettings, setShowSettings] = useState(false);
     const [showManageSounds, setShowManageSounds] = useState(false);
     const [showWhyModal, setShowWhyModal] = useState(false);
@@ -168,6 +174,7 @@ const AppContent: React.FC = () => {
             if (state.tab) setActiveTab(state.tab);
             else setActiveTab('audio');
             setShowSettings(state.modal === 'settings');
+            setShowData(state.modal === 'data');
             setShowManageSounds(state.modal === 'manage');
             setShowWhyModal(state.modal === 'why');
             setShowSupportModal(state.modal === 'support');
@@ -185,6 +192,7 @@ const AppContent: React.FC = () => {
         if (tab === activeTab) return;
         setActiveTab(tab);
         setShowSettings(false);
+        setShowData(false);
         setShowManageSounds(false);
         setShowWhyModal(false);
         setShowSupportModal(false);
@@ -198,6 +206,7 @@ const AppContent: React.FC = () => {
 
     const openModal = (modalName: string) => {
         if (modalName === 'settings') setShowSettings(true);
+        if (modalName === 'data') setShowData(true);
         if (modalName === 'manage') setShowManageSounds(true);
         if (modalName === 'why') setShowWhyModal(true);
         if (modalName === 'support') setShowSupportModal(true);
@@ -213,13 +222,14 @@ const AppContent: React.FC = () => {
     // Manejar el botón de retroceso físico en Android
     useEffect(() => {
         if (!Capacitor.isNativePlatform()) return;
-        
+
         let sub: {remove:()=>Promise<void>} | undefined;
         let disposed = false;
         const initBackButton = async () => {
             const listener = await CapacitorApp.addListener('backButton', () => {
+                if (NativeStorage.isErasing()) return;
                 if (!safetyReady) { void CapacitorApp.minimizeApp(); return; }
-                if (showSettings || showManageSounds || showWhyModal || showSupportModal || showLegalModal || showKeepsake || quickInfoType !== null || window.history.state?.toolId || window.history.state?.guideId) {
+                if (showData || showSettings || showManageSounds || showWhyModal || showSupportModal || showLegalModal || showKeepsake || quickInfoType !== null || window.history.state?.toolId || window.history.state?.guideId) {
                     closeModal();
                 } else if (activeTab !== 'audio') {
                     navigateToTab('audio');
@@ -231,12 +241,12 @@ const AppContent: React.FC = () => {
             sub = listener;
         };
         void initBackButton().catch(() => showNotification('No se pudo conectar el botón de volver. Cierra y vuelve a abrir Nanapp.'));
-        
+
         return () => {
             disposed = true;
             void sub?.remove();
         };
-    }, [safetyReady, showSettings, showManageSounds, showWhyModal, showSupportModal, showLegalModal, showKeepsake, quickInfoType, activeTab]);
+    }, [safetyReady, showData, showSettings, showManageSounds, showWhyModal, showSupportModal, showLegalModal, showKeepsake, quickInfoType, activeTab]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -277,8 +287,7 @@ const AppContent: React.FC = () => {
                     artist: 'Nanapp',
                     album: t('app_slogan'),
                     artwork: [
-                        { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-                        { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+                        { src: '/media-artwork-v2.png', sizes: '1254x1254', type: 'image/png' },
                     ]
                 });
                 const silentAudio = document.getElementById('silent-audio') as HTMLAudioElement;
@@ -334,7 +343,7 @@ const AppContent: React.FC = () => {
 
     const renderContent = () => {
         if (activeTab === 'audio') {
-            return <div className="flex-1 flex flex-col min-h-0 px-4 sm:px-6">
+            return <div className="nana-screen flex-1 flex flex-col min-h-0 px-4 sm:px-6">
                 <div className="nana-context shrink-0 flex items-center gap-3 py-3">
                     {babies.length ? <label className="flex-1 min-w-0 flex items-center gap-2 text-xs text-slate-400">Nanas de
                         <select aria-label="Bebé para estas nanas" value={activeBaby?.id ?? ''} onChange={event=>setActiveBabyId(event.target.value)} className="bg-transparent text-orange-50 text-sm py-2 min-w-0 max-w-[170px] rounded-lg">
@@ -375,20 +384,21 @@ const AppContent: React.FC = () => {
 
     return (
         <PlaybackContext.Provider value={audio.currentSound&&(audio.isPlaying||audio.isPaused)?{name:t(audio.currentSound as any),playing:audio.isPlaying,onToggle:audio.isPlaying?handlePause:handlePlay,onStop:()=>handleStop(false)}:null}><div className="fixed inset-0 bg-slate-950 overflow-hidden flex flex-col items-center justify-center">
-            
+
             {safetyStatus === 'needed' && <SafetyNoticeModal firstUse onAcknowledge={async()=>{ await acknowledgeSafetyNotice(); setSafetyStatus('ready'); }}/> }
             {safetyStatus === 'checking' && <div role="status" className="fixed inset-0 z-[250] bg-slate-950 flex items-center justify-center text-orange-100">Preparando Nanapp…</div>}
-            <motion.div 
-                inert={!safetyReady}
+            <motion.div
+                inert={!safetyReady||showData||showLegalModal}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.25 }}
                 style={{'--nanapp-player-space': activeTab!=='audio' && audio.currentSound && (audio.isPlaying || audio.isPaused) ? '76px' : '0px'} as React.CSSProperties}
-                className="relative h-full w-full md:max-w-2xl flex flex-col bg-slate-950 shadow-2xl overflow-hidden" 
+                className="readable-surface relative h-full w-full md:max-w-2xl flex flex-col bg-slate-950 shadow-2xl overflow-hidden"
             >
                 <audio id="silent-audio" loop preload="auto" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" />
 
-                <SettingsModal isOpen={showSettings} onClose={closeModal} isWarmthActive={audio.isWarmthActive} onToggleWarmth={audio.toggleWarmth} volume={audio.volume} onVolumeChange={audio.setVolume} isMuted={audio.isMuted} onToggleMute={audio.toggleMute} fadeDuration={audio.fadeDuration} onFadeChange={audio.changeFade} heartbeatLayer={audio.heartbeatLayer} onToggleHeartbeatLayer={audio.toggleHeartbeat} timerDuration={timer.duration} onTimerChange={timer.setDuration} onOpenLegal={() => openModal('legal')} onGoToStory={() => navigateToTab('story')} />
+                <SettingsModal isOpen={showSettings} onClose={closeModal} isWarmthActive={audio.isWarmthActive} onToggleWarmth={audio.toggleWarmth} volume={audio.volume} onVolumeChange={audio.setVolume} isMuted={audio.isMuted} onToggleMute={audio.toggleMute} fadeDuration={audio.fadeDuration} onFadeChange={audio.changeFade} heartbeatLayer={audio.heartbeatLayer} onToggleHeartbeatLayer={audio.toggleHeartbeat} timerDuration={timer.duration} onTimerChange={timer.setDuration} onOpenLegal={() => openModal('legal')} onOpenData={()=>openModal('data')} onGoToStory={() => navigateToTab('story')} />
+                {showData && safetyReady && <YourDataModal onClose={()=>{if(!NativeStorage.isErasing())closeModal();}}/>}
                 <WhyItWorksModal isOpen={showWhyModal} onClose={closeModal} />
                 <QuickInfoModal isOpen={quickInfoType !== null} type={quickInfoType} onClose={closeModal} />
                 <SupportModal isOpen={showSupportModal} onClose={closeModal} onGoToProducts={() => navigateToTab('discover')} />
@@ -397,6 +407,7 @@ const AppContent: React.FC = () => {
                 <ManageSoundsModal isOpen={showManageSounds} onClose={closeModal} activeSoundIds={activeSoundIds} onToggleSound={toggleSoundVisibility} onReorderSounds={reorderSounds} />
                 {showKeepsake && <KeepsakeModal onClose={closeModal} onCreateProfile={() => { setShowKeepsake(false); window.history.replaceState({tab:activeTab,modal:'settings'},''); setShowSettings(true); }} />}
                 <div className="print:hidden"><Header onOpenSettings={() => openModal('settings')} onOpenSupport={() => openModal('support')} onOpenStats={() => navigateToTab('stats')} onGoToStory={() => navigateToTab('story')} isOffline={isOffline} /></div>
+                <BackupReminder hidden={!safetyReady||audio.isPlaying||showData||showSettings||showManageSounds||showKeepsake||showLegalModal||showWhyModal||showSupportModal||quickInfoType!==null||!!window.history.state?.toolId||!!window.history.state?.guideId} onOpen={()=>openModal('data')}/>
                 <main className={`safe-sides flex-1 min-h-0 relative bg-slate-950 ${activeTab === 'audio' ? 'overflow-hidden flex flex-col' : 'overflow-y-auto scrollbar-hide'}`}>
                     <div className="absolute inset-0 pointer-events-none overflow-hidden print:hidden">{isPageVisible && <Visualizer isActive={audio.isPlaying} type="calm" />}</div>
                     <div className={`relative z-10 w-full max-w-lg mx-auto ${activeTab === 'audio' ? 'flex-1 flex flex-col min-h-0' : 'pb-12'}`}>{renderContent()}</div>

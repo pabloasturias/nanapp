@@ -20,6 +20,10 @@ final class NativeSoundHistory {
         preferences = context.getSharedPreferences("NanappAudioHistory", Context.MODE_PRIVATE);
         entries = new JSONArray(preferences.getString("sessions", "[]"));
     }
+    static synchronized void erase(Context context) throws Exception {
+        if (!context.getSharedPreferences("NanappAudioHistory", Context.MODE_PRIVATE).edit().clear().commit()) throw new Exception("Cannot erase audio history");
+        instance = null;
+    }
     synchronized void checkpoint(String id, long timestamp, double seconds, String sound, String babyId, boolean active) throws Exception {
         JSONObject entry = new JSONObject().put("id", id).put("timestamp", timestamp)
             .put("durationSeconds", seconds).put("sound", sound);

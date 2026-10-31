@@ -25,7 +25,7 @@ test('the volume curve is bounded and monotonic and rejects invalid input',()=>{
 function playerFixture(platform,nativePlaying=false){
     const slots=[],effects=[],cleanups=[],storage=new Map(),levels=[],starts=[];
     let cursor=0,effectCursor=0,output,pauses=0;
-    const gate={acknowledged:true,checked:true};
+    const gate={acknowledged:true,checked:true,erasing:false};
     const originalWindow=global.window,originalDocument=global.document;
     global.window={addEventListener(){},removeEventListener(){},dispatchEvent(){}};
     global.document={hidden:false,addEventListener(){},removeEventListener(){}};
@@ -36,7 +36,7 @@ function playerFixture(platform,nativePlaying=false){
     const api={
         startService:async options=>{starts.push(options);},setVolume:async({volume})=>{levels.push(volume);},
         getState:async()=>({playing:nativePlaying,paused:false,sound:nativePlaying?'WHITE_NOISE':null,remaining:null}),
-        addListener:async()=>({remove:async()=>{}}),setBaby:async()=>{},stopService:async()=>{},pauseService:async()=>{pauses++;},setTimer:async()=>{}
+        addListener:async()=>({remove:async()=>{}}),setBaby:async()=>{},stopService:async()=>{},pauseService:async()=>{pauses++;},setTimer:async()=>{},setQueue:async()=>{}
     };
     const {useAudioEngine}=load('services/hooks/useAudioEngine.ts',{
         react:{
@@ -47,7 +47,7 @@ function playerFixture(platform,nativePlaying=false){
         },
         '@capacitor/core':{Capacitor:{getPlatform:()=>platform}},
         '../safetyNotice':{hasSafetyAcknowledgment:()=>gate.acknowledged,hasCheckedSafetyNotice:()=>gate.checked},
-        '../StorageService':{NativeStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)}},
+        '../StorageService':{NativeStorage:{isErasing:()=>gate.erasing,getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)}},
         '../audioEngine':{AudioEngine:Preview},'../LanguageContext':{useLanguage:()=>({t:key=>key})},
         '../nativeAudio':{NativeAudio:api,syncNativeHistory:async()=>{}},
         '../../types':{SoundType:{WHITE_NOISE:'WHITE_NOISE'}},'../volumeCurve':curve
@@ -94,4 +94,8 @@ test('a valid background session is not interrupted just because the acknowledgm
     const env=playerFixture('android',true);
     try{env.gate.checked=false;env.gate.acknowledged=false;env.render();await Promise.resolve();env.render();assert.equal(env.pauses,0);assert.equal(env.output.isPlaying,true);env.gate.checked=true;env.gate.acknowledged=true;env.render();assert.equal(env.pauses,0);}
     finally{env.cleanup();}
+});
+
+for(const platform of ['android','web'])test(`${platform} cannot restart sound while personal data is being erased`,()=>{
+    const env=playerFixture(platform);try{env.gate.erasing=true;env.render();assert.equal(env.output.play('WHITE_NOISE'),false);assert.equal(env.starts.length,0);}finally{env.cleanup();}
 });

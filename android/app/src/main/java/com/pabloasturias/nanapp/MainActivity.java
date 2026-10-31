@@ -13,6 +13,8 @@ public class MainActivity extends BridgeActivity {
         
         androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+        // WebView text must follow Android accessibility settings as well as the app preference.
+        getBridge().getWebView().getSettings().setTextZoom(Math.max(1, Math.round(100 * getResources().getConfiguration().fontScale)));
         // Draw the app behind the system bars. SystemBars exposes their insets;
         // CSS keeps controls clear while the backgrounds cover the full screen.
         EdgeToEdge.enable(this);
