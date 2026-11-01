@@ -1,3 +1,5 @@
+import { personalWaterGoal } from '../../services/pediatricCare';
+import { GuideTip } from '../CareNotice';
 import { MAMA_KEYS,readMamaRecords } from '../../services/mamaRecords';
 import { NativeStorage } from '../../services/StorageService';
 import React, { useState, useEffect } from 'react';
@@ -46,9 +48,9 @@ export const MamaDashboard: React.FC = () => {
     const todayMl = logs
         .filter(l => new Date(l.timestamp).toDateString() === new Date().toDateString())
         .reduce((s, l) => s + l.amount, 0);
-    const goal = Number(NativeStorage.getItem('nanapp_mama_water_goal'))||2500;
-    const pct = Math.min(100, Math.round((todayMl / goal) * 100));
-    return <span>{todayMl} ml · {pct}% de tu objetivo</span>;
+    const goal = personalWaterGoal(NativeStorage.getItem('nanapp_mama_water_goal'));
+    const pct = Math.min(100, Math.round((todayMl / (goal??1)) * 100));
+    return <span>{todayMl} ml anotados{goal!==null?' · '+pct+'% de tu objetivo personal':''}</span>;
 };
 
 // ─── Full View ────────────────────────────────────────────────────────────────
@@ -69,8 +71,8 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     // ── Hydration ──────────────────────────────────────────────
     const todayHydration = hydrationLogs.filter(l => new Date(l.timestamp).toDateString() === new Date().toDateString());
     const todayMl = todayHydration.reduce((s, l) => s + l.amount, 0);
-    const [goal,setGoal]=useState(()=>Number(NativeStorage.getItem('nanapp_mama_water_goal'))||2500);
-    const pct = Math.min(100, (todayMl / goal) * 100);
+    const [goal,setGoal]=useState(()=>personalWaterGoal(NativeStorage.getItem('nanapp_mama_water_goal')));
+    const pct = Math.min(100, goal===null?0:(todayMl / goal) * 100);
 
     const addWater = (ml: number) => {
         setHydrationLogs(prev => [...prev, { timestamp: Date.now(), amount: ml }]);
@@ -139,7 +141,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
             <p className="px-5 pb-4 text-xs leading-relaxed text-slate-400">Un diario personal, sin evaluación de salud. El objetivo de agua es una preferencia personal, no una pauta médica. Si necesitas apoyo, puedes pedirlo en cualquier momento; no hace falta acumular varios días difíciles.</p>
 
-            {/* Content */}
+            <div className="px-4 pb-4"><GuideTip id="mental" title="Apoyo para ti: cuándo pedir ayuda"/></div>{/* Content */}
             <div className="flex-1 overflow-y-auto px-4 pb-8">
                 <AnimatePresence mode="wait">
 
@@ -164,17 +166,17 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                     <div className="absolute inset-0 flex flex-col items-center justify-center">
                                         <Droplets size={22} className="text-blue-400 mb-1" />
                                         <span className="text-2xl font-bold text-white">{todayMl}<span className="text-sm text-slate-400">ml</span></span>
-                                        <span className="text-[10px] text-slate-500">de {goal}ml</span>
+                                        <span className="text-[10px] text-slate-500">{goal===null?'Sin objetivo, a tu ritmo':'de '+goal+' ml · objetivo personal'}</span>
                                     </div>
                                 </div>
-                                {pct >= 100 && (
+                                {goal!==null && pct >= 100 && (
                                     <div className="mt-3 flex items-center gap-2 text-emerald-400 text-sm font-bold">
                                         <Check size={16} /> {t('mama_water_goal_completed')}
                                     </div>
                                 )}
                             </div>
 
-                            <label className="block text-sm text-slate-300 mb-5">Tu objetivo personal de agua (ml)<input aria-label="Objetivo personal de agua" type="number" min="1" value={goal} onChange={event=>{const next=Number(event.target.value);if(Number.isFinite(next)&&next>0){setGoal(next);NativeStorage.setItem('nanapp_mama_water_goal',String(next));}}} className="app-input mt-2"/></label>
+                            <label className="block text-sm text-slate-300 mb-5">Tu objetivo personal de agua (ml)<input aria-label="Objetivo personal de agua" type="number" min="1" value={goal??''} placeholder="Opcional" onChange={event=>{const next=personalWaterGoal(event.target.value);setGoal(next);if(next===null)NativeStorage.removeItem('nanapp_mama_water_goal');else NativeStorage.setItem('nanapp_mama_water_goal',String(next));}} className="app-input mt-2"/></label>
                             {/* Quick add buttons */}
                             <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-3">{t('add_btn')}</p>
                             <div className="grid grid-cols-4 gap-2 mb-6">

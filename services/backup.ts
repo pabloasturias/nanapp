@@ -9,6 +9,7 @@ import { readSoundSelection } from './soundPreferences';
 import { readListeningPreset } from './listeningPreset';
 import { readMamaRecords,MAMA_KEYS } from './mamaRecords';
 import { readReminders } from './reminders';
+import { readProductFavorites,PRODUCT_FAVORITES_KEY } from './productCatalog';
 
 export const isAppKey = (key: string) => /^(nanapp_|dw_)[a-zA-Z0-9_-]+$/.test(key) && !['nanapp_restore_journal','nanapp_safety_notice_version','nanapp_erase_pending','nanapp_backup_reminder'].includes(key);
 export interface Backup { format: 'nanapp'; version: 1; createdAt: number; entries: Record<string, string> }
@@ -36,12 +37,12 @@ export function validateBackup(value: unknown): Backup {
     for (const [key, value] of Object.entries(backup.entries)) {
         if (key.startsWith('dw_tool_data_')) {
             const records = parseLogs<any>(value);
-            const stringFields = ['id','title','content','reason','doctorName','location','medName','dose','word','pronunciation','notes','food','vaccineName','note','activity','startTime','icon','milestoneId','toothId','symptoms','orientation','type','side','quality','color','texture','unit','reaction','amount'];
-            const numberFields = ['endTime','durationMinutes','durationSeconds','weightKg','heightCm','headCm','amountMl','doseNumber'];
+            const stringFields = ['id','title','content','reason','doctorName','professional','location','medName','dose','treatmentId','presentation','concentration','doseUnit','instructions','heightMethod','word','pronunciation','notes','food','vaccineName','note','batch','center','activity','startTime','icon','milestoneId','toothId','symptoms','orientation','type','side','quality','color','texture','unit','reaction','amount'];
+            const numberFields = ['endTime','observedAt','durationMinutes','durationSeconds','weightKg','heightCm','headCm','amountMl','doseNumber'];
             for (const record of records) {
                 if (stringFields.some(field => record[field] !== undefined && typeof record[field] !== 'string' && !(field === 'amount' && typeof record.amount === 'number'))
                     || numberFields.some(field => record[field] !== undefined && (!Number.isFinite(record[field]) || record[field] < 0))
-                    || ['completed','pinned','manual'].some(field => record[field] !== undefined && typeof record[field] !== 'boolean')) throw new Error('La copia contiene registros con campos no válidos.');
+                    || ['completed','pinned','manual','timeKnown'].some(field => record[field] !== undefined && typeof record[field] !== 'boolean')) throw new Error('La copia contiene registros con campos no válidos.');
                 if (key === 'dw_tool_data_bottle' && (!Number.isFinite(record.amount) || record.amount <= 0 || !['ml','oz'].includes(record.unit))) throw new Error('La copia contiene una toma no válida.');
                 const required: Record<string,string[]> = {
                     pediatrician_notes: ['content'], meds: ['medName'], first_words: ['word'], solids: ['food','reaction'],
@@ -61,6 +62,7 @@ export function validateBackup(value: unknown): Backup {
         if (key === 'nanapp_sound_history') parseSoundHistory(value);
         if (key === 'nanapp_treatments' || key.startsWith('nanapp_treatments_')) parseTreatments(value);
         if(key==='nanapp_reminders')readReminders(value);
+        if(key===PRODUCT_FAVORITES_KEY)readProductFavorites(value);
         if (['nanapp_treatments', 'nanapp_reminders', 'nanapp_pediatrician_notes', 'dw_tools_active', 'nanapp_active_sounds', 'dw_fav_sounds', 'dw_fav_tools'].includes(key)
             && !Array.isArray(JSON.parse(value))) throw new Error('La copia contiene una lista no válida.');
     }

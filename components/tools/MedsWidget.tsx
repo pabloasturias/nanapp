@@ -1,297 +1,55 @@
-import { RecordDialog } from '../RecordDialog';
-import { sameRecord } from '../../services/toolLogs';
+import React,{useEffect,useState} from 'react';
+import { useBaby } from '../../services/BabyContext';
+import { useBabyToolData } from '../../services/hooks/useBabyToolData';
 import { useRecordActions } from '../../services/hooks/useRecordActions';
+import { useTreatments } from '../../services/hooks/useTreatments';
+import { possibleDuplicate,treatmentEntries,treatmentInactive,type Treatment } from '../../services/treatments';
 import { localInputDate,parseRecordDate } from '../../services/recordDates';
 import { NativeStorage } from '../../services/StorageService';
-import React, { useState, useMemo } from 'react';
-import { Pill, Check, Clock, History, Plus, Trash2, TrendingUp, Bell, BellOff, Edit2, X, Calculator, AlertTriangle } from 'lucide-react';
-import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
-import { MedsLog, GrowthLog } from './types';
-import { useBaby } from '../../services/BabyContext';
-import { LastDaysChart } from './visualizations/LastDaysChart';
-import { TimelineChart } from './visualizations/TimelineChart';
-import { useLanguage } from '../../services/LanguageContext';
-import { useTreatments } from '../../services/hooks/useTreatments';
-import { Treatment } from '../../services/treatments';
+import { sameRecord } from '../../services/toolLogs';
+import { RecordDialog } from '../RecordDialog';
+import { ProfileNeeded,ToolEmptyState } from './ToolEmptyState';
+import type { MedsLog } from './types';
 
-
-export const MedsDashboard: React.FC = () => {
-  const { t } = useLanguage();
-    const { logs } = useToolData<MedsLog>('meds');
-    const { activeBaby } = useBaby();
-    const { treatments } = useTreatments();
-
-    const { latest, nextDose } = useMemo(() => {
-        const babyLogs = !activeBaby ? logs : logs.filter(l => !l.babyId || l.babyId === activeBaby.id);
-        const l = babyLogs.length > 0 ? babyLogs[0] : null;
-
-
-        // Find next scheduled dose
-        
-        let next: { name: string; time: number } | null = null;
-        treatments.forEach(t => {
-            if (t.frequency && t.frequency.endsWith('h')) {
-                const hours = parseInt(t.frequency);
-                const last = babyLogs.find(log => log.medName === t.name);
-                if (last) {
-                    const due = last.timestamp + (hours * 3600000);
-                    if (!next || due < next.time) {
-                        next = { name: t.name, time: due };
-                    }
-                }
-            }
-        });
-
-        return { latest: l, nextDose: next };
-    }, [logs, activeBaby, treatments]);
-
-    return (
-        <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between">
-                <div className="text-[10px] text-slate-400">
-                    {latest ? 'Última anotación' : 'Sin registros'}
-                </div>
-                {nextDose && nextDose.time > Date.now() && (
-                    <div className="text-[9px] font-black text-blue-400 bg-blue-500/10 px-1.5 rounded flex items-center gap-1">
-                        <Clock size={8} /> {Math.ceil((nextDose.time - Date.now()) / 3600000)}h
-                    </div>
-                )}
-            </div>
-            {latest && (
-                <span className="text-[10px] opacity-70 truncate">
-                    {latest.medName}: {new Date(latest.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}
-                </span>
-            )}
-        </div>
-    );
-};
-
-
-
-const COLORS = [
-    'text-pink-400 bg-pink-500/10 border-pink-500/20',
-    'text-blue-400 bg-blue-500/10 border-blue-500/20',
-    'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-    'text-amber-400 bg-amber-500/10 border-amber-500/20',
-    'text-purple-400 bg-purple-500/10 border-purple-500/20',
-];
-
-export const MedsFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-    const { t } = useLanguage();
-    const {save,saving,error,setError,reset,logs,removeLog}=useRecordActions<MedsLog>('meds');
-    const [pendingTreatment,setPendingTreatment]=useState<Treatment|null>(null);
-    const [doseDate,setDoseDate]=useState(()=>localInputDate(Date.now(),true));
-    const { activeBaby } = useBaby();
-
-    // Treatments Configuration State
-    const { treatments, setTreatments } = useTreatments();
-    const [showConfig, setShowConfig] = useState(false);
-
-    // New Treatment Form
-    const [newName, setNewName] = useState('');
-    const [newDose, setNewDose] = useState('');
-
-
-    // Filter logs for active baby
-    const babyLogs = useMemo(() => {
-        if (!activeBaby) return logs;
-        return logs.filter(l => !l.babyId || l.babyId === activeBaby.id);
-    }, [logs, activeBaby]);
-
-    // Add Log
-    const handleTake=(treatment:Treatment)=>{reset();setPendingTreatment(treatment);setDoseDate(localInputDate(Date.now(),true));};
-    const confirmTake=async()=>{
-        if(!pendingTreatment)return;const timestamp=parseRecordDate(doseDate);
-        if(timestamp===null){setError('Elige una fecha y hora válidas, que no estén en el futuro.');return;}
-        if(await save({timestamp,medName:pendingTreatment.name,dose:pendingTreatment.dose,babyId:activeBaby?.id}))setPendingTreatment(null);
-    };
-
-    const [newFrequency, setNewFrequency] = useState('');
-    const handleAddTreatment = () => {
-        if (!newName.trim()) return;
-        const newTreatment: Treatment = {
-            id: Date.now().toString(),
-            name: newName.trim(),
-            dose: newDose.trim(),
-            frequency: newFrequency.trim(),
-            notify: false,
-            color: COLORS[treatments.length % COLORS.length]
-        };
-        setTreatments(current => [...current, newTreatment]);
-        setNewName('');
-        setNewDose('');setNewFrequency('');
-        setShowConfig(false);
-    };
-
-    const handleDeleteTreatment = (id: string) => {
-        setTreatments(prev => prev.filter(t => t.id !== id));
-    };
-
-    // Visualization Data
-    const timelineEvents = useMemo(() => {
-        return babyLogs.map(log => {
-            // Try to match color from treatment
-            const treatment = treatments.find(t => t.name === log.medName);
-            const colorClass = treatment ? treatment.color.split(' ')[1].replace('/10', '/50') : 'bg-slate-500';
-
-            return {
-                timestamp: log.timestamp,
-                type: 'event' as const,
-                label: log.medName,
-                color: colorClass
-            };
-        });
-    }, [babyLogs, treatments]);
-
-    return (
-        <div className="flex flex-col h-full bg-slate-900">
-
-            {/* Header / Config Toggle */}
-            <div className="p-4 flex justify-between items-center border-b border-white/5">
-                <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Tratamientos Activos</h2>
-                <button
-                    onClick={() => setShowConfig(!showConfig)}
-                    className={`p-2 rounded-full transition-colors ${showConfig ? 'bg-slate-700 text-white' : 'bg-slate-800 text-slate-500'}`}
-                >
-                    {showConfig ? <X size={18} /> : <Edit2 size={18} />}
-                </button>
-            </div>
-
-            {/* Config Panel */}
-            {showConfig && (
-                <div className="p-4 bg-slate-800/80 border-b border-white/5 animate-in slide-in-from-top-2 space-y-4">
-                    <div className="space-y-3">
-                        <input
-                            value={newName}
-                            onChange={e => setNewName(e.target.value)}
-                            placeholder="Nombre del tratamiento indicado"
-                            className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:border-blue-500 outline-none"
-                        />
-                        <div className="flex gap-2">
-                            <input
-                                value={newDose}
-                                onChange={e => setNewDose(e.target.value)}
-                                placeholder="Dosis indicada por tu profesional"
-                                className="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-3 text-white focus:border-blue-500 outline-none"
-                            />
-                            <select 
-                                value={newFrequency}
-                                onChange={e => setNewFrequency(e.target.value)}
-                                className="bg-slate-900 border border-slate-700 rounded-lg p-3 text-white outline-none"
-                            >
-                                <option value="">Sin horario</option>
-                                <option value="4h">Cada 4h</option>
-                                <option value="6h">Cada 6h</option>
-                                <option value="8h">Cada 8h</option>
-                                <option value="12h">Cada 12h</option>
-                                <option value="24h">Cada 24h</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <div className="flex items-center justify-between">
-                        <p className="text-xs text-slate-400">Registro manual, sin avisos automáticos.</p>
-                        <button
-                            onClick={handleAddTreatment}
-                            disabled={!newName}
-                            className="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold text-sm disabled:opacity-50 shadow-lg shadow-blue-900/40"
-                        >
-                            Añadir
-                        </button>
-                    </div>
-
-                    <p className="text-xs text-slate-400">Anota únicamente las indicaciones de tu profesional sanitario. Nanapp no calcula dosis ni recomienda tratamientos.</p>
-                </div>
-            )}
-
-            {/* Treatments List */}
-            <div className="p-4 grid grid-cols-1 gap-3 shrink-0">
-                {treatments.map(t => {
-                    const lastLog = babyLogs.find(l => l.medName === t.name); // Logs are usually sorted new to old? Check useToolData. Defaults to append.
-                    // Actually useToolData append adds to end. So last log is at end? 
-                    // Wait, useToolData 'logs' usually aren't sorted by default unless the tool does it. 
-                    // Let's assume we find the latest by sorting or finding.
-                    const lastTaken = babyLogs.filter(l => l.medName === t.name).sort((a, b) => b.timestamp - a.timestamp)[0];
-                    const isTakenToday = lastTaken && new Date(lastTaken.timestamp).toDateString() === new Date().toDateString();
-
-                    return (
-                        <div key={t.id} className={`flex items-center justify-between p-4 rounded-xl border ${t.color}`}>
-                            <div className="flex items-center gap-4">
-                                <div>
-                                    <h3 className="font-bold text-base">{t.name}</h3>
-                                    <p className="text-xs opacity-70 flex items-center gap-1">
-                                        {t.dose}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center gap-3">
-                                <button
-                                    aria-label={`Anotar toma de ${t.name}`} onClick={() => handleTake(t)}
-                                    className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
-                                >
-                                    <Plus size={20} />
-                                </button>
-                                <div className="text-right">
-                                    {isTakenToday ? (
-                                        <span className="text-[10px] font-bold opacity-60 flex items-center justify-end gap-1">
-                                            <Check size={10} /> Hoy
-                                        </span>
-                                    ) : (
-                                        <span className="text-[10px] font-bold opacity-70">Sin registro hoy</span>
-                                    )}
-                                    {lastTaken && (
-                                        <p className="text-[10px] opacity-50">
-                                            Hace {Math.floor((Date.now() - lastTaken.timestamp) / 3600000)}h
-                                        </p>
-                                    )}
-                                </div>
-
-                                {showConfig && (
-                                    <button
-                                        aria-label={`Retirar tratamiento ${t.name}`} onClick={() => handleDeleteTreatment(t.id)}
-                                        className="p-2 text-red-400 hover:bg-red-500/20 rounded-lg"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
-                {treatments.length === 0 && !showConfig && (
-                    <div className="text-center py-8 text-slate-500 text-sm">
-                        <p>No hay tratamientos configurados.</p>
-                        <button onClick={() => setShowConfig(true)} className="text-blue-400 underline mt-1">Configurar ahora</button>
-                    </div>
-                )}
-            </div>
-
-            {/* Visualization */}
-            <div className="flex-1 overflow-hidden flex flex-col pt-4 border-t border-white/5 bg-slate-900/50">
-                <h3 className="px-4 text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-2">
-                    <TrendingUp size={12} />
-                    {t('meds_evolution_48h')}
-                </h3>
-                <div className="flex-1 px-4 min-h-[100px]">
-                    <TimelineChart events={timelineEvents} />
-                </div>
-
-                {/* Raw History List */}
-                <div className="flex-1 overflow-y-auto px-4 pb-6 mt-4">
-                    <div className="space-y-2">
-                        {[...babyLogs].sort((a, b) => b.timestamp - a.timestamp).map((l, i) => (
-                            <div key={i} className="flex justify-between items-center text-xs text-slate-400 py-2 border-b border-white/5">
-                                <span>{l.medName}<span className="block text-slate-400 mt-1">{l.dose}</span></span>
-                                <span>{new Date(l.timestamp).toLocaleString()}</span>
-                                <button type="button" aria-label={`Retirar toma de ${l.medName}`} onClick={()=>removeLog(record=>sameRecord(record,l))} className="p-3 text-slate-400"><Trash2 size={16}/></button>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {pendingTreatment&&<RecordDialog title="Confirmar toma anotada" onClose={()=>!saving&&setPendingTreatment(null)} onSave={()=>void confirmTake()} saving={saving} saveLabel="Confirmar registro"><p className="text-lg text-orange-50">{pendingTreatment.name}</p><p className="text-sm text-slate-300">Dosis que tienes anotada: {pendingTreatment.dose||'sin especificar'}</p><label className="block text-sm text-slate-300">Cuándo se tomó<input aria-label="Fecha y hora de la toma de medicamento" type="datetime-local" max={localInputDate(Date.now(),true)} value={doseDate} onChange={event=>setDoseDate(event.target.value)} className="app-input mt-2"/></label><p className="text-xs text-slate-400">Este registro conserva la pauta que tú has escrito. No calcula ni modifica dosis.</p>{error&&<p role="alert" className="text-sm text-red-200">{error}</p>}</RecordDialog>}
-        </div>
-    );
+const detail=(value:{dose?:string;doseUnit?:string;presentation?:string;concentration?:string})=>[value.dose?(value.dose+' '+(value.doseUnit??'')).trim():'Dosis sin anotar',value.presentation,value.concentration].filter(Boolean).join(' · ');
+export const MedsDashboard:React.FC=()=>{const {logs}=useBabyToolData<MedsLog>('meds');return <span>{logs[0]?'Última anotación: '+logs[0].medName+' · '+new Date(logs[0].timestamp).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'Un diario de las indicaciones de tu profesional'}</span>;};
+const blankTreatment=():Treatment=>({id:crypto.randomUUID(),name:'',dose:'',notify:false,color:'text-blue-200 bg-blue-500/10 border-blue-400/20'});
+export const MedsFull:React.FC<{onClose:()=>void}>=()=>{
+ const {activeBaby}=useBaby(),records=useRecordActions<MedsLog>('meds');
+ const {treatments,setTreatments}=useTreatments();
+ const [form,setForm]=useState<Treatment|null>(null),[configError,setConfigError]=useState(''),[configSaving,setConfigSaving]=useState(false);
+ const [entry,setEntry]=useState<MedsLog|null>(null),[editing,setEditing]=useState<MedsLog|null>(null),[date,setDate]=useState(''),[duplicateAccepted,setDuplicateAccepted]=useState(false);
+ useEffect(()=>{setForm(null);setEntry(null);setEditing(null);setDuplicateAccepted(false);records.reset();},[activeBaby?.id]);
+ if(!activeBaby)return <ProfileNeeded/>;
+ const timestamp=parseRecordDate(date);
+ const duplicate=!!entry?.treatmentId&&timestamp!==null&&possibleDuplicate(records.logs,entry.treatmentId,timestamp,editing?.id);
+ const startEntry=(treatment:Treatment)=>{records.reset();setEditing(null);setEntry({timestamp:Date.now(),treatmentId:treatment.id,medName:treatment.name,dose:treatment.dose,presentation:treatment.presentation,concentration:treatment.concentration,doseUnit:treatment.doseUnit,instructions:treatment.instructions??treatment.frequency});setDate(localInputDate(Date.now(),true));setDuplicateAccepted(false);};
+ const saveEntry=async()=>{
+  if(!entry)return;
+  if(timestamp===null||timestamp<new Date(activeBaby.birthDate).setHours(0,0,0,0)){records.setError('Elige una fecha entre el nacimiento y ahora.');return;}
+  if(duplicate&&!duplicateAccepted){records.setError('Revisa la anotación que ya existe antes de guardar otra.');return;}
+  if(await records.save({...entry,timestamp},editing)){setEntry(null);setEditing(null);}
+ };
+ const saveConfig=async()=>{
+  if(!form||configSaving)return;
+  if(!form.name.trim()){setConfigError('Escribe el nombre del tratamiento indicado.');return;}
+  setConfigSaving(true);setConfigError('');
+  try{const next={...form,name:form.name.trim(),dose:form.dose.trim()};setTreatments(current=>current.some(t=>t.id===next.id)?current.map(t=>t.id===next.id?next:t):[...current,next]);await NativeStorage.flush();setForm(null);}catch{setConfigError('No se pudo confirmar el guardado. Puedes volver a intentarlo.');}finally{setConfigSaving(false);}
+ };
+ const pause=async(treatment:Treatment)=>{try{setTreatments(current=>current.map(t=>t.id===treatment.id?{...t,paused:!t.paused}:t));await NativeStorage.flush();setConfigError('');}catch{setConfigError('No se pudo confirmar el cambio. Revisa el estado antes de continuar.');}};
+ return <div className="h-full overflow-y-auto p-4 space-y-5">
+  <div className="rounded-3xl p-5 bg-blue-400/5 border border-blue-300/20"><h3 className="text-lg text-orange-50">Sus tratamientos, anotados con claridad</h3><p className="text-sm text-slate-300 leading-relaxed mt-3">Copia únicamente la pauta de su profesional. Nanapp no calcula dosis, no indica cuándo administrar otra toma ni compensa olvidos. Comprueba siempre el medicamento, su concentración y las unidades.</p><p className="text-xs text-slate-400 mt-2">Este diario es local y puede estar incompleto. Comprueba también lo administrado por otras personas.</p></div>
+  <button type="button" onClick={()=>{setConfigError('');setForm(blankTreatment());}} className="app-button-primary">Anotar un tratamiento</button>
+  {configError&&!form&&<p role="alert" className="text-sm text-red-200">{configError}</p>}
+  {!treatments.length&&<ToolEmptyState title="Sin tratamientos anotados" description="Aquí puedes conservar una pauta que ya os hayan indicado, sin recomendaciones automáticas."/>}
+  {treatments.map(treatment=>{const last=treatmentEntries(records.logs,treatment.id)[0],inactive=treatmentInactive(treatment,localInputDate());return <section key={treatment.id} className="p-4 rounded-2xl border border-white/10 bg-slate-900 space-y-3"><h4 className="text-lg text-orange-50 break-words">{treatment.name}</h4><p className="text-sm text-slate-300 break-words">{detail(treatment)}</p>{(treatment.instructions||treatment.frequency)&&<p className="text-sm text-slate-400 whitespace-pre-wrap">Pauta transcrita: {treatment.instructions||treatment.frequency}</p>}{treatment.endsOn&&<p className="text-xs text-slate-400">Fin anotado: {new Date(treatment.endsOn+'T12:00').toLocaleDateString('es-ES')}</p>}<p className="text-sm text-orange-100">{treatment.paused?'Pausado en el diario':inactive?'Fecha de fin superada':last?'Última anotación: '+new Date(last.timestamp).toLocaleString('es-ES'):'Sin tomas vinculadas a este tratamiento'}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={()=>startEntry(treatment)} className="app-button-primary text-xs disabled:opacity-40">{inactive?'Anotar toma anterior':'Anotar una toma'}</button><button type="button" aria-label={'Editar tratamiento '+treatment.name} onClick={()=>{setConfigError('');setForm({...treatment});}} className="app-button-secondary text-xs">Editar</button><button type="button" onClick={()=>void pause(treatment)} className="app-button-secondary text-xs">{treatment.paused?'Quitar pausa del diario':'Pausar en el diario'}</button></div><p className="text-xs text-slate-400">El estado del diario no modifica la pauta médica.</p></section>;})}
+  <section className="space-y-3"><h3 className="text-lg text-orange-50">Tomas anotadas</h3>{!records.logs.length?<p className="text-sm text-slate-400">Sin anotaciones para este perfil.</p>:records.logs.map(log=><article key={log.id??log.timestamp} className="p-4 rounded-2xl border border-white/10 bg-slate-900"><h4 className="text-sm text-orange-50 break-words">{log.medName}</h4><p className="text-sm text-slate-300 mt-1">{detail(log)}</p><p className="text-xs text-slate-400 mt-2">{new Date(log.timestamp).toLocaleString('es-ES')}{!log.treatmentId?' · Anotación anterior sin vincular a un tratamiento':''}</p><div className="flex gap-2 mt-3"><button type="button" onClick={()=>{records.reset();setEditing(log);setEntry({...log});setDate(localInputDate(log.timestamp,true));setDuplicateAccepted(false);}} className="app-button-secondary text-xs">Corregir anotación</button><button type="button" onClick={()=>records.removeLog(record=>sameRecord(record,log))} className="app-button-secondary text-xs">Retirar anotación</button></div></article>)}</section>
+  {form&&<RecordDialog title="Pauta indicada por su profesional" onClose={()=>!configSaving&&setForm(null)} onSave={()=>void saveConfig()} saving={configSaving} saveLabel="Guardar tratamiento">
+   <label className="block text-sm text-slate-300">Nombre<input aria-label="Nombre del tratamiento" value={form.name} maxLength={150} onChange={e=>setForm({...form,name:e.target.value})} className="app-input mt-2"/></label>
+   {([['presentation','Presentación, si la conoces'],['concentration','Concentración del envase, si la conoces'],['dose','Dosis tal como os la indicaron'],['doseUnit','Unidad indicada (mL, mg, gotas…), sin convertir'],['instructions','Pauta e instrucciones transcritas']] as const).map(([key,label])=><label key={key} className="block text-sm text-slate-300">{label}<input aria-label={label} value={form[key]??''} maxLength={1000} onChange={e=>setForm({...form,[key]:e.target.value})} className="app-input mt-2"/></label>)}
+   {form.frequency&&!form.instructions&&<p className="text-xs text-slate-400">Horario anterior conservado: {form.frequency}</p>}
+   <label className="block text-sm text-slate-300">Fecha de fin indicada, si existe<input type="date" aria-label="Fecha de fin del tratamiento" value={form.endsOn??''} onChange={e=>setForm({...form,endsOn:e.target.value})} className="app-input mt-2"/></label><p className="text-xs text-slate-400">No hace falta inventar datos que no conoces. Confirma cualquier duda con su profesional. Para líquidos, mL y mg representan cosas distintas.</p>{configError&&<p role="alert" className="text-sm text-red-200">{configError}</p>}
+  </RecordDialog>}
+  {entry&&<RecordDialog title={editing?'Corregir toma anotada':'Anotar una toma administrada'} onClose={()=>!records.saving&&setEntry(null)} onSave={()=>void saveEntry()} saving={records.saving} saveDisabled={duplicate&&!duplicateAccepted}><p className="text-orange-50">{entry.medName} · {detail(entry)}</p><p className="text-xs text-slate-400">Registra lo administrado. Este formulario no indica que debas dar una dosis.</p><label className="block text-sm text-slate-300">Fecha y hora<input aria-label="Fecha y hora de la toma" type="datetime-local" min={localInputDate(activeBaby.birthDate,true)} max={localInputDate(Date.now(),true)} value={date} onChange={e=>{setDate(e.target.value);setDuplicateAccepted(false);}} className="app-input mt-2"/></label><label className="block text-sm text-slate-300">Dosis que anotaste<input aria-label="Dosis de la toma anotada" value={entry.dose??''} maxLength={150} onChange={e=>setEntry({...entry,dose:e.target.value})} className="app-input mt-2"/></label>{([['doseUnit','Unidad de la toma anotada'],['presentation','Presentación de la toma anotada'],['concentration','Concentración de la toma anotada']] as const).map(([field,label])=><label key={field} className="block text-sm text-slate-300">{label}<input aria-label={label} value={entry[field]??''} maxLength={200} onChange={e=>setEntry({...entry,[field]:e.target.value})} className="app-input mt-2"/></label>)}{duplicate&&<label className="flex items-start gap-3 p-3 border border-amber-200/30 rounded-xl text-sm text-amber-100"><input type="checkbox" checked={duplicateAccepted} onChange={e=>setDuplicateAccepted(e.target.checked)} className="mt-1"/>Ya hay una anotación de este tratamiento con una hora muy próxima. He revisado que quiero conservar otra anotación.</label>}{records.error&&<p role="alert" className="text-sm text-red-200">{records.error}</p>}</RecordDialog>}
+ </div>;
 };

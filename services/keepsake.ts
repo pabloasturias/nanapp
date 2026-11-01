@@ -31,7 +31,7 @@ export function keepsakeSvg(options: KeepsakeOptions): string {
         if (measurements.length) {
             const age = (timestamp: number) => (timestamp - baby.birthDate) / 86400000 / 30.4375;
             const maxAge = Math.max(3, Math.ceil(Math.max(...measurements.map(log => age(log.timestamp)))));
-            const references = baby.gender === 'unknown' || maxAge > 60 ? [] : WHO_WEIGHT[baby.gender === 'girl' ? 'girls' : 'boys'].filter(row => row[0] <= maxAge);
+            const references = baby.gender === 'unknown' || baby.bornPreterm === true || maxAge > 60 ? [] : WHO_WEIGHT[baby.gender === 'girl' ? 'girls' : 'boys'].filter(row => row[0] <= maxAge);
             const minWeight = Math.max(0, Math.min(...measurements.map(log=>log.weightKg!), ...(references.length ? references.map(row=>row[1]) : [])) - 0.4);
             const maxWeight = Math.max(...measurements.map(log=>log.weightKg!), ...(references.length ? references.map(row=>row[5]) : [])) + 0.4;
             const x = (months: number) => 154 + months / maxAge * 736;

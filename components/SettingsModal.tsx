@@ -46,7 +46,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
 
     const { t, language, setLanguage } = useLanguage();
-    const { babies, activeBabyId, addBaby, removeBaby, setActiveBabyId } = useBaby();
+    const { babies, activeBabyId, addBaby, updateBaby, removeBaby, setActiveBabyId } = useBaby();
+    const [editingBaby,setEditingBaby]=React.useState<BabyProfile|null>(null);
 
     const [showAddBaby, setShowAddBaby] = React.useState(false);
     const formatDate = (ts: number) => {
@@ -118,6 +119,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                             <span>{baby.gender === 'unknown' ? 'Sin referencia de curvas' : baby.gender === 'boy' ? t('settings_baby_boy') : t('settings_baby_girl')}</span>
                                         </div>
                                     </div>
+                                    <button type="button" aria-label={`Editar perfil de ${baby.name}`} className="p-2 text-xs text-orange-100" onClick={()=>setEditingBaby(baby)}>Editar</button>
                                     <button
                                         onClick={() => {
                                             if (window.confirm(`¿Quitar el perfil de ${baby.name}? Sus registros se conservarán, pero dejarán de aparecer asociados a un perfil disponible.`)) removeBaby(baby.id);
@@ -130,6 +132,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 </div>
                             ))}
 
+                            {editingBaby&&<div className="p-3 rounded-2xl border border-orange-100/20"><BabyProfileForm key={editingBaby.id} initial={editingBaby} onSave={baby=>{updateBaby(editingBaby.id,baby);setEditingBaby(null);}} onCancel={()=>setEditingBaby(null)}/></div>}
                             {/* Add Form or Button */}
                             {!showAddBaby ? (
                                 <button

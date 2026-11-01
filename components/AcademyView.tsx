@@ -6,6 +6,10 @@ import {
     Heart, Footprints
 } from 'lucide-react';
 import { EndocrineDashboard, EndocrineFull } from './tools/EndocrineWidget';
+import { CareGuide } from './guides/CareGuide';
+import { EXTRA_GUIDE_TITLES } from '../services/additionalCareGuides';
+import { useBaby } from '../services/BabyContext';
+import { ageMonthsAt } from '../services/pediatricCare';
 import { ToolId } from './tools/types';
 import { PlaybackShortcut } from '../services/PlaybackContext';
 import { SleepGuide } from './guides/SleepGuide';
@@ -19,13 +23,16 @@ import { PostpartumGuide } from './guides/PostpartumGuide';
 import { WalkingGuide } from './guides/WalkingGuide';
 
 const GUIDE_TITLES:Record<string,string>={
-    endocrine_info:'tool_endocrine_info',sleep:'guide_sleep_title',mental:'guide_mental_title',
+    ...EXTRA_GUIDE_TITLES,endocrine_info:'tool_endocrine_info',sleep:'guide_sleep_title',mental:'guide_mental_title',
     safety:'guide_safety_title',babywear:'guide_babywear_title',blw:'guide_blw_title',
     signing:'guide_signing_title',development:'guide_dev_title',postpartum:'guide_post_title',walking:'guide_walk_title'
 };
 
 export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSettings }) => {
     const { t } = useLanguage();
+    const {activeBaby}=useBaby();
+    const age=activeBaby?ageMonthsAt(activeBaby.birthDate,Date.now()):null;
+    const recommended=age===null||activeBaby?.bornPreterm?[]:age<6?['fever','formula','milk_storage']:age<12?['blw','oral','fever']:['development','walking','oral'];
     const [selectedGuideId,setSelectedGuideId]=useState<string|null>(()=>Object.hasOwn(GUIDE_TITLES,window.history.state?.guideId)?window.history.state.guideId:null);
 
     const handleOpenGuide = (id: string) => {
@@ -58,6 +65,7 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
     }, []);
 
     const renderGuideContent = (id: string) => {
+        if(Object.hasOwn(EXTRA_GUIDE_TITLES,id))return <CareGuide id={id} onClose={handleCloseGuide}/>;
         switch (id) {
             case 'endocrine_info': return <EndocrineFull onClose={handleCloseGuide} />;
             case 'sleep': return <SleepGuide onClose={handleCloseGuide} />;
@@ -89,7 +97,7 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
                             <ChevronRight className="rotate-180" size={24} />
                         </button>
                         <h2 className="text-lg font-bold text-white flex-1 text-center pr-8">
-                            {t(GUIDE_TITLES[selectedGuideId])}
+                            {EXTRA_GUIDE_TITLES[selectedGuideId]??t(GUIDE_TITLES[selectedGuideId])}
                         </h2>
                         <PlaybackShortcut/>
                     </div>
@@ -141,6 +149,7 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
                     </div>
                 </div>
 
+                <section className="space-y-3"><h3 className="text-sm text-orange-100">Guías prácticas, también sin conexión</h3><p className="text-xs text-slate-400">Qué observar, qué evitar y cuándo pedir ayuda. Todas las guías están disponibles, sea cual sea su etapa.</p>{recommended.length>0&&<div className="rounded-2xl p-4 bg-orange-100/5 border border-orange-100/15"><p className="text-xs text-slate-300 mb-3">Puede acompañaros ahora · orientación por edad cronológica</p><div className="flex flex-wrap gap-2">{recommended.map(id=><button type="button" key={id} onClick={()=>handleOpenGuide(id)} className="app-button-secondary text-xs">{EXTRA_GUIDE_TITLES[id]??t(GUIDE_TITLES[id])}</button>)}</div></div>}{Object.entries(EXTRA_GUIDE_TITLES).map(([id,title])=><button type="button" key={id} onClick={()=>handleOpenGuide(id)} className="w-full text-left p-4 rounded-2xl bg-slate-900 border border-white/10 flex items-center gap-3"><BookOpen size={20} className="text-orange-100"/><span className="flex-1 text-sm text-orange-50">{title}</span><ChevronRight size={17}/></button>)}</section>
                 {/* Standard Guides */}
                 <div className="space-y-3">
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1">{t('academy_parents_library')}</h3>

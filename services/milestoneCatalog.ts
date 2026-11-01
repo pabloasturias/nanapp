@@ -1,3 +1,4 @@
+export const FAMILY_MEMORY_IDS=['earrings','first_trip','favorite_toy'];
 import type { MilestoneLog } from '../components/tools/types';
 
 export const MILESTONE_OPTIONS = [

@@ -7,6 +7,7 @@ import { GrowthLog } from './types';
 import { GrowthChart } from './visualizations/GrowthChart';
 import { sameRecord } from '../../services/toolLogs';
 import { localInputDate } from '../../services/recordDates';
+import { growthCautions } from '../../services/pediatricCare';
 import { parseGrowthEntry } from '../../services/growthEntry';
 import { BabyProfileForm } from '../BabyProfileForm';
 import { RecordDialog } from '../RecordDialog';
@@ -78,7 +79,10 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
     const [formWeight, setFormWeight] = useState('');
     const [formHeight, setFormHeight] = useState('');
     const [formHead, setFormHead] = useState('');
+    const [heightMethod,setHeightMethod]=useState<GrowthLog['heightMethod']>('unknown');
+    const [cautions,setCautions]=useState<string[]>([]),[confirmed,setConfirmed]=useState(false);
     const [formBabyId, setFormBabyId] = useState<string>(activeBaby?.id || '');
+    useEffect(()=>{setCautions([]);setConfirmed(false);},[formWeight,formHeight,formHead,formDate,formBabyId]);
     const [saving,setSaving]=useState(false);
     const [saved,setSaved]=useState('');
     const pendingId=React.useRef<string|null>(null);
@@ -86,7 +90,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
     const closeForm=()=>{if(!saving){if(window.history.state?.form==='growth')window.history.back();else setShowAdd(false);}};
     const openForm=()=>{window.history.pushState({...window.history.state,form:'growth'},'');setShowAdd(true);};
     useEffect(()=>{const pop=(event:PopStateEvent)=>setShowAdd(event.state?.form==='growth');window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop);},[]);
-    useEffect(()=>{if(showAdd&&!editing&&formBabyId)NativeStorage.setItem(draftKey(formBabyId),JSON.stringify({id:pendingId.current,date:formDate,weight:formWeight,height:formHeight,head:formHead}));},[showAdd,editing,formBabyId,formDate,formWeight,formHeight,formHead]);
+    useEffect(()=>{if(showAdd&&!editing&&formBabyId)NativeStorage.setItem(draftKey(formBabyId),JSON.stringify({id:pendingId.current,date:formDate,weight:formWeight,height:formHeight,head:formHead,heightMethod}));},[showAdd,editing,formBabyId,formDate,formWeight,formHeight,formHead,heightMethod]);
 
     // Sync view with active (but allow independent viewing if we wanted)
     useEffect(() => {
@@ -107,7 +111,10 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
         if(!baby)return;
         setSaving(true);setError('');
         try {
-            const entry=parseGrowthEntry(formDate,formWeight,formHeight,formHead,baby.birthDate);
+            const entry={...parseGrowthEntry(formDate,formWeight,formHeight,formHead,baby.birthDate),heightMethod};
+            const previous=logs.filter(log=>log.babyId===baby.id&&log.timestamp<entry.timestamp).sort((a,b)=>b.timestamp-a.timestamp)[0];
+            const warnings=growthCautions(entry,previous);
+            if(warnings.length&&!confirmed){setCautions(warnings);setError('Revisa las unidades y confirma las medidas si son correctas.');setSaving(false);return;}
             const id=editing?.id??pendingId.current??crypto.randomUUID();pendingId.current=id;
             const existing=editing??parseLogs<GrowthLog>(NativeStorage.getItem('dw_tool_data_growth')).find(log=>log.id===id);
             if(existing)updateLog(log=>sameRecord(log,existing),entry);else addLog({...entry,id,babyId:baby.id});
@@ -176,9 +183,9 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                     <button
                         onClick={() => {
                             setFormBabyId(currentBaby.id);
-                            setFormDate(localInputDate());setFormWeight('');setFormHeight('');setFormHead('');setEditing(null);setError('');
+                            setFormDate(localInputDate());setFormWeight('');setFormHeight('');setFormHead('');setHeightMethod('unknown');setCautions([]);setConfirmed(false);setEditing(null);setError('');
                             pendingId.current=crypto.randomUUID();
-                            try {const draft=JSON.parse(NativeStorage.getItem(draftKey(currentBaby.id))??'null');if(draft&&typeof draft.date==='string'&&['weight','height','head'].every(key=>typeof draft[key]==='string')){setFormDate(draft.date);setFormWeight(draft.weight);setFormHeight(draft.height);setFormHead(draft.head);pendingId.current=typeof draft.id==='string'?draft.id:pendingId.current;}}catch{}
+                            try {const draft=JSON.parse(NativeStorage.getItem(draftKey(currentBaby.id))??'null');if(draft&&typeof draft.date==='string'&&['weight','height','head'].every(key=>typeof draft[key]==='string')){setFormDate(draft.date);setFormWeight(draft.weight);setFormHeight(draft.height);setFormHead(draft.head);setHeightMethod(['standing','recumbent'].includes(draft.heightMethod)?draft.heightMethod:'unknown');pendingId.current=typeof draft.id==='string'?draft.id:pendingId.current;}}catch{}
                             openForm();
                         }}
                         aria-label="Añadir medidas"
@@ -203,7 +210,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                             <label className="block text-xs text-emerald-300">Peso (kg)
                                 <input aria-label="Peso en kilogramos" type="text" inputMode="decimal" placeholder="0.0" value={formWeight} onChange={e=>setFormWeight(e.target.value)} className="app-input mt-2 text-center"/>
                             </label>
-                            <label className="block text-xs text-teal-300">Longitud (cm)
+                            <label className="block text-xs text-teal-300">Longitud/talla (cm)
                                 <input aria-label="Longitud en centímetros" type="text" inputMode="decimal" placeholder="0" value={formHeight} onChange={e=>setFormHeight(e.target.value)} className="app-input mt-2 text-center"/>
                             </label>
                             <label className="block text-xs text-cyan-300">Cabeza (cm)
@@ -211,7 +218,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                             </label>
                         </div>
 
-                            {error&&<p role="alert" className="text-sm text-red-200">{error}</p>}
+                            <label className="block text-sm text-slate-300">Cómo se midió la longitud o talla<select aria-label="Método de longitud o talla" value={heightMethod??'unknown'} onChange={e=>setHeightMethod(e.target.value as GrowthLog['heightMethod'])} className="app-input mt-2"><option value="unknown">Sin indicar</option><option value="recumbent">Longitud tumbado</option><option value="standing">Talla de pie</option></select></label>{cautions.length>0&&<div className="p-3 rounded-xl border border-amber-200/30 text-sm text-amber-100">{cautions.map(text=><p key={text} className="mb-2">{text}</p>)}<label className="flex gap-3"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>He comprobado que las unidades y los datos son correctos.</label><p className="text-xs mt-2">Es una comprobación de transcripción, no una valoración de salud.</p></div>}{error&&<p role="alert" className="text-sm text-red-200">{error}</p>}
                     </RecordDialog>
                 )}
                 {saved&&<p role="status" className="text-sm text-orange-100">{saved}</p>}
@@ -240,6 +247,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                     logs={filteredLogs}
                                     birthDate={currentBaby.birthDate}
                                     gender={currentBaby.gender}
+                                    bornPreterm={currentBaby.bornPreterm}
                                     type={chartType as any}
                                 />
                             </div>
@@ -317,7 +325,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
 
                                     <button type="button" aria-label="Editar medidas" className="p-2 text-indigo-300 text-xs" onClick={()=>{
                                         setEditing(log);setFormBabyId(log.babyId ?? currentBaby.id);setFormDate(localInputDate(log.timestamp));
-                                        setFormWeight(log.weightKg===undefined?'':String(log.weightKg));setFormHeight(log.heightCm===undefined?'':String(log.heightCm));setFormHead(log.headCm===undefined?'':String(log.headCm));setError('');openForm();
+                                        setFormWeight(log.weightKg===undefined?'':String(log.weightKg));setFormHeight(log.heightCm===undefined?'':String(log.heightCm));setFormHead(log.headCm===undefined?'':String(log.headCm));setHeightMethod(log.heightMethod??'unknown');setCautions([]);setConfirmed(false);setError('');openForm();
                                     }}>Editar</button>
                                     <button aria-label="Retirar medidas"
                                         onClick={() => {

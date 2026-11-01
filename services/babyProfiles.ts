@@ -3,6 +3,8 @@ export interface BabyProfile {
     name: string;
     birthDate: number;
     gender: 'boy' | 'girl' | 'unknown';
+    bornPreterm?: boolean;
+    gestationalWeeks?: number;
     themeColor?: string;
     caregiverName?: string;
     caregiverRole?: 'mama' | 'papa' | 'otro';
@@ -14,6 +16,8 @@ export function readFamily(savedBabies: string | null, savedActiveId: string | n
     if (!Array.isArray(babies) || babies.some(baby =>
         !baby || typeof baby.id !== 'string' || !baby.id || typeof baby.name !== 'string' ||
         !Number.isFinite(baby.birthDate) || !['boy', 'girl', 'unknown'].includes(baby.gender)
+        || (baby.bornPreterm !== undefined && typeof baby.bornPreterm !== 'boolean')
+        || (baby.gestationalWeeks !== undefined && (!Number.isInteger(baby.gestationalWeeks) || baby.gestationalWeeks < 20 || baby.gestationalWeeks > 36 || baby.bornPreterm !== true))
     ) || new Set(babies.map(baby => baby.id)).size !== babies.length) {
         throw new Error('Invalid saved baby profiles');
     }

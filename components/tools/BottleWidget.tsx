@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { CareNotice,GuideTip } from '../CareNotice';
+import { bottleCare } from '../../services/pediatricCare';
 import { useToolData } from '../../services/hooks/useToolData';
 import { BottleLog } from './types';
 import { useBaby } from '../../services/BabyContext';
@@ -103,7 +105,7 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     <input id="bottle-date" type="datetime-local" value={date} max={localInputDate(Date.now(),true)} onChange={event=>setDate(event.target.value)} className={fieldClass}/>
                 </label>
                 <p className="text-xs text-slate-400">La cantidad corresponde a lo que ha tomado. Puedes registrar una toma anterior.</p>
-                {error && <p id="bottle-error" role="alert" className="text-sm text-red-300">{error}</p>}
+                <CareNotice message={bottleCare(type,activeBaby?.birthDate,parseRecordDate(date)??NaN)}/><GuideTip id="formula" title="Preparar un biberón con seguridad"/>{error && <p id="bottle-error" role="alert" className="text-sm text-red-300">{error}</p>}
             </fieldset></form> : <>
                 {saved && <p role="status" className="text-sm text-emerald-200">Toma guardada.</p>}
                 <section className="p-4 bg-slate-900 rounded-2xl space-y-3">

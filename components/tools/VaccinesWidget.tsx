@@ -13,7 +13,7 @@ const COMMON_VACCINES = ['Hexavalente','Neumococo','Rotavirus','Meningococo B','
 
 export const VaccinesDashboard:React.FC=()=>{
     const {logs}=useToolData<VaccineLog>('vaccines');
-    return <span>{logs.length?`${logs.length} vacunas anotadas`:'Su cartilla, con las fechas que anotes'}</span>;
+    return <span>{logs.length?`${logs.length} administraciones anotadas`:'Su cartilla, con las fechas que anotes'}</span>;
 };
 
 export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
@@ -24,6 +24,7 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
 
     const [viewBabyId, setViewBabyId] = useState<string | null>(activeBaby?.id || null);
     const [vaccineName, setVaccineName] = useState('');
+    const [doseNumber,setDoseNumber]=useState(''),[batch,setBatch]=useState(''),[center,setCenter]=useState('');
     const [reactionNote, setReactionNote] = useState('');
     const [date, setDate] = useState(() => {
         const now = new Date();
@@ -48,16 +49,17 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
 
         const timestamp=parseRecordDate(date);
         if(timestamp===null||timestamp<currentBaby.birthDate){setSaveError('Elige una fecha entre su nacimiento y ahora.');return;}
+        if(doseNumber&&(!Number.isInteger(Number(doseNumber))||Number(doseNumber)<1)){setSaveError('El número de dosis debe ser entero y positivo, o puedes dejarlo sin indicar.');return;}
         setSaveError('');
         if(!await save({
             timestamp,
-            vaccineName: vaccineName.trim(),
+            vaccineName: vaccineName.trim(),doseNumber:doseNumber?Number(doseNumber):undefined,batch:batch.trim(),center:center.trim(),
             note: reactionNote.trim() || undefined,
             babyId: currentBaby.id
         },editing))return;
         setEditing(null);
 
-        setVaccineName('');
+        setVaccineName('');setDoseNumber('');setBatch('');setCenter('');
         setReactionNote('');
         // Reset date to now? Or keep? Reset is safer to avoid accidental duplicates
         const now = new Date();
@@ -67,7 +69,6 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         if (navigator.vibrate) navigator.vibrate(50);
     };
 
-    const isDone = (name: string) => babyLogs.some(l => l.vaccineName === name);
     const sortedLogs = [...babyLogs].sort((a, b) => b.timestamp - a.timestamp);
 
     if(!currentBaby)return <ProfileNeeded/>;
@@ -135,7 +136,7 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                                 className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-purple-500 outline-none transition-colors"
                             />
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-3"><label className="block text-sm text-slate-300">Número de dosis según cartilla, si consta<input aria-label="Número de dosis" type="number" min="1" step="1" value={doseNumber} onChange={e=>setDoseNumber(e.target.value)} className="app-input mt-2"/></label><label className="block text-sm text-slate-300">Lote, si consta<input aria-label="Lote de vacuna" maxLength={150} value={batch} onChange={e=>setBatch(e.target.value)} className="app-input mt-2"/></label><label className="block text-sm text-slate-300">Centro, si quieres anotarlo<input aria-label="Centro de vacunación" maxLength={200} value={center} onChange={e=>setCenter(e.target.value)} className="app-input mt-2"/></label></div><div className="space-y-2">
                             <label className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1">{t('tool_vaccine_reactions')}</label>
                             <textarea
                                 value={reactionNote}
@@ -160,9 +161,6 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1">Nombres para completar el registro</h3>
                     <div className="grid grid-cols-1 gap-2">
                         {COMMON_VACCINES.map((v) => {
-                            const done = isDone(v.label);
-                            if (done) return null; // Hide if done? Or show as checked? Hiding keeps list clean. User wants to register.
-                            // Let's hide completed to reduce clutter, or show at bottom. Hiding is fine for SUGGESTIONS.
 
                             return (
                                 <button
@@ -199,7 +197,7 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                                             <p className="text-xs text-slate-500">
                                                 {new Date(log.timestamp).toLocaleDateString()}
                                             </p>
-                                            {log.note && (
+                                            {(log.doseNumber||log.batch||log.center)&&<p className="text-xs text-slate-400 mt-2">{[log.doseNumber?'Dosis '+log.doseNumber:undefined,log.batch?'Lote '+log.batch:undefined,log.center].filter(Boolean).join(' · ')}</p>}{log.note && (
                                                 <div className="mt-2 p-2 bg-slate-950/50 rounded-lg border border-white/5">
                                                     <p className="text-[10px] text-slate-400">
                                                         <span className="font-bold text-rose-400 uppercase tracking-tighter mr-1">{t('tool_vaccine_reaction_label')}</span>
@@ -209,7 +207,7 @@ export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                                             )}
                                         </div>
                                     </div>
-                                    <button type="button" aria-label={`Editar vacuna ${log.vaccineName}`} onClick={e=>{e.currentTarget.closest('.overflow-y-auto')?.scrollTo({top:0,behavior:'smooth'});setEditing(log);setVaccineName(log.vaccineName);setReactionNote(log.note??'');setDate(localInputDate(log.timestamp,true));}} className="p-3 text-orange-100 text-xs">Editar</button>
+                                    <button type="button" aria-label={`Editar vacuna ${log.vaccineName}`} onClick={e=>{e.currentTarget.closest('.overflow-y-auto')?.scrollTo({top:0,behavior:'smooth'});setEditing(log);setVaccineName(log.vaccineName);setDoseNumber(log.doseNumber?.toString()??'');setBatch(log.batch??'');setCenter(log.center??'');setReactionNote(log.note??'');setDate(localInputDate(log.timestamp,true));}} className="p-3 text-orange-100 text-xs">Editar</button>
                                     <button
                                         aria-label={`Retirar vacuna ${log.vaccineName}`} onClick={() => {
                                             removeLog(record=>sameRecord(record,log));

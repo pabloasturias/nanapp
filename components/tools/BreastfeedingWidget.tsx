@@ -113,7 +113,7 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
 
     return (
         <div className="flex flex-col h-full bg-slate-950 overflow-y-auto">
-            {error&&<p role="alert" className="p-4 text-sm text-red-200">{error}</p>}
+            <div className="p-4 rounded-2xl border border-white/10 mx-4 text-sm text-slate-300">Los minutos anotados no miden la leche que recibe. Si hay dolor o dudas sobre las tomas, pide ayuda a su equipo de salud.</div>{error&&<p role="alert" className="p-4 text-sm text-red-200">{error}</p>}
             {isActive&&<p className="px-4 pt-3 text-xs text-slate-400">El cronómetro se conserva si sales de esta herramienta.</p>}
             {!isActive&&!isManualEntry&&<p className="p-5 text-center text-sm text-slate-300">{latestLog?`Última toma anotada: ${latestLog.side==='L'?'izquierda':'derecha'}. Elige el lado que quieras registrar.`:'Elige el lado para iniciar el cronómetro o anotar una toma anterior.'}</p>}
 

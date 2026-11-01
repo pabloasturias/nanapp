@@ -67,6 +67,11 @@ export interface DiaperLog extends StoredLog {
 }
 
 export interface MedsLog extends StoredLog {
+    treatmentId?: string;
+    presentation?: string;
+    concentration?: string;
+    doseUnit?: string;
+    instructions?: string;
     timestamp: number;
     medName: string; // 'Vitamin D' | 'Apiretal' etc
     dose?: string;
@@ -83,6 +88,7 @@ export interface SleepLog extends StoredLog {
 }
 
 export interface GrowthLog extends StoredLog {
+    heightMethod?: 'recumbent' | 'standing' | 'unknown';
     timestamp: number;
     weightKg?: number;
     heightCm?: number;
@@ -101,6 +107,8 @@ export interface PumpingLog extends StoredLog {
 }
 
 export interface SolidsLog extends StoredLog {
+    observedAt?: number;
+    timeKnown?: boolean;
     timestamp: number;
     food: string;
     reaction: 'love' | 'ok' | 'hate' | 'allergy';
@@ -112,6 +120,8 @@ export interface SolidsLog extends StoredLog {
 // --- Batch 4: Lists & Memories ---
 
 export interface VaccineLog extends StoredLog {
+    batch?:string;
+    center?:string;
     timestamp: number; // Date administered
     vaccineName: string;
     note?: string;
@@ -135,6 +145,7 @@ export interface TeethingLog extends StoredLog {
 }
 
 export interface NoteLog extends StoredLog {
+    professional?: string;
     pinned?: boolean;
     timestamp: number;
     title?: string;

@@ -1,467 +1,67 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { BookOpen, ChevronRight, X, ExternalLink, Check, Moon, Droplets, Plane, Sparkles, ShoppingCart, User, Heart, Gift, Gamepad2, ChevronLeft, Star } from 'lucide-react'; // Added ChevronLeft, Star
-import { useLanguage } from '../services/LanguageContext';
-import { Product } from '../types';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import { createPortal } from 'react-dom';
+import { Search,Heart,ArrowLeft,ExternalLink,Gift,Backpack,Blocks,HandHeart } from 'lucide-react';
+import type { Product } from '../types';
+import { NativeStorage } from '../services/StorageService';
+import { AFFILIATE_DISCLOSURE,PRODUCT_CATEGORIES,PRODUCT_FAVORITES_KEY,filterProducts,productChecklist,productIntent,productLink,readProductFavorites } from '../services/productCatalog';
+import { ProductCard } from './ProductCard';
+import { CatalogArtwork } from './products/CatalogArtwork';
 
-// Helper to get icon by category
-const getCategoryIcon = (category: string) => {
-    switch (category.toLowerCase()) {
-        case 'sleep': return <Moon size={24} strokeWidth={1.5} />;
-        case 'environment': return <Droplets size={24} strokeWidth={1.5} />;
-        case 'travel': return <Plane size={24} strokeWidth={1.5} />;
-        case 'hygiene': return <Sparkles size={24} strokeWidth={1.5} />;
-        case 'mom': return <User size={24} strokeWidth={1.5} />;
-        case 'health': return <Heart size={24} strokeWidth={1.5} />;
-        case 'toys': return <Gamepad2 size={24} strokeWidth={1.5} />;
-        default: return <BookOpen size={24} strokeWidth={1.5} />;
-    }
+const COLLECTIONS=[{category:'travel',title:'Fuera de casa',subtitle:'Paseos y desplazamientos',Icon:Backpack},{category:'toys',title:'Jugar juntos',subtitle:'Explorar a vuestro ritmo',Icon:Blocks},{category:'mom',title:'Un ratito para ti',subtitle:'También necesitas cuidados',Icon:HandHeart}];
+const readSaved=()=>{try{return {ids:readProductFavorites(NativeStorage.getItem(PRODUCT_FAVORITES_KEY)),error:''};}catch{return {ids:[] as number[],error:'No se han podido leer los productos guardados. Los datos anteriores se conservan.'};}};
+
+const ProductDetail:React.FC<{product:Product;saved:boolean;disabled:boolean;onSave:()=>void;onClose:()=>void}>=({product,saved,disabled,onSave,onClose})=>{
+ const container=useRef<HTMLDivElement>(null),link=productLink(product);
+ useEffect(()=>{
+  const before=document.activeElement as HTMLElement|null;container.current?.querySelector<HTMLElement>('button')?.focus();
+  const key=(event:KeyboardEvent)=>{
+   if(event.key==='Escape'){event.preventDefault();onClose();}
+   if(event.key==='Tab'){const nodes=Array.from(container.current?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],summary')??[]).filter(node=>node.getClientRects().length>0);const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
+  };window.addEventListener('keydown',key);return()=>{window.removeEventListener('keydown',key);if(before?.isConnected)before.focus();};
+ },[]);
+ return createPortal(<div ref={container} role="dialog" aria-modal="true" aria-label={'Detalles de '+product.name} className="safe-screen safe-sides readable-surface fixed inset-0 z-[110] bg-slate-950 flex flex-col">
+  <header className="safe-header shrink-0 flex items-center gap-3 p-3 border-b border-white/10 bg-slate-900"><button type="button" aria-label="Volver a Descubrir" onClick={onClose} className="w-11 h-11 rounded-xl grid place-items-center text-slate-200"><ArrowLeft size={22}/></button><span className="flex-1 text-sm text-slate-300">Una idea para comparar</span><button type="button" disabled={disabled} aria-label={saved?'Quitar producto de guardados':'Guardar este producto'} aria-pressed={saved} onClick={onSave} className="w-11 h-11 grid place-items-center text-orange-100"><Heart size={20} fill={saved?'currentColor':'none'}/></button></header>
+  <div className="flex-1 min-h-0 overflow-y-auto"><div className="max-w-xl mx-auto"><CatalogArtwork category={product.category} hero/><div className="p-5 space-y-5"><p className="uppercase tracking-[.15em] text-xs text-orange-100/70">{PRODUCT_CATEGORIES[product.category]}</p><h2 className="text-2xl leading-tight text-orange-50">{product.name}</h2><p className="text-base text-slate-300 leading-relaxed">{productIntent(product)}</p><section className="rounded-3xl p-5 border border-white/10 bg-slate-900"><h3 className="text-lg text-orange-50 mb-4">Qué mirar antes de elegir</h3><ul className="space-y-4 text-sm text-slate-300">{productChecklist(product.category).map((item,index)=><li key={item} className="flex gap-3"><span className="text-orange-100/60 tabular-nums">0{index+1}</span><span>{item}</span></li>)}</ul></section><p className="text-sm text-slate-400 leading-relaxed">El enlace abre una búsqueda en Amazon para encontrar este artículo o alternativas. Los resultados pueden incluir otros modelos: comprueba nombre, vendedor, medidas y condiciones antes de comprar.</p><details className="rounded-2xl border border-white/10 p-4"><summary className="cursor-pointer text-sm text-slate-300">Información del catálogo</summary><p className="text-sm text-slate-400 mt-3 leading-relaxed">{product.longDesc}</p></details><p className="text-xs text-slate-400 leading-relaxed">Catálogo orientativo, sin comprobación independiente de prestaciones o certificaciones. No son recomendaciones sanitarias. Las ilustraciones representan categorías y no fotografías del producto.</p><p className="text-xs text-slate-400 leading-relaxed">{AFFILIATE_DISCLOSURE}</p></div></div></div>
+  <footer className="shrink-0 p-4 border-t border-white/10 bg-slate-900" style={{paddingBottom:'max(1rem,env(safe-area-inset-bottom))'}}><div className="max-w-xl mx-auto">{link?<a href={link.href} target="_blank" rel="sponsored noopener noreferrer" className="app-button-primary w-full flex gap-3 items-center justify-center">{link.label}<ExternalLink size={17}/></a>:<p className="text-sm text-slate-400 text-center">Enlace no disponible</p>}<p className="text-[11px] text-slate-400 text-center mt-2">Enlace de afiliado · precio y disponibilidad en Amazon</p></div></footer>
+ </div>,document.body);
 };
 
-const CATEGORIES = [
-    { id: 'all', translationKey: 'cat_all', icon: BookOpen },
-    { id: 'sleep', translationKey: 'cat_sleep', icon: Moon },
-    { id: 'environment', translationKey: 'cat_environment', icon: Droplets },
-    { id: 'health', translationKey: 'cat_health', icon: Heart },
-    { id: 'mom', translationKey: 'cat_mom', icon: User },
-    { id: 'travel', translationKey: 'cat_travel', icon: Plane },
-    { id: 'hygiene', translationKey: 'cat_hygiene', icon: Sparkles },
-    // Toys is handled separately
-];
-
-type ViewMode = 'menu' | 'top50' | 'toys' | 'registry' | 'books';
-
-export const ProductsView: React.FC = () => {
-    const { t, language } = useLanguage();
-    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-    const [currentView, setCurrentView] = useState<ViewMode>('menu');
-    const [activeCategory, setActiveCategory] = useState('all');
-    const [activeAge, setActiveAge] = useState('all'); // For Toys filter
-    const [products, setProducts] = useState<Product[]>([]);
-
-    // Load products dynamically
-    React.useEffect(() => {
-        const loadProducts = async () => {
-            try {
-                // Dynamic import with Vite glob or direct import if path is known
-                // We use direct import construction which Vite supports if files exist
-                const module = await import(`../data/products/${language}.json`);
-                setProducts(module.default || module);
-            } catch (err) {
-                console.error(`Failed to load products for ${language}`, err);
-                setProducts([]);
-            }
-        };
-        loadProducts();
-    }, [language]);
-
-    // Select products for current language
-    const currentProducts = useMemo(() => {
-        return [...products].sort(() => Math.random() - 0.5);
-    }, [products]);
-
-    // Filter Logic
-    const filteredProducts = useMemo(() => {
-        if (currentView === 'toys') {
-            let toys = currentProducts.filter(p => p.category.toLowerCase() === 'toys');
-            if (activeAge !== 'all') {
-                toys = toys.filter(p => p.subcategory === activeAge);
-            }
-            return toys; // Already sorted randomly by currentProducts, or we can sort by ID
-        }
-
-        if (currentView === 'books') {
-            return currentProducts.filter(p => p.category.toLowerCase() === 'books');
-        }
-
-        if (currentView === 'registry') {
-            return []; // Registry uses a static view, no product list
-        }
-
-        // Top 50 view (Default)
-        // Filter out toys and books from the main list if they are in dedicated sections
-        let products = currentProducts.filter(p =>
-            p.category.toLowerCase() !== 'toys' &&
-            p.category.toLowerCase() !== 'books'
-        );
-
-        if (activeCategory !== 'all') {
-            products = products.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
-        }
-
-        if (activeAge !== 'all') {
-            products = products.filter(p => p.subcategory === activeAge);
-        }
-
-        return products;
-    }, [currentView, activeCategory, activeAge, currentProducts]);
-
-    const availableAges = useMemo(() => {
-        let categoryProducts = currentProducts;
-        if (currentView === 'top50') {
-            categoryProducts = currentProducts.filter(p => p.category.toLowerCase() !== 'toys' && p.category.toLowerCase() !== 'books');
-            if (activeCategory !== 'all') {
-                categoryProducts = categoryProducts.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
-            }
-        } else if (currentView === 'toys') {
-            categoryProducts = currentProducts.filter(p => p.category.toLowerCase() === 'toys' || p.category.toLowerCase() === 'juguetes');
-        }
-        
-        const ages = new Set(categoryProducts.map(p => p.subcategory).filter(Boolean));
-        const orderedAges = ['0-6m', '6-12m', '0-3m', '3-6m', '6-9m', '9-12m', '1-2y', '2y+'];
-        return ['all', ...orderedAges.filter(a => ages.has(a))];
-    }, [currentView, activeCategory, currentProducts]);
-
-    useEffect(() => {
-        if (activeAge !== 'all' && !availableAges.includes(activeAge)) {
-            setActiveAge('all');
-        }
-    }, [availableAges, activeAge]);
-
-    // Render Logic for Product Detail Overlay
-    const renderProductDetail = () => {
-        if (!selectedProduct) return null;
-
-        return (
-            <div className="safe-screen safe-sides fixed inset-0 z-[100] bg-slate-900 animate-[slide-in-right_0.3s_ease-out] overflow-y-auto">
-                <div className="safe-header sticky top-0 z-50 bg-slate-900/95 backdrop-blur-xl px-4 py-4 flex items-center justify-between border-b border-white/5 shadow-lg">
-                    <button
-                        onClick={() => setSelectedProduct(null)}
-                        className="flex items-center gap-2 text-slate-300 hover:text-white transition-colors group"
-                    >
-                        <div className="p-2 bg-slate-800 rounded-full group-hover:bg-slate-700 transition-colors">
-                            <ChevronLeft size={20} />
-                        </div>
-                        <span className="font-bold text-sm uppercase tracking-wide">{t('back')}</span>
-                    </button>
-                    {/* Share or standard header actions could go here */}
-                </div>
-
-                <div className="max-w-3xl mx-auto pb-32">
-                    <div className="px-6 pt-6 relative z-10">
-                        <div className="bg-slate-900/80 backdrop-blur-md rounded-[2rem] border border-white/5 p-6 shadow-2xl">
-                            <div className="inline-flex items-center gap-2 px-3 py-1 mb-4 rounded-full bg-teal-500/10 border border-teal-500/20">
-                                <span className="text-xs font-bold text-teal-300 uppercase tracking-widest">
-                                    {t(`cat_${selectedProduct.category.toLowerCase()}` as any)}
-                                </span>
-                            </div>
-
-                            <h2 className="text-3xl font-bold text-white leading-tight font-['Quicksand'] mb-2">{selectedProduct.name}</h2>
-                            <p className="text-lg text-slate-400 font-light mb-6">{selectedProduct.shortDesc}</p><p className="text-xs text-slate-400 leading-relaxed rounded-2xl border border-white/10 p-4 mb-5">Catálogo orientativo con enlaces de afiliado. Nanapp no ha verificado prestaciones, certificaciones o adecuación individual. No son recomendaciones sanitarias ni productos que garanticen seguridad. Revisa las instrucciones del modelo antes de comprar o utilizarlo.</p>
-
-                            <a
-                                href={selectedProduct.affiliateLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white p-4 rounded-xl font-bold uppercase tracking-wide transition-all shadow-lg shadow-orange-500/20 mb-8"
-                            >
-                                <ShoppingCart size={20} />
-                                {t('buy_amazon')}
-                            </a>
-
-                            <div className="space-y-6">
-                                <div>
-                                    <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">{t('description_title')}</h3>
-                                    <p className="text-slate-300 leading-relaxed text-base">{selectedProduct.longDesc}</p>
-                                </div>
-
-                                {selectedProduct.features && selectedProduct.features.length > 0 && (
-                                    <div>
-                                        <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">{t('features_title')}</h3>
-                                        <ul className="space-y-3">
-                                            {selectedProduct.features.map((feature, i) => (
-                                                <li key={i} className="flex items-start gap-3 bg-slate-800/30 p-3 rounded-xl">
-                                                    <div className="mt-0.5 text-teal-400 bg-teal-400/10 p-1 rounded-full"><Check size={12} strokeWidth={3} /></div>
-                                                    <span className="text-sm text-slate-300">{feature}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    };
-
-    // Render Menu (Landing Page)
-    const renderMenu = () => (
-        <div className="flex-1 overflow-y-auto px-4 pb-24 pt-4 relative animate-[fade-in_0.3s_ease-out]">
-            <div className="mb-6">
-                <div className="flex items-center gap-3 mb-2">
-                    <div className="p-3 bg-gradient-to-br from-teal-500/20 to-emerald-500/20 rounded-2xl text-teal-300 border border-teal-500/10">
-                        <BookOpen size={24} />
-                    </div>
-                    <div>
-                        <h2 className="text-2xl font-bold text-orange-50 font-['Quicksand']">{t('tab_resources')}</h2>
-                        <p className="text-xs text-slate-400 font-medium tracking-wide">{t('resource_subtitle')}</p>
-                    </div>
-                </div>
-            </div>
-
-            <p className="text-xs text-slate-400 leading-relaxed rounded-2xl border border-white/10 p-4 mb-5">Catálogo orientativo con enlaces de afiliado. Nanapp no ha verificado prestaciones, certificaciones o adecuación individual. No son recomendaciones sanitarias ni productos que garanticen seguridad. Revisa las instrucciones del modelo antes de comprar o utilizarlo.</p>
-            <div className="grid gap-4">
-                {/* Top 50 Card */}
-                <button
-                    onClick={() => setCurrentView('top50')}
-                    className="group relative h-40 w-full overflow-hidden rounded-[2rem] border border-white/5 bg-slate-800/50 p-6 text-left transition-all hover:border-teal-500/30 hover:bg-slate-800"
-                >
-                    <div className="absolute right-0 top-0 h-full w-2/3 bg-gradient-to-l from-teal-500/10 to-transparent" />
-                    <div className="absolute bottom-[-20%] right-[-10%] opacity-20 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6">
-                        <Star size={160} className="text-teal-400" fill="currentColor" />
-                    </div>
-
-                    <div className="relative z-10 flex h-full flex-col justify-between">
-                        <div className="flex items-start justify-between">
-                            <div className="rounded-xl bg-teal-500/20 p-3 text-teal-300 backdrop-blur-sm">
-                                <Star size={24} fill="currentColor" className="text-teal-400" />
-                            </div>
-                            <div className="rounded-full bg-white/5 p-2 text-slate-400 opacity-0 transition-all group-hover:opacity-100">
-                                <ChevronRight size={20} />
-                            </div>
-                        </div>
-                        <div>
-                            <h3 className="text-xl font-bold text-white mb-1">{t('tab_top100')}</h3>
-                            <p className="text-sm text-slate-400">{t('top100_subtitle')}</p>
-                        </div>
-                    </div>
-                </button>
-
-                {/* Toys Card */}
-                <button
-                    onClick={() => setCurrentView('toys')}
-                    className="group relative h-40 w-full overflow-hidden rounded-[2rem] border border-white/5 bg-slate-800/50 p-6 text-left transition-all hover:border-purple-500/30 hover:bg-slate-800"
-                >
-                    <div className="absolute right-0 top-0 h-full w-2/3 bg-gradient-to-l from-purple-500/10 to-transparent" />
-                    <div className="absolute bottom-[-10%] right-[-5%] opacity-10 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-12">
-                        <Gamepad2 size={160} className="text-purple-400" />
-                    </div>
-
-                    <div className="relative z-10 flex h-full flex-col justify-between">
-                        <div className="flex items-start justify-between">
-                            <div className="rounded-xl bg-purple-500/20 p-3 text-purple-300 backdrop-blur-sm">
-                                <Gamepad2 size={24} />
-                            </div>
-                            <div className="rounded-full bg-white/5 p-2 text-slate-400 opacity-0 transition-all group-hover:opacity-100">
-                                <ChevronRight size={20} />
-                            </div>
-                        </div>
-                        <div>
-                            <h3 className="text-xl font-bold text-white mb-1">{t('cat_toys')}</h3>
-                            <p className="text-sm text-slate-400">{t('toys_subtitle')}</p>
-                        </div>
-                    </div>
-                </button>
-
-                {/* Books Card */}
-                <button
-                    onClick={() => setCurrentView('books')}
-                    className="group relative h-32 w-full overflow-hidden rounded-[2rem] border border-white/5 bg-slate-800/50 p-6 text-left transition-all hover:border-blue-500/30 hover:bg-slate-800"
-                >
-                    <div className="absolute right-0 top-0 h-full w-2/3 bg-gradient-to-l from-blue-500/10 to-transparent" />
-                    <div className="absolute bottom-[-10%] right-[-5%] opacity-10 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6">
-                        <BookOpen size={120} className="text-blue-400" />
-                    </div>
-
-                    <div className="relative z-10 flex h-full flex-col justify-between">
-                        <div className="flex items-start justify-between">
-                            <div className="rounded-xl bg-blue-500/20 p-3 text-blue-300 backdrop-blur-sm">
-                                <BookOpen size={24} />
-                            </div>
-                            <div className="rounded-full bg-white/5 p-2 text-slate-400 opacity-0 transition-all group-hover:opacity-100">
-                                <ChevronRight size={20} />
-                            </div>
-                        </div>
-                        <div>
-                            <h3 className="text-lg font-bold text-white">{t('books_title')}</h3>
-                            <p className="text-xs text-slate-400">{t('books_subtitle')}</p>
-                        </div>
-                    </div>
-                </button>
-
-                {/* Registry Card */}
-                <button
-                    onClick={() => setCurrentView('registry')}
-                    className="group relative h-28 w-full overflow-hidden rounded-[2rem] border border-white/5 bg-slate-800/50 p-6 text-left transition-all hover:border-orange-500/30 hover:bg-slate-800"
-                >
-                    <div className="absolute right-0 top-0 h-full w-2/3 bg-gradient-to-l from-orange-500/10 to-transparent" />
-                    <div className="relative z-10 flex items-center justify-between h-full">
-                        <div className="flex items-center gap-4">
-                            <div className="rounded-xl bg-orange-500/20 p-3 text-orange-300 backdrop-blur-sm">
-                                <Gift size={24} />
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-bold text-white">{t('tab_registry')}</h3>
-                                <p className="text-xs text-slate-400">{t('registry_subtitle')}</p>
-                            </div>
-                        </div>
-                        <ChevronRight size={20} className="text-slate-500" />
-                    </div>
-                </button>
-
-            </div>
-        </div>
-    );
-
-    // Render Lists
-    const renderList = () => (
-        <div className="flex-1 overflow-y-auto pb-24 px-1 relative animate-[slide-in-right_0.2s_ease-out]">
-            {/* Nav Header */}
-            <div className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md px-4 py-4 mb-4 border-b border-white/5">
-                <button
-                    onClick={() => setCurrentView('menu')}
-                    className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
-                >
-                    <ChevronLeft size={20} />
-                    <span className="text-sm font-bold uppercase tracking-wider">
-                        {t('menu')}
-                    </span>
-                </button>
-                <h2 className="mt-2 text-xl font-bold text-white font-['Quicksand']">
-                    {currentView === 'top50' ? t('tab_top100') : currentView === 'toys' ? t('cat_toys') : currentView === 'books' ? t('cat_books') : t('tab_registry')}
-                </h2>
-            </div>
-
-            {currentView === 'top50' && (
-                <div className="px-4 mb-6 relative space-y-4">
-                    {/* Category Filter */}
-                    <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar mask-gradient-r">
-                        {CATEGORIES.filter(cat => cat.id === 'all' || products.some(product => product.category.toLowerCase() === cat.id)).map(cat => (
-                            <button
-                                key={cat.id}
-                                onClick={() => setActiveCategory(cat.id)}
-                                className={`
-                                    flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap transition-all border
-                                    ${activeCategory === cat.id
-                                        ? 'bg-teal-500/20 border-teal-500/50 text-teal-300'
-                                        : 'bg-slate-800/50 border-white/5 text-slate-400 hover:bg-slate-800'}
-                                `}
-                            >
-                                <cat.icon size={14} />
-                                <span className="text-xs font-bold uppercase tracking-wide">{t(cat.translationKey as any)}</span>
-                            </button>
-                        ))}
-                    </div>
-                    
-                    {/* Age Filter */}
-                    {availableAges.length > 1 && <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar mask-gradient-r">
-                        {availableAges.map(age => (
-                            <button
-                                key={age}
-                                onClick={() => setActiveAge(age)}
-                                className={`
-                                    px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border
-                                    ${activeAge === age
-                                        ? 'bg-orange-500/20 border-orange-500/50 text-orange-300'
-                                        : 'bg-slate-800/30 border-white/5 text-slate-500 hover:text-slate-300'}
-                                `}
-                            >
-                                {age === 'all' ? t('cat_all') : age}
-                            </button>
-                        ))}
-                    </div>}
-                </div>
-            )}
-
-            {currentView === 'toys' && availableAges.length > 1 && (
-                <div className="px-4 mb-6">
-                    <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar justify-center">
-                        {availableAges.map(age => (
-                            <button
-                                key={age}
-                                onClick={() => setActiveAge(age)}
-                                className={`
-                                    px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all border
-                                    ${activeAge === age
-                                        ? 'bg-purple-500/20 border-purple-500/50 text-purple-300'
-                                        : 'bg-slate-800/30 border-white/5 text-slate-500 hover:text-slate-300'}
-                                `}
-                            >
-                                {age === 'all' ? t('cat_all') : age}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {currentView === 'registry' ? (
-                <div className="px-4">
-                    <div className="bg-gradient-to-br from-orange-100 to-amber-100 rounded-[2rem] p-8 text-center shadow-xl relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-white/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-
-                        <Gift size={64} className="mx-auto text-orange-500 mb-6 drop-shadow-sm" />
-
-                        <h3 className="text-2xl font-bold text-orange-900 mb-2 font-['Quicksand']">{t('registry_hero_title')}</h3>
-                        <p className="text-orange-800 text-lg mb-6 font-medium">{t('registry_hero_subtitle')}</p>
-
-                        <p className="text-orange-900/70 text-sm mb-8 leading-relaxed max-w-xs mx-auto">
-                            {t('registry_hero_desc')}
-                        </p>
-
-                        <div className="space-y-4 mb-8 text-left max-w-xs mx-auto">
-                            {[t('registry_bullet_1'), t('registry_bullet_2'), t('registry_bullet_3')].map((benefit, i) => (
-                                <div key={i} className="flex items-center gap-3">
-                                    <div className="p-1 rounded-full bg-orange-500/20 text-orange-600"><Check size={12} strokeWidth={3} /></div>
-                                    <span className="text-sm text-orange-900/80 font-medium">{benefit}</span>
-                                </div>
-                            ))}
-                        </div>
-
-                        <a
-                            href="https://www.amazon.es/gp/baby/homepage?tag=100bcb-21"
-                            target="_blank"
-                            className="flex items-center justify-center gap-2 w-full py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg shadow-orange-500/30 transition-all active:scale-95"
-                        >
-                            {t('amazon_banner_cta')}
-                            <ExternalLink size={18} />
-                        </a>
-                    </div>
-                </div>
-            ) : (
-                <div className="flex flex-col gap-3 px-4 pb-8">
-                    {filteredProducts.map((product) => (
-                        <div
-                            key={product.id}
-                            onClick={() => setSelectedProduct(product)}
-                            className="group relative bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[1.5rem] p-4 hover:bg-slate-800/60 transition-all duration-300 cursor-pointer active:scale-[0.98] overflow-hidden"
-                        >
-                            <div className="flex gap-4 relative z-10">
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center justify-between mb-1">
-                                        <div className="flex items-center gap-2">
-                                            <div className="px-2 py-0.5 rounded-md bg-slate-800/80 border border-white/5 flex items-center gap-1.5">
-                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                                    {product.category.toLowerCase() === 'toys' && product.subcategory ? product.subcategory : (t(`cat_${product.category.toLowerCase()}` as any) || product.category)}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <h3 className="text-lg font-bold text-orange-50 mb-1 leading-tight group-hover:text-teal-200 transition-colors font-['Quicksand']">
-                                        {product.name}
-                                    </h3>
-
-                                    <p className="text-sm text-slate-400 line-clamp-2 leading-relaxed mb-3 pr-8 font-light">
-                                        {product.shortDesc}
-                                    </p>
-
-                                    <div className="flex items-center gap-1 text-xs font-bold text-teal-400/80 uppercase tracking-wider group-hover:translate-x-1 transition-transform">
-                                        {t('see_details')} <ChevronRight size={14} />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-
-    return (
-        <>
-            {currentView === 'menu' ? renderMenu() : renderList()}
-            {renderProductDetail()}
-        </>
-    );
+export const ProductsView:React.FC=()=>{
+ const [products,setProducts]=useState<Product[]>([]),[loadState,setLoadState]=useState<'loading'|'ready'|'error'>('loading');
+ const [saved,setSaved]=useState(readSaved),[saving,setSaving]=useState(false),[message,setMessage]=useState('');
+ const [category,setCategory]=useState('all'),[query,setQuery]=useState(''),[onlySaved,setOnlySaved]=useState(false),[limit,setLimit]=useState(12),[sort,setSort]=useState('selection');
+ const [selectedId,setSelectedId]=useState<number|null>(()=>Number.isSafeInteger(window.history.state?.productId)?window.history.state.productId:null);
+ const catalog=useRef<HTMLElement>(null);
+ useEffect(()=>{let active=true;void import('../data/products/es.json').then(module=>{if(active){setProducts(module.default as Product[]);setLoadState('ready');}}).catch(()=>{if(active)setLoadState('error');});return()=>{active=false;};},[]);
+ useEffect(()=>{const pop=(event:PopStateEvent)=>setSelectedId(Number.isSafeInteger(event.state?.productId)?event.state.productId:null);window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop);},[]);
+ useEffect(()=>setLimit(12),[category,query,onlySaved]);
+ const filtered=useMemo(()=>{const found=filterProducts(products,{query,category,onlySaved,saved:saved.ids});return sort==='name'?[...found].sort((a,b)=>a.name.localeCompare(b.name,'es')):found;},[products,query,category,onlySaved,saved.ids,sort]);
+ const selected=products.find(product=>product.id===selectedId),savedCount=products.filter(product=>saved.ids.includes(product.id)).length;
+ const toggleSaved=async(id:number)=>{
+  if(saved.error||saving)return;setSaving(true);setMessage('');
+  const next=saved.ids.includes(id)?saved.ids.filter(value=>value!==id):[...saved.ids,id];
+  try{NativeStorage.setItem(PRODUCT_FAVORITES_KEY,JSON.stringify(next));await NativeStorage.flush();setSaved({ids:next,error:''});setMessage(next.includes(id)?'Producto guardado en este dispositivo.':'Producto retirado de tus guardados.');}catch{setMessage('No se pudo confirmar el guardado. Vuelve a intentarlo.');}finally{setSaving(false);}
+ };
+ const open=(product:Product)=>{window.history.pushState({...window.history.state,tab:'discover',productId:product.id},'');setSelectedId(product.id);};
+ const close=()=>{if(window.history.state?.productId)window.history.back();else setSelectedId(null);};
+ const choose=(id:string)=>{setCategory(id);setOnlySaved(false);setQuery('');catalog.current?.scrollIntoView({behavior:'smooth',block:'start'});};
+ return <>
+  <div inert={!!selected} className="flex-1 min-h-0 overflow-y-auto px-4 pt-5 pb-28 space-y-6">
+   <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] text-orange-100/60 uppercase tracking-[.2em] mb-1">Ideas para vuestro día a día</p><h2 className="text-2xl text-orange-50">Descubrir</h2></div><button type="button" aria-pressed={onlySaved} onClick={()=>{setOnlySaved(value=>!value);setCategory('all');setQuery('');catalog.current?.scrollIntoView({behavior:'smooth'});}} className="shrink-0 whitespace-nowrap min-h-11 px-3 rounded-full border border-orange-100/20 text-orange-100 flex items-center gap-2 text-xs"><Heart size={15} fill={onlySaved?'currentColor':'none'}/>Guardados{savedCount>0?' · '+savedCount:''}</button></div>
+   {!onlySaved&&!query&&category==='all'&&<section className="relative overflow-hidden rounded-[30px] border border-orange-100/15 bg-gradient-to-br from-[#263346] to-[#182231] p-6"><div className="relative z-10 max-w-[270px]"><p className="text-xs text-orange-100/65 mb-3">Elegir con calma</p><h3 className="text-[24px] leading-tight text-orange-50 mb-3">Ideas para vuestros grandes días.</h3><p className="text-sm leading-relaxed text-slate-300">Para casa, paseos y juego. Guarda tus favoritas para volver después.</p></div><div aria-hidden="true" className="absolute -right-6 -top-3 w-24 h-24 rounded-full border border-orange-100/15"/><div aria-hidden="true" className="absolute right-5 bottom-5 text-orange-100/30"><Heart size={40} strokeWidth={1}/></div></section>}
+   <p className="text-xs text-slate-400 leading-relaxed">{AFFILIATE_DISCLOSURE}</p>
+   {!onlySaved&&<section><h3 className="text-sm text-orange-50 mb-3">Qué os vendría bien hoy</h3><div className="grid grid-cols-3 gap-2">{COLLECTIONS.map(({category:id,title,Icon})=><button type="button" key={id} onClick={()=>choose(id)} className="text-left rounded-2xl border border-white/10 bg-slate-900 px-3 py-4 flex flex-col gap-3"><Icon size={24} strokeWidth={1.3} className="text-orange-100/80"/><span className="text-xs leading-snug text-slate-200">{title}</span></button>)}</div></section>}
+   <section ref={catalog} className="scroll-mt-4 space-y-4"><div className="flex items-center gap-3 justify-between"><h3 className="text-lg text-orange-50">{onlySaved?'Lo que quieres recordar':'Explora las ideas'}</h3><span className="text-xs text-slate-400 tabular-nums">{loadState==='ready'?filtered.length+' ideas':''}</span></div>
+    <label className="block"><span className="sr-only">Buscar productos</span><div className="relative"><Search size={18} className="absolute left-3 top-3.5 text-slate-500"/><input type="search" aria-label="Buscar productos" placeholder="Busca un producto o una idea" value={query} onChange={e=>setQuery(e.target.value)} className="app-input !pl-10"/></div></label>
+    <div className="flex gap-2 overflow-x-auto pb-2 min-w-0" aria-label="Categorías de productos">{Object.entries(PRODUCT_CATEGORIES).filter(([id])=>id==='all'||products.some(product=>product.category===id)).map(([id,title])=><button type="button" key={id} aria-pressed={category===id} onClick={()=>setCategory(id)} className={'shrink-0 px-4 py-2.5 text-xs rounded-full border '+(category===id?'bg-orange-100 text-slate-950 border-orange-100':'border-white/10 text-slate-300 bg-slate-900')}>{title}</button>)}</div>
+    <div className="flex justify-between gap-3 items-center"><label className="text-xs text-slate-400">Orden<select aria-label="Orden de productos" value={sort} onChange={e=>setSort(e.target.value)} className="bg-slate-900 rounded-xl border border-white/10 px-2 py-2 ml-2 text-slate-200"><option value="selection">Selección editorial</option><option value="name">Nombre A–Z</option></select></label>{(onlySaved||query||category!=='all')&&<button type="button" onClick={()=>{setCategory('all');setOnlySaved(false);setQuery('');}} className="text-xs text-orange-100 py-2">Ver todo</button>}</div>
+    {saved.error&&<p role="alert" className="text-sm text-amber-100">{saved.error}</p>}{message&&<p role="status" className="text-sm text-orange-100">{message}</p>}
+    {loadState==='loading'?<p role="status" className="py-8 text-slate-400 text-sm">Preparando las ideas…</p>:loadState==='error'?<p role="alert" className="text-sm text-slate-300">No se pudo abrir el catálogo. Vuelve a entrar en Descubrir.</p>:filtered.length?<div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">{filtered.slice(0,limit).map(product=><ProductCard key={product.id} product={product} saved={saved.ids.includes(product.id)} disabled={!!saved.error||saving} onSave={()=>void toggleSaved(product.id)} onOpen={()=>open(product)}/>)}</div>:<div className="text-center rounded-3xl border border-dashed border-slate-700 p-7 space-y-3"><Heart size={28} strokeWidth={1.2} className="mx-auto text-orange-100/60"/><p className="text-sm text-slate-300">{onlySaved?'Guarda una idea con el corazón para encontrarla aquí.':'No hay ideas con esos filtros. Prueba otra palabra o categoría.'}</p><button type="button" onClick={()=>{setCategory('all');setOnlySaved(false);setQuery('');}} className="app-button-secondary text-xs">Explorar catálogo</button></div>}
+    {limit<filtered.length&&<button type="button" onClick={()=>setLimit(value=>value+12)} className="app-button-secondary w-full">Ver más ideas · quedan {filtered.length-limit}</button>}
+   </section>
+   <section className="rounded-3xl border border-orange-100/15 p-5 bg-orange-100/5 space-y-3"><Gift size={26} strokeWidth={1.2} className="text-orange-100"/><h3 className="text-lg text-orange-50">Una lista para preparar juntos</h3><p className="text-sm text-slate-300 leading-relaxed">Reúne lo que necesitáis y comparte la lista de nacimiento con quien tú elijas. Consulta las opciones y condiciones disponibles en Amazon.</p><a href="https://www.amazon.es/gp/baby/homepage?tag=100bcb-21" target="_blank" rel="sponsored noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-orange-100 py-3 underline underline-offset-4">Ver listas de nacimiento en Amazon<ExternalLink size={15}/></a><p className="text-xs text-slate-400">Enlace de afiliado. La lista se crea y gestiona fuera de Nanapp.</p></section>
+   <details className="text-sm border-t border-white/10 pt-4"><summary className="text-slate-300 cursor-pointer py-2">Cómo está preparado este catálogo</summary><p className="text-xs text-slate-400 leading-relaxed mt-3">Es una selección editorial de ideas para comparar, sin orden aleatorio ni puntuaciones de calidad. No hemos probado los artículos ni verificado sus certificaciones. No son recomendaciones sanitarias. Las ilustraciones representan categorías. Revisa el modelo concreto y sus advertencias.</p><p className="text-xs text-slate-400 leading-relaxed mt-3">Los enlaces abren búsquedas para ofrecer alternativas si un modelo ya no aparece. Guardados se conserva en este dispositivo. Consultar el catálogo no envía el perfil del bebé a Amazon; al abrir un enlace se aplican las condiciones del sitio externo.</p></details>
+  </div>
+  {selected&&<ProductDetail key={selected.id} product={selected} saved={saved.ids.includes(selected.id)} disabled={saving||!!saved.error} onSave={()=>void toggleSaved(selected.id)} onClose={close}/>}
+ </>;
 };

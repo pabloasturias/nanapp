@@ -1,3 +1,4 @@
+import { GuideTip } from '../CareNotice';
 import { RecordDialog } from '../RecordDialog';
 import { ProfileNeeded } from './ToolEmptyState';
 import { useRecordActions } from '../../services/hooks/useRecordActions';
@@ -296,7 +297,7 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
                     </div>
                 </div>
 
-                <p className="p-5 text-sm text-slate-400">Toca un diente para guardar cuándo lo viste por primera vez. Sus fechas se añadirán a la historia mes a mes. Los registros anteriores se conservan.</p>
+                <div className="p-4"><GuideTip id="oral" title="Cuidar sus dientes desde el primero"/></div><p className="p-5 text-sm text-slate-400">Toca un diente para guardar cuándo lo viste por primera vez. Sus fechas se añadirán a la historia mes a mes. Los registros anteriores se conservan.</p>
             </div>
 
             {selectedTooth&&<RecordDialog title={selectedTooth.label} onClose={()=>!saving&&setSelectedTooth(null)} onSave={()=>void handleSaveTooth()} saving={saving} saveLabel="Guardar diente">

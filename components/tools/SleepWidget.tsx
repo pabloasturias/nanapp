@@ -1,3 +1,4 @@
+import { GuideTip } from '../CareNotice';
 import { useRecordActions } from '../../services/hooks/useRecordActions';
 import { localInputDate,parseRecordDate } from '../../services/recordDates';
 import { sameRecord } from '../../services/toolLogs';
@@ -167,7 +168,7 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     return (
         <div className="flex flex-col h-full bg-slate-950 relative overflow-y-auto">
-            {error&&<p role="alert" className="px-4 py-3 text-sm text-red-200">{error}</p>}
+            <div className="p-4 space-y-3"><p className="text-xs text-slate-400">Registro manual: el cronómetro no detecta sueño, respiración ni bienestar.</p><GuideTip id="sleep" title="Recordatorios para un sueño seguro"/></div>{error&&<p role="alert" className="px-4 py-3 text-sm text-red-200">{error}</p>}
             {isAddingManual && <ManualEntryForm saving={saving} saveError={error} onClose={() => setIsAddingManual(false)} onSave={handleSaveManual} />}
 
             {/* Top Section: Realtime Control */}

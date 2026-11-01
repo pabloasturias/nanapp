@@ -1,3 +1,5 @@
+import { CareNotice } from '../CareNotice';
+import { stoolCare } from '../../services/pediatricCare';
 import { useRecordActions } from '../../services/hooks/useRecordActions';
 import { localInputDate,parseRecordDate } from '../../services/recordDates';
 import { sameRecord } from '../../services/toolLogs';
@@ -196,7 +198,7 @@ export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                 </button>
                             ))}
                         </div>
-                        <p className="text-xs text-slate-400 leading-relaxed mt-4">El color es una observación que tú anotas; no identifica una causa ni indica si el bebé está bien. Si te preocupa lo que ves o cómo se encuentra, pide orientación sanitaria.</p>
+                        <CareNotice message={stoolCare(selectedColor)}/><p className="text-xs text-slate-400 leading-relaxed mt-4">El color es una observación que tú anotas; no identifica una causa ni indica si el bebé está bien. Si te preocupa lo que ves o cómo se encuentra, pide orientación sanitaria.</p>
                     </div>
 
                     <div>

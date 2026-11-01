@@ -229,7 +229,7 @@ const AppContent: React.FC = () => {
             const listener = await CapacitorApp.addListener('backButton', () => {
                 if (NativeStorage.isErasing()) return;
                 if (!safetyReady) { void CapacitorApp.minimizeApp(); return; }
-                if (showData || showSettings || showManageSounds || showWhyModal || showSupportModal || showLegalModal || showKeepsake || quickInfoType !== null || window.history.state?.toolId || window.history.state?.guideId) {
+                if (showData || showSettings || showManageSounds || showWhyModal || showSupportModal || showLegalModal || showKeepsake || quickInfoType !== null || window.history.state?.toolId || window.history.state?.guideId || window.history.state?.productId) {
                     closeModal();
                 } else if (activeTab !== 'audio') {
                     navigateToTab('audio');
