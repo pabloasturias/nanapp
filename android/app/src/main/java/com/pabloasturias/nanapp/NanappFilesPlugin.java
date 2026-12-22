@@ -140,7 +140,9 @@ public class NanappFilesPlugin extends Plugin {
                     JSObject response = new JSObject(); response.put("cancelled", true); call.resolve(response); return;
                 }
                 Uri uri = result.getData().getData();
-                if (uri == null) throw new IOException("Missing document URI");
+                if (uri == null || !FileExportPolicy.acceptsDestination(uri.getScheme(), uri.getAuthority(), getContext().getPackageName())) {
+                    throw new IOException("Invalid document destination");
+                }
                 File file = readyFile(call);
                 try (FileInputStream input = new FileInputStream(file);
                      OutputStream output = getContext().getContentResolver().openOutputStream(uri, "wt")) {

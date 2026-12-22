@@ -1,5 +1,5 @@
 import { NativeStorage } from '../StorageService';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState,useEffect,useRef,useCallback } from 'react';
 
 export const useTimer = (initialDuration = 40) => {
     const [duration, setDuration] = useState(Number.isFinite(initialDuration) && initialDuration > 0 ? initialDuration : 40);

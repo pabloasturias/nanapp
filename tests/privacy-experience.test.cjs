@@ -31,7 +31,7 @@ test('backup-local scheduling and erasure markers never travel inside an exporte
 });
 test('the data overview counts records, avoids counting migrated sound history twice and flags unreadable content',()=>{
     const summary=privacy.familySummary({...content,nanapp_audio_ledger:'{"sessions":[{},{}]}',nanapp_sound_history:'[{},{}]',nanapp_mama_mood:'[{}]'});
-    assert.deepEqual(summary,{profiles:1,records:2,sessions:2,unavailable:false,hasContent:true});
+    assert.deepEqual(summary,{profiles:1,records:2,sessions:2,voices:0,unavailable:false,hasContent:true});
     assert.equal(privacy.familySummary({dw_tool_data_growth:'{broken'}).unavailable,true);
 });
 function mirror(seed={}){const data=new Map(Object.entries(seed));return {get length(){return data.size;},key:index=>[...data.keys()][index]??null,getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key),data};}

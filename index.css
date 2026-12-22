@@ -40,6 +40,17 @@
 .safe-modal > .relative { max-height:100%; overflow-y:auto; }
 .record-dialog { --overlay-space:12px; }
 .record-dialog .app-input { font-size:16px; }
+/* Keyboard changes usable space, never the edge-to-edge background or system-bar policy. */
+.fixed:is(.app-viewport,.safe-screen,.safe-modal,.safe-padded-screen,.record-dialog) {
+    top:var(--app-visible-top,0px); bottom:auto;
+    height:var(--app-visible-height,100dvh);
+}
+.record-dialog .record-fields { flex:1 1 auto; min-width:0; scroll-padding-block:12px; overscroll-behavior:contain; }
+.record-dialog fieldset { min-width:0; }
+.safe-modal > .relative { min-height:0; max-height:100%; }
+[data-keyboard-open="true"] .bottom-nav { display:none; }
+[data-keyboard-open="true"] textarea { max-height:max(3rem,calc(var(--app-visible-height,100dvh) - 13rem)); overflow-y:auto; }
+
 
 :focus-visible { outline: 2px solid #e5c69d; outline-offset: 3px; }
 button, select, input, summary { -webkit-tap-highlight-color: transparent; }
@@ -52,10 +63,9 @@ button, select, input, summary { -webkit-tap-highlight-color: transparent; }
     .nana-player .nana-heading, .nana-player .nana-actions { margin-bottom: 8px; }
     .nana-player .nana-volume-row { margin-top: 0; }
     .nana-player .nana-volume-row button { height: 32px; }
-    .nana-context { padding-top: 8px; padding-bottom: 8px; }
+    .nana-context { padding-top: 4px; padding-bottom: 4px; }
     .nana-player .nana-description { display: none; }
     .nana-player .nana-emblem { width: 44px; height: 44px; }
-    .sound-tile { min-height: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -256,6 +266,12 @@ body {
     100% { height: 100%; }
 }
 
+/* Clear focus and comfortable controls without changing Android edge-to-edge insets. */
+.app-input,.app-button-primary,.app-button-secondary { min-height:48px; }
+.nana-timer-row > span { min-width:34px; }
+.keepsake-export-actions button { min-width:0; min-height:48px; padding:10px 8px; flex-wrap:wrap; }
+@media(max-width:359px) { .nana-timer-row > span { flex-basis:calc(100% - 60px); } }
+
 /* Readable text overrides belong after the legacy component styles. */
 :root { font-size:16px; }
 :root[data-text-size="large"] { font-size:18px; }
@@ -268,6 +284,7 @@ body {
 .readable-surface :is(input,select,textarea) { font-size:1rem; }
 .readable-surface button { touch-action:manipulation; }
 .nana-player h2 { font-size:1.4375rem; }
+.nana-timer-presets summary::-webkit-details-marker { display:none; }
 .nana-screen { overflow-y:hidden; }
 @media (max-height:740px) {
     .nana-screen { overflow-y:auto; display:block; }
@@ -283,3 +300,6 @@ body {
 .bottom-nav button { padding-block:8px; }
 .nana-slogan { white-space:nowrap; }
 @media(max-width:420px) { .nana-header .nana-slogan { display:none; } }
+
+[data-keyboard-open="true"] .record-dialog form > div:first-child,
+[data-keyboard-open="true"] .record-dialog form > div:last-child { padding-block:.75rem; }

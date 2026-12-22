@@ -1,5 +1,5 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
-import { PreparedFileBridge, withPreparedFile } from './preparedFile';
+import { Capacitor,registerPlugin } from '@capacitor/core';
+import { PreparedFileBridge,withPreparedFile } from './preparedFile';
 
 const Files = registerPlugin<PreparedFileBridge & {
     saveFile(options: { name: string; mime: string; token: string; size: number }): Promise<{ cancelled?: boolean }>;

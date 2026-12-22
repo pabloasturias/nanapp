@@ -1,0 +1,960 @@
+{
+  "schema_version": 1,
+  "fecha": "2026-12-06",
+  "proyecto": "C:\\Users\\Pablo\\Desktop\\nanapp",
+  "revision": {
+    "head": "221511acadafc0c208938f54f3540a13ab03d0fd",
+    "incluye_cambios_sin_commit": true,
+    "fecha": "2026-12-06",
+    "huella_fuentes": "a86672b8d906b4e4df6280064dad89db1f8eb535dd8792196bb1a5b008c5d460",
+    "archivos_fuente": 296
+  },
+  "baseline": {
+    "fecha": "2026-11-24",
+    "pruebas": 191,
+    "fallos": 0,
+    "omitidas": 0,
+    "typecheck": "correcto",
+    "ejecucion": "primera_pasada_de_hoy; no repetida en segunda al no cambiar código"
+  },
+  "limites": "Revisión parcial sobre incidencias de uso real: no marca el pool anterior completo. Teclado/offset simulado en Chromium; IME, TalkBack y Pixel pendientes. No APK nueva.",
+  "items": [
+    {
+      "id": "NAN-001",
+      "titulo": "Configuración apuntando a una voz retirada",
+      "prioridad": "alta",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "reproduccion_logica_y_codigo",
+      "detalle": "Referencias: [App.tsx:119](C:/Users/Pablo/Desktop/nanapp/App.tsx:119), [VoiceModal.tsx:28](C:/Users/Pablo/Desktop/nanapp/components/VoiceModal.tsx:28), [useAudioEngine.ts:34](C:/Users/Pablo/Desktop/nanapp/services/hooks/useAudioEngine.ts:34), [App.tsx:165](C:/Users/Pablo/Desktop/nanapp/App.tsx:165).\n\nGuardar ajustes del bebé con Tu voz, retirar la última grabación y reabrir deja el preset PARENT_VOICE aunque la biblioteca esté vacía. La reproducción lo rechaza correctamente, pero la interfaz arranca el temporizador igualmente. Reproducción en memoria: biblioteca selectedId:null/recordings:[] y preset personal seleccionan PARENT_VOICE; el hook real devuelve false.\n\nCorrección: resolver la disponibilidad del sonido al leer el preset, proponer grabar/elegir otra voz o una nana disponible y arrancar el temporizador únicamente cuando se acepte reproducir. Añadir regresión para retirada de última voz y reinicio con preset residual.",
+      "referencias": [
+        {
+          "archivo": "App.tsx",
+          "linea": 119
+        },
+        {
+          "archivo": "components/VoiceModal.tsx",
+          "linea": 28
+        },
+        {
+          "archivo": "services/hooks/useAudioEngine.ts",
+          "linea": 34
+        },
+        {
+          "archivo": "App.tsx",
+          "linea": 165
+        }
+      ],
+      "criterio_aceptacion": "Preset reproducible y contador solo tras aceptar play.",
+      "regresion": "Preset reproducible y contador solo tras aceptar play. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "T1"
+    },
+    {
+      "id": "NAN-002",
+      "titulo": "Las noches que cruzan medianoche desaparecen de la tendencia semanal",
+      "prioridad": "media",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "codigo_y_revision_documental",
+      "detalle": "Referencia: [SleepWidget.tsx:269](C:/Users/Pablo/Desktop/nanapp/components/tools/SleepWidget.tsx:269).\n\nEl filtro requiere inicio y fin dentro del mismo día. Una noche de 23:00 a 07:00 cuenta 0 minutos en ambos días, frente a 60 y 420 minutos por solapamiento. La revisión central reprodujo esos resultados. El límite dayStart + 86400000 también presupone días locales de 24 horas.\n\nCorrección: sumar la intersección de cada intervalo de sueño con cada día local y obtener el siguiente día mediante calendario, incluyendo cambios horarios. No modificar los registros originales.",
+      "referencias": [
+        {
+          "archivo": "components/tools/SleepWidget.tsx",
+          "linea": 269
+        }
+      ],
+      "criterio_aceptacion": "Repartir intervalos por día local; medianoche y cambio horario.",
+      "regresion": "Repartir intervalos por día local; medianoche y cambio horario. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "T2"
+    },
+    {
+      "id": "NAN-003",
+      "titulo": "La vista de 24 horas pierde 2 horas y 24 minutos",
+      "prioridad": "media",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "reproduccion_logica_y_codigo",
+      "detalle": "Referencia: [TimelineChart.tsx:23](C:/Users/Pablo/Desktop/nanapp/components/tools/visualizations/TimelineChart.tsx:23).\n\nEl margen del 10 % para dibujar Ahora al 90 % reduce el pasado visible a 21 horas y 36 minutos. También descarta intervalos que empiezan antes del corte aunque continúen dentro de él. Reproducción del componente real: eventos de hace 23 horas y hace 1 hora; solo aparece el segundo. Afecta a sueño y lactancia.\n\nCorrección: definir 24 horas anteriores reales, seleccionar intervalos por solapamiento y recortarlos en los bordes. Dar espacio a la marca actual sin recortar datos prometidos por la etiqueta.",
+      "referencias": [
+        {
+          "archivo": "components/tools/visualizations/TimelineChart.tsx",
+          "linea": 23
+        }
+      ],
+      "criterio_aceptacion": "24 horas completas y selección por solapamiento.",
+      "regresion": "24 horas completas y selección por solapamiento. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "T3"
+    },
+    {
+      "id": "NAN-004",
+      "titulo": "El resumen para consulta omite tiempos de lactancia manuales",
+      "prioridad": "media",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "codigo_y_revision_documental",
+      "detalle": "Referencias: [consultationSummary.ts:31](C:/Users/Pablo/Desktop/nanapp/services/consultationSummary.ts:31), [BreastfeedingWidget.tsx:78](C:/Users/Pablo/Desktop/nanapp/components/tools/BreastfeedingWidget.tsx:78).\n\nLa entrada manual y los accesos +10m/+15m guardan durationSeconds y manual:true. El resumen interpreta manual como ausencia de duración: 900 segundos se exportan como «Sin tiempo anotado».\n\nCorrección: mostrar «15 min anotados manualmente» frente a «15 min cronometrados». Reservar la ausencia de tiempo para registros que no tengan una duración válida.",
+      "referencias": [
+        {
+          "archivo": "services/consultationSummary.ts",
+          "linea": 31
+        },
+        {
+          "archivo": "components/tools/BreastfeedingWidget.tsx",
+          "linea": 78
+        }
+      ],
+      "criterio_aceptacion": "Minutos manuales conservados y distinguidos del cronómetro.",
+      "regresion": "Minutos manuales conservados y distinguidos del cronómetro. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "T4"
+    },
+    {
+      "id": "NAN-005",
+      "titulo": "El diario materno atribuye una racha actual a anotaciones antiguas",
+      "prioridad": "media",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "reproduccion_logica_y_codigo",
+      "detalle": "Referencias: [MamaWidget.tsx:79](C:/Users/Pablo/Desktop/nanapp/components/tools/MamaWidget.tsx:79), [MamaWidget.tsx:247](C:/Users/Pablo/Desktop/nanapp/components/tools/MamaWidget.tsx:247), [translations.ts:168](C:/Users/Pablo/Desktop/nanapp/services/translations.ts:168).\n\nlowMoodStreak recorre todo el historial sin fecha ni continuidad. Tres anotaciones Agotada de enero, febrero y marzo pueden activar en noviembre «Llevas unos días difíciles», aunque no haya anotaciones recientes. La condición numérica mezcla agotamiento y tristeza. Reproducción del auditor: streak=3, recentMoods=0 y mensaje visible.\n\nCorrección: no inferir una racha de salud. Dejar apoyo siempre accesible; si se conserva un mensaje contextual, describir únicamente anotaciones recientes con fechas reales y sin diagnóstico ni obligación de acumular días para pedir apoyo. La [información del NHS sobre depresión posnatal](https://www.nhs.uk/mental-health/conditions/postnatal-depression/) respalda consultar ante preocupación, sin utilizar esta racha como evaluación.",
+      "referencias": [
+        {
+          "archivo": "components/tools/MamaWidget.tsx",
+          "linea": 79
+        },
+        {
+          "archivo": "components/tools/MamaWidget.tsx",
+          "linea": 247
+        },
+        {
+          "archivo": "services/translations.ts",
+          "linea": 168
+        }
+      ],
+      "criterio_aceptacion": "Solo describir anotaciones recientes, sin inferir diagnóstico.",
+      "regresion": "Solo describir anotaciones recientes, sin inferir diagnóstico. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "C1"
+    },
+    {
+      "id": "NAN-006",
+      "titulo": "Un toque en la duración puede quitar el apagado automático",
+      "prioridad": "media",
+      "tipo": "incoherencia",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "codigo_y_revision_documental",
+      "detalle": "Referencias: [Controls.tsx:58](C:/Users/Pablo/Desktop/nanapp/components/Controls.tsx:58), [safetyNotice.ts:47](C:/Users/Pablo/Desktop/nanapp/services/safetyNotice.ts:47).\n\nEl control que muestra los minutos también desactiva el temporizador y pasa a Sin límite, sin explicación local. Puede confundirse con el acceso a elegir duración, mientras el aviso promueve uso limitado. El temporizador sí comienza activado; no se ha demostrado daño clínico por este control.\n\nCorrección: separar elegir duración de desactivar apagado, haciendo explícita esa elección. No inventar una duración clínicamente segura. La [orientación AAP sobre ruido y audición](https://www.healthychildren.org/English/safety-prevention/all-around/Pages/how-noise-affects-your-child.aspx) favorece distancia y periodos breves.",
+      "referencias": [
+        {
+          "archivo": "components/Controls.tsx",
+          "linea": 58
+        },
+        {
+          "archivo": "services/safetyNotice.ts",
+          "linea": 47
+        }
+      ],
+      "criterio_aceptacion": "Separar elegir duración de desactivar apagado.",
+      "regresion": "Separar elegir duración de desactivar apagado. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "C2"
+    },
+    {
+      "id": "NAN-007",
+      "titulo": "Atrás no cierra el panel de duraciones",
+      "prioridad": "media",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "codigo_y_revision_documental",
+      "detalle": "Referencias: [Controls.tsx:48](C:/Users/Pablo/Desktop/nanapp/components/Controls.tsx:48), [App.tsx:277](C:/Users/Pablo/Desktop/nanapp/App.tsx:277).\n\nEl details del reloj no participa en el registro de capas. En Sonidos, abrirlo y pulsar Atrás sigue la ruta que minimiza la aplicación. Confirmado por recorrido del código; pendiente observarlo físicamente.\n\nCorrección: registrar la apertura del panel y consumir Atrás mientras esté abierto, cerrar con Escape y devolver el foco al reloj. No tratar automáticamente todos los details de lectura como ventanas.",
+      "referencias": [
+        {
+          "archivo": "components/Controls.tsx",
+          "linea": 48
+        },
+        {
+          "archivo": "App.tsx",
+          "linea": 277
+        }
+      ],
+      "criterio_aceptacion": "Atrás/Escape cierran panel y restauran foco.",
+      "regresion": "Atrás/Escape cierran panel y restauran foco. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "D1"
+    },
+    {
+      "id": "NAN-008",
+      "titulo": "Algunos diálogos permiten que el foco alcance controles del fondo",
+      "prioridad": "media",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "codigo_y_revision_documental",
+      "detalle": "Referencias: [ManageSoundsModal.tsx:54](C:/Users/Pablo/Desktop/nanapp/components/ManageSoundsModal.tsx:54), [KeepsakeModal.tsx:88](C:/Users/Pablo/Desktop/nanapp/components/KeepsakeModal.tsx:88), [App.tsx:455](C:/Users/Pablo/Desktop/nanapp/App.tsx:455).\n\nFavoritos declara aria-modal sin mover/retener el foco. Recuerdo enfoca Cerrar, pero no completa retención y recuperación. Ajustes y Encuadrar requieren la misma revisión. El defecto de recorrido con teclado se deduce de la estructura; el comportamiento concreto de TalkBack requiere comprobación física.\n\nCorrección: una base común de ventanas con foco inicial, recorrido contenido, recuperación y aislamiento del fondo. Importante: usar portales o separar el fondo; poner inert en el padre actual bloquearía también los modales que contiene. Datos y aviso legal ya usan portales: no están bloqueados por ese inert.",
+      "referencias": [
+        {
+          "archivo": "components/ManageSoundsModal.tsx",
+          "linea": 54
+        },
+        {
+          "archivo": "components/KeepsakeModal.tsx",
+          "linea": 88
+        },
+        {
+          "archivo": "App.tsx",
+          "linea": 455
+        }
+      ],
+      "criterio_aceptacion": "Foco inicial, retenido y recuperado; fondo aislado sin bloquear modal.",
+      "regresion": "Foco inicial, retenido y recuperado; fondo aislado sin bloquear modal. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "D2"
+    },
+    {
+      "id": "NAN-009",
+      "titulo": "El widget admite un tamaño donde casi no cabe el texto",
+      "prioridad": "media",
+      "tipo": "riesgo_diseno",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "codigo_y_revision_documental",
+      "detalle": "Referencias: [nanapp_widget_info.xml:2](C:/Users/Pablo/Desktop/nanapp/android/app/src/main/res/xml/nanapp_widget_info.xml:2), [nanapp_widget.xml:4](C:/Users/Pablo/Desktop/nanapp/android/app/src/main/res/layout/nanapp_widget.xml:4).\n\nA 130 dp de ancho, restando 12 de margen interior, 88 de controles, 2 de separación y 8 de margen del texto, quedan 20 dp para título/estado. Ambos se truncan a una línea. Es un defecto de composición en el mínimo admitido; el ancho efectivo depende del lanzador.\n\nCorrección: variante compacta con dos controles y descripción accesible, abriendo la app desde la raíz; mostrar texto cuando el ancho lo permita. Conservar tamaño pequeño y los botones de reproducción/pausa.",
+      "referencias": [
+        {
+          "archivo": "android/app/src/main/res/xml/nanapp_widget_info.xml",
+          "linea": 2
+        },
+        {
+          "archivo": "android/app/src/main/res/layout/nanapp_widget.xml",
+          "linea": 4
+        }
+      ],
+      "criterio_aceptacion": "Widget compacto con play/pausa útiles y texto cuando quepa.",
+      "regresion": "Widget compacto con play/pausa útiles y texto cuando quepa. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "D3"
+    },
+    {
+      "id": "NAN-010",
+      "titulo": "Atrás de Estadísticas anuncia un destino equivocado",
+      "prioridad": "baja",
+      "tipo": "error",
+      "severidad": "P3",
+      "estado": "abierto",
+      "evidencia": "codigo_y_revision_documental",
+      "detalle": "Referencias: [StatsView.tsx:54](C:/Users/Pablo/Desktop/nanapp/components/StatsView.tsx:54), [App.tsx:442](C:/Users/Pablo/Desktop/nanapp/App.tsx:442).\n\nLa etiqueta accesible dice Volver a herramientas y la acción vuelve a Sonidos. Su superficie normal aproximada es 36 por 36 CSS.\n\nCorrección: etiqueta Volver a sonidos y superficie coherente de 44–48.",
+      "referencias": [
+        {
+          "archivo": "components/StatsView.tsx",
+          "linea": 54
+        },
+        {
+          "archivo": "App.tsx",
+          "linea": 442
+        }
+      ],
+      "criterio_aceptacion": "Destino accesible correcto y área táctil coherente.",
+      "regresion": "Destino accesible correcto y área táctil coherente. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "D4"
+    },
+    {
+      "id": "NAN-011",
+      "titulo": "Un libro aparece como producto de descanso",
+      "prioridad": "baja",
+      "tipo": "error",
+      "severidad": "P3",
+      "estado": "abierto",
+      "evidencia": "reproduccion_logica_y_codigo",
+      "detalle": "Referencias: [es.json:129](C:/Users/Pablo/Desktop/nanapp/data/products/es.json:129), [productCatalog.ts:21](C:/Users/Pablo/Desktop/nanapp/services/productCatalog.ts:21).\n\nLibros Cuna a Luna (id19) está clasificado sleep, tiene descripción de opción de descanso y sale en Productos, no en Biblioteca. Reproducción con la función actual: inProducts=true, inLibrary=false. No se propone trasladar automáticamente todos los libros-juguete: su categoría puede ser intencional.\n\nCorrección: revisar la categoría y escribir una descripción propia de lectura, manteniendo exactamente el enlace afiliado y su búsqueda intencional.",
+      "referencias": [
+        {
+          "archivo": "data/products/es.json",
+          "linea": 129
+        },
+        {
+          "archivo": "services/productCatalog.ts",
+          "linea": 21
+        }
+      ],
+      "criterio_aceptacion": "Libro en categoría y descripción propias, conservando afiliación.",
+      "regresion": "Libro en categoría y descripción propias, conservando afiliación. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false,
+      "referencia_anterior": "E1"
+    },
+    {
+      "id": "NAN-012",
+      "titulo": "Pausar ruido de fondo durante conversación y juego",
+      "prioridad": "baja",
+      "tipo": "mejora",
+      "severidad": null,
+      "estado": "propuesto",
+      "evidencia": "revision_documental_o_muestra_existente",
+      "detalle": "Relacionar las conversaciones, canciones y juegos con pausar el ruido de fondo. [NHS: aprender a hablar](https://www.nhs.uk/baby/babys-development/play-and-learning/help-your-baby-learn-to-talk/) apoya un entorno de escucha claro. No se ha demostrado que esta app cause retraso del lenguaje. Referencia de implementación: services/careGuides.ts:68.",
+      "referencias": [
+        {
+          "archivo": "services/careGuides.ts",
+          "linea": 68
+        }
+      ],
+      "criterio_aceptacion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores.",
+      "regresion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-013",
+      "titulo": "Sugerencias de Academia desde etapas tempranas",
+      "prioridad": "baja",
+      "tipo": "mejora",
+      "severidad": null,
+      "estado": "propuesto",
+      "evidencia": "revision_documental_o_muestra_existente",
+      "detalle": "Incluir comunicación y vínculo en las sugerencias desde el nacimiento: AcademyView.tsx:36 prioriza antes de seis meses fiebre, fórmula y leche; desarrollo no aparece hasta doce meses entre las sugerencias. Las demás guías siguen accesibles. Evitar asumir el tipo de alimentación familiar. [NHS: comprender al bebé](https://www.nhs.uk/best-start-in-life/baby/baby-basics/bonding-with-your-baby/understanding-your-baby/).",
+      "referencias": [
+        {
+          "archivo": "components/AcademyView.tsx",
+          "linea": 36
+        }
+      ],
+      "criterio_aceptacion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores.",
+      "regresion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-014",
+      "titulo": "Más ejemplos de juego y señales de pausa",
+      "prioridad": "baja",
+      "tipo": "mejora",
+      "severidad": null,
+      "estado": "propuesto",
+      "evidencia": "revision_documental_o_muestra_existente",
+      "detalle": "Ampliar la guía de juego con actividades breves, sin compras ni métricas de rendimiento, y señales de pausa. Referencia: services/careGuides.ts:80. [CDC: actividades cotidianas](https://www.cdc.gov/act-early/milestones/1-year.html) y NHS anterior son fuentes de orientación; adaptar actividades a la etapa sin convertirlas en plazos obligatorios.",
+      "referencias": [
+        {
+          "archivo": "services/careGuides.ts",
+          "linea": 80
+        }
+      ],
+      "criterio_aceptacion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores.",
+      "regresion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-015",
+      "titulo": "Descripción neutral de rabietas",
+      "prioridad": "baja",
+      "tipo": "mejora",
+      "severidad": null,
+      "estado": "propuesto",
+      "evidencia": "revision_documental_o_muestra_existente",
+      "detalle": "Quitar la explicación causal única de «Muestra rabietas (independencia)» en services/milestoneCatalog.ts:175, conservando su identificador. El [NHS sobre rabietas](https://www.nhs.uk/baby/babys-development/behaviour/temper-tantrums/) describe varios factores posibles.",
+      "referencias": [
+        {
+          "archivo": "services/milestoneCatalog.ts",
+          "linea": 175
+        }
+      ],
+      "criterio_aceptacion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores.",
+      "regresion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-016",
+      "titulo": "Composición de recuerdos con pocos eventos",
+      "prioridad": "baja",
+      "tipo": "mejora",
+      "severidad": null,
+      "estado": "propuesto",
+      "evidencia": "revision_documental_o_muestra_existente",
+      "detalle": "Dar una composición propia a historias mensuales breves: las imágenes existentes con dos acontecimientos y una medida dejan mucho espacio vacío. No hay solape confirmado en los ejemplos inspeccionados. Referencia: services/storyExport.ts:22.",
+      "referencias": [
+        {
+          "archivo": "services/storyExport.ts",
+          "linea": 22
+        }
+      ],
+      "criterio_aceptacion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores.",
+      "regresion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-017",
+      "titulo": "Descripciones específicas de productos",
+      "prioridad": "baja",
+      "tipo": "mejora",
+      "severidad": null,
+      "estado": "propuesto",
+      "evidencia": "revision_documental_o_muestra_existente",
+      "detalle": "Recuperar valor editorial específico en Descubrir: los 120 artículos tienen features vacías y descripciones largas con la misma fórmula de no verificación. Es prudente no prometer prestaciones sin verificar, pero se puede explicar qué tipo de artículo es, usos y qué comparar, manteniendo los avisos y la monetización. No es evidencia de productos peligrosos.",
+      "referencias": [
+        {
+          "archivo": "data/products/es.json",
+          "linea": 7
+        }
+      ],
+      "criterio_aceptacion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores.",
+      "regresion": "Revisión editorial con datos reales, fuentes pertinentes y sin introducir diagnósticos, promesas o cambios de identificadores. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "primera_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-018",
+      "titulo": "Vacunas resalta un bebé y puede guardar para otro durante cambio pendiente",
+      "prioridad": "alta",
+      "tipo": "error",
+      "severidad": "P1",
+      "estado": "abierto",
+      "evidencia": "componente_actual_con_adaptador_diferido",
+      "detalle": "Elegir Berta desde Ana con cambio pendiente. Traza reproducida: selectedHighlight=Berta, activeContext=Ana, saveDisabled=false, writtenBabyId=A. La key no remonta hasta confirmar contexto. No se afirma que ocurra después del cambio confirmado.",
+      "referencias": [
+        {
+          "archivo": "components/tools/VaccinesWidget.tsx",
+          "linea": 91,
+          "extracto": "setViewBabyId(baby.id);"
+        },
+        {
+          "archivo": "services/BabyContext.tsx",
+          "linea": 43,
+          "extracto": "await persistFamilyDurably(NativeStorage,next,previous);"
+        }
+      ],
+      "criterio_aceptacion": "Indicador y destino coinciden; impedir guardado ambiguo durante cambio lento, fallido o exitoso.",
+      "regresion": "Indicador y destino coinciden; impedir guardado ambiguo durante cambio lento, fallido o exitoso. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-019",
+      "titulo": "Cerrar Ajustes desmonta el perfil durante su guardado",
+      "prioridad": "media",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "componentes_actuales_con_promesa_diferida",
+      "detalle": "Submit pendiente → Cerrar o fondo → rechazo. Traza: save-start,parent-close,save-failed-after-parent-close. El error solo queda en el formulario cerrado.",
+      "referencias": [
+        {
+          "archivo": "components/SettingsModal.tsx",
+          "linea": 75,
+          "extracto": "onClick={onClose}"
+        },
+        {
+          "archivo": "components/BabyProfileForm.tsx",
+          "linea": 14,
+          "extracto": "return <form className=\"space-y-4 w-full text-left\" onSubmit={async event=>{event.preventDefault();if(locked.current)return;locked.current=true;setSaving(true);setError('');try{const value=profileEntr"
+        }
+      ],
+      "criterio_aceptacion": "Todas las salidas respetan guardado pendiente y, ante fallo, conservan campos/error/reintento visibles.",
+      "regresion": "Todas las salidas respetan guardado pendiente y, ante fallo, conservan campos/error/reintento visibles. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-020",
+      "titulo": "Método de medida desconocido se presenta como longitud tumbado",
+      "prioridad": "alta",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "componente_actual_y_funciones",
+      "detalle": "Sin indicar es valor inicial del formulario. unknown/ausente muestran Longitud tumbado y referencias OMS; standing se excluye. El relato transforma incluso talla de pie en longitud. No se ha demostrado daño clínico. Fuente: https://www.aap.org/en/patient-care/newborn-infant-and-early-childhood-nutrition/newborn-and-infant-nutrition-assessment-tools/anthropometric-measurements/",
+      "referencias": [
+        {
+          "archivo": "components/tools/visualizations/GrowthChart.tsx",
+          "linea": 15,
+          "extracto": "const hasStanding=type==='height'&&logs.some(log=>log.heightMethod==='standing');"
+        },
+        {
+          "archivo": "services/babyStory.ts",
+          "linea": 41,
+          "extracto": "const detail=[log.weightKg?`${decimal(log.weightKg)} kg`:'',log.heightCm?`${decimal(log.heightCm)} cm de longitud`:'',log.headCm?`${decimal(log.headCm)} cm de perímetro craneal`:''].filter(Boolean).jo"
+        }
+      ],
+      "criterio_aceptacion": "Desconocido permanece neutral; referencias solo con método pertinente confirmado; conservar método en relato/PDF sin convertir centímetros.",
+      "regresion": "Desconocido permanece neutral; referencias solo con método pertinente confirmado; conservar método en relato/PDF sin convertir centímetros. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-021",
+      "titulo": "Autoguardado materno rechazado deja de verse al reabrir",
+      "prioridad": "media",
+      "tipo": "riesgo_condicionado",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "SyncStorage_actual_con_fallo_inyectado",
+      "detalle": "Fallar Preferences.set al añadir hidratación. Reproducción central: visibleBefore=2,mirrorRecords=2,nativeRecords=1,visibleAfterReopen=1. Existe aviso global: no es silencioso. No se pierden registros nativos anteriores; se pierde visibilidad de la nueva entrada no confirmada aunque exista en espejo.",
+      "referencias": [
+        {
+          "archivo": "components/tools/MamaWidget.tsx",
+          "linea": 62,
+          "extracto": "useEffect(() => saveJSON(STORAGE_KEYS.hydration, hydrationLogs), [hydrationLogs]);"
+        },
+        {
+          "archivo": "services/StorageService.ts",
+          "linea": 28,
+          "extracto": "if (value !== null) this.cache[key] = value;"
+        }
+      ],
+      "criterio_aceptacion": "Estado pendiente/reintento y recuperación que no descarte sin explicar una entrada recuperable; no sustituir ciegamente datos nativos por espejo antiguo.",
+      "regresion": "Estado pendiente/reintento y recuperación que no descarte sin explicar una entrada recuperable; no sustituir ciegamente datos nativos por espejo antiguo. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-022",
+      "titulo": "Aviso nativo persistente sin fila visible en Mis avisos",
+      "prioridad": "alta",
+      "tipo": "riesgo_interrupcion",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "funcion_actual_con_adaptador_persistente",
+      "detalle": "Programar y simular interrupción antes de guardar JSON: nativePending=[{id:1503600000,repeat:true}],localReminderRows=[]. También posible si guardar y cancelar compensatoriamente fallan. La caída física del proceso no se ha probado.",
+      "referencias": [
+        {
+          "archivo": "services/reminders.ts",
+          "linea": 29,
+          "extracto": "await api.schedule({notifications:[{id,title:name,body:'Tu recordatorio de Nanapp.',schedule:plan.schedule,extra:{nanappReminder:true}}]});"
+        },
+        {
+          "archivo": "components/tools/RemindersWidget.tsx",
+          "linea": 13,
+          "extracto": "useEffect(()=>{if(!android)return;let alive=true;const refresh=()=>{void LocalNotifications.getPending().then(result=>{if(alive)setPending(new Set(result.notifications.map(notification=>notification.i"
+        }
+      ],
+      "criterio_aceptacion": "Intención duradera y reconciliación; todo aviso propio pendiente puede verse/cancelarse individualmente después de reabrir.",
+      "regresion": "Intención duradera y reconciliación; todo aviso propio pendiente puede verse/cancelarse individualmente después de reabrir. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-023",
+      "titulo": "Aviso puntual vencido durante permisos aparece pendiente sin alarma",
+      "prioridad": "alta",
+      "tipo": "error_condicionado",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "funcion_actual_y_fuente_del_plugin_instalado",
+      "detalle": "Preparar 08:01 a las 08:00:30; conceder permiso 90 s después. minutesPast=1,scheduleStillCalled=true,storedActive=true. El plugin descarta at pasado sin rechazar llamada y conserva ID en su almacén; getPending no demuestra entrega.",
+      "referencias": [
+        {
+          "archivo": "services/reminders.ts",
+          "linea": 27,
+          "extracto": "let permission=await api.checkPermissions();if(permission.display!=='granted')permission=await api.requestPermissions();if(permission.display!=='granted')throw new Error('No se ha programado el aviso."
+        }
+      ],
+      "criterio_aceptacion": "Revalidar fecha después de permisos y antes de programar; pedir otra hora si venció, sin mostrar éxito. Probar puntual/diario/permiso denegado.",
+      "regresion": "Revalidar fecha después de permisos y antes de programar; pedir otra hora si venció, sin mostrar éxito. Probar puntual/diario/permiso denegado. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-024",
+      "titulo": "Volumen o silencio aparentan aplicarse si falla el control Android",
+      "prioridad": "alta",
+      "tipo": "error_condicionado",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "hook_actual_con_API_rechazada",
+      "detalle": "En reproducción activa, rechazar setVolume. Traza: appVolume=.1,savedVolume=.1,nativeOutputUnchanged=true,toasts=[]. El mismo efecto gestiona mute y getState no devuelve volumen para resincronizar. No demuestra un nivel acústico ni daño.",
+      "referencias": [
+        {
+          "archivo": "services/hooks/useAudioEngine.ts",
+          "linea": 116,
+          "extracto": "if (android()) void NativeAudio.setVolume({volume:isMuted ? 0 : playbackVolume(volume)}).catch(() => {});"
+        },
+        {
+          "archivo": "android/app/src/main/java/com/pabloasturias/nanapp/AudioForegroundService.java",
+          "linea": 792,
+          "extracto": "static JSObject playbackState() {"
+        }
+      ],
+      "criterio_aceptacion": "Mostrar fallo/pendiente y no fingir cambio confirmado; recuperación coherente, respuestas fuera de orden y vuelta al primer plano.",
+      "regresion": "Mostrar fallo/pendiente y no fingir cambio confirmado; recuperación coherente, respuestas fuera de orden y vuelta al primer plano. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-025",
+      "titulo": "Fechas mezclan el idioma fijado con el del teléfono",
+      "prioridad": "baja",
+      "tipo": "incoherencia",
+      "severidad": "P3",
+      "estado": "abierto",
+      "evidencia": "codigo",
+      "detalle": "App española en teléfono en-US: locale implícito permite formatos MM/DD o AM/PM entre textos españoles. No implica que toda la app se traduzca a inglés.",
+      "referencias": [
+        {
+          "archivo": "components/tools/VaccinesWidget.tsx",
+          "linea": 198,
+          "extracto": "{new Date(log.timestamp).toLocaleDateString()}"
+        },
+        {
+          "archivo": "components/BackupPanel.tsx",
+          "linea": 77,
+          "extracto": "<p className=\"text-sm text-white\">Copia del {new Date(pending.createdAt).toLocaleString()}</p>"
+        }
+      ],
+      "criterio_aceptacion": "Un criterio explícito de presentación, probado con teléfono es-ES y en-US.",
+      "regresion": "Un criterio explícito de presentación, probado con teléfono es-ES y en-US. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-026",
+      "titulo": "Nombre de archivo usa día UTC y puede discrepar del día local",
+      "prioridad": "baja",
+      "tipo": "incoherencia",
+      "severidad": "P3",
+      "estado": "abierto",
+      "evidencia": "calculo_fecha",
+      "detalle": "Madrid 24/11 a las00:30 → toISOString genera sufijo2026-11-23 en imagen/copia. No cambia el contenido del registro.",
+      "referencias": [
+        {
+          "archivo": "components/KeepsakeModal.tsx",
+          "linea": 82,
+          "extracto": "const name=`nanapp-${design === 'complete' ? 'recuerdo' : layout === 'story' ? 'historia' : 'postal'}-${new Date(now).toISOString().slice(0,10)}.${format}`;"
+        },
+        {
+          "archivo": "components/BackupPanel.tsx",
+          "linea": 68,
+          "extracto": "const result = await exportData(`nanapp-copia-${new Date().toISOString().slice(0, 10)}.nanapp`);"
+        }
+      ],
+      "criterio_aceptacion": "Fecha de nombre coherente con la presentada, o UTC expresamente identificado; probar bordes de día.",
+      "regresion": "Fecha de nombre coherente con la presentada, o UTC expresamente identificado; probar bordes de día. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-027",
+      "titulo": "Perfil anidado puede desbordar a 320 px con texto grande",
+      "prioridad": "media",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "corregido_codigo_pendiente_dispositivo",
+      "evidencia": "Chromium real a320px y texto20px; teclado simulado",
+      "detalle": "Márgenes anidados dejan aproximadamente140px al formulario con raíz20px; fila Cancelar/Guardar puede no caber. No hay observación física ni captura que confirme el resultado.\n2026-12-06: confirmado: Guardar perfil llegaba a x328.97 en pantalla de320. Se redujeron anidamientos y se apiló el pie en móvil; nuevo límite derecho267px, con entrada214px de ancho. No prueba TalkBack ni IME físico.",
+      "referencias": [
+        {
+          "archivo": "components/SettingsModal.tsx",
+          "linea": 87
+        },
+        {
+          "archivo": "components/BabyProfileForm.tsx",
+          "linea": 25
+        }
+      ],
+      "criterio_aceptacion": "Confirmar o descartar con captura/interacción a320px y texto Más grande; si ocurre, reducir anidamiento o apilar pie.",
+      "regresion": "Confirmar o descartar con captura/interacción a320px y texto Más grande; si ocurre, reducir anidamiento o apilar pie. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": true,
+      "tipo_anterior": "hipotesis"
+    },
+    {
+      "id": "NAN-028",
+      "titulo": "Temporizador cambia de criterio entre app y notificación",
+      "prioridad": "media",
+      "tipo": "decision",
+      "severidad": null,
+      "estado": "pendiente_criterio",
+      "evidencia": "trazas_codigo",
+      "detalle": "Con15min configurados y1min restante, cambiar nana en app envía900s; desde notificación conserva unos60s. Documentación nativa anterior explicita conservar restante; fijar criterio global antes de cambiarlo.",
+      "referencias": [
+        {
+          "archivo": "App.tsx",
+          "linea": 165,
+          "extracto": "timer.start(true);"
+        },
+        {
+          "archivo": "docs/datos-lectura-reproductor-2026-10-31.md",
+          "linea": 39,
+          "extracto": "Se añaden anterior/siguiente siguiendo el orden de las nanas activas, además de reproducción/pausa y una acción para apagar en 15 minutos. Cambiar de sonido durante una pausa mantiene la pausa; el cam"
+        }
+      ],
+      "criterio_aceptacion": "Decidir apagado por sesión o por sonido y aplicarlo en app/notificación/widget; probar pausa y anterior/siguiente.",
+      "regresion": "Decidir apagado por sesión o por sonido y aplicarlo en app/notificación/widget; probar pausa y anterior/siguiente. Incluir el escenario descrito y un caso normal de control.",
+      "origen": "segunda_pasada",
+      "corregido": false
+    },
+    {
+      "id": "NAN-029",
+      "titulo": "Sobre Nanapp abre información y deshace su navegación",
+      "prioridad": "media",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "corregido_codigo_pendiente_dispositivo",
+      "evidencia": "revision_2026-12-06",
+      "detalle": "Settings ejecutaba onGoToStory seguido de onClose (history.back). Reproducción real: después de pulsar queda {tab:audio,modal:settings}. Corregido a una sola navegación; además permite cerrar el menú si el destino ya es la pestaña activa.",
+      "referencias": [
+        {
+          "archivo": "components/SettingsModal.tsx",
+          "linea": 264
+        },
+        {
+          "archivo": "App.tsx",
+          "linea": 223
+        }
+      ],
+      "criterio_aceptacion": "Pulsar la opción desde distintas pestañas y desde la propia información: destino story y menú cerrado, tras asentarse el historial.",
+      "regresion": "Pulsar la opción desde distintas pestañas y desde la propia información: destino story y menú cerrado, tras asentarse el historial.",
+      "origen": "auditoria_uso_real_2026-12-06",
+      "corregido": true,
+      "validacion_dispositivo": "pendiente"
+    },
+    {
+      "id": "NAN-030",
+      "titulo": "Campos ocultos al escribir: desplazamiento inoperante y viewport incompleto",
+      "prioridad": "alta",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "corregido_codigo_pendiente_dispositivo",
+      "evidencia": "revision_2026-12-06",
+      "detalle": "Primeras palabras: con360px visibles el textarea quedaba y432..526. El fieldset mostraba clientHeight176/scrollHeight459 pero scrollTop seguía0 incluso al asignarlo. Se pasó el scroll a un div real, con adaptación compartida al viewport, rescate del campo tras foco/entrada/resize, offset visual y adjustResize nativo. Caso posterior y160..254. Hay pruebas Chromium con teclado simulado; no demuestra teclado Android físico.",
+      "referencias": [
+        {
+          "archivo": "components/RecordDialog.tsx",
+          "linea": 32
+        },
+        {
+          "archivo": "services/keyboardViewport.ts",
+          "linea": 25
+        },
+        {
+          "archivo": "android/app/src/main/AndroidManifest.xml",
+          "linea": 26
+        }
+      ],
+      "criterio_aceptacion": "Texto y selección conservados; campo dentro del área visible y del contenedor, a393/320px, texto normal/grande y offset24; cierre de teclado restaura espacio. Repetir en Pixel.",
+      "regresion": "Texto y selección conservados; campo dentro del área visible y del contenedor, a393/320px, texto normal/grande y offset24; cierre de teclado restaura espacio. Repetir en Pixel.",
+      "origen": "auditoria_uso_real_2026-12-06",
+      "corregido": true,
+      "validacion_dispositivo": "pendiente"
+    },
+    {
+      "id": "NAN-031",
+      "titulo": "Enlace de valoración usa un paquete Android distinto",
+      "prioridad": "baja",
+      "tipo": "error",
+      "severidad": "P2",
+      "estado": "corregido_codigo_pendiente_dispositivo",
+      "evidencia": "revision_2026-12-06",
+      "detalle": "SupportModal apuntaba a com.nanapp.android, mientras Capacitor usa com.pabloasturias.nanapp. Corregida identidad y añadida regresión que compara el href real con la configuración. Esto no afirma que la ficha esté publicada ni comprueba Google Play.",
+      "referencias": [
+        {
+          "archivo": "components/SupportModal.tsx",
+          "linea": 11
+        }
+      ],
+      "criterio_aceptacion": "El enlace apunta al ID de la APK; comprobar disponibilidad de ficha al preparar publicación.",
+      "regresion": "El enlace apunta al ID de la APK; comprobar disponibilidad de ficha al preparar publicación.",
+      "origen": "auditoria_uso_real_2026-12-06",
+      "corregido": true,
+      "validacion_dispositivo": "pendiente"
+    },
+    {
+      "id": "NAN-032",
+      "titulo": "Lote de historias interrumpido dejó dependencias de TypeScript ausentes",
+      "prioridad": "media",
+      "tipo": "construccion",
+      "severidad": "P2",
+      "estado": "corregido_codigo_pendiente_dispositivo",
+      "evidencia": "revision_2026-12-06",
+      "detalle": "La primera comprobación de hoy falló: faltaban displayDates, growthLabels y StoryMonth.heightMethod en dos archivos sociales creados antes de la interrupción. Se completaron helpers y metadato opcional. Esta reparación deja el proyecto válido; no completa por sí sola la experiencia social anterior ni el resto del pool.",
+      "referencias": [
+        {
+          "archivo": "services/displayDates.ts",
+          "linea": 5
+        },
+        {
+          "archivo": "services/growthLabels.ts",
+          "linea": 2
+        },
+        {
+          "archivo": "services/babyStory.ts",
+          "linea": 7
+        }
+      ],
+      "criterio_aceptacion": "TypeScript resuelve módulos y metadatos; marcar por separado la integración y validación visual de la función social.",
+      "regresion": "TypeScript resuelve módulos y metadatos; marcar por separado la integración y validación visual de la función social.",
+      "origen": "auditoria_uso_real_2026-12-06",
+      "corregido": true,
+      "validacion_dispositivo": "pendiente"
+    },
+    {
+      "id": "NAN-033",
+      "titulo": "Aviso de seguridad pendiente en tar de herramientas Capacitor",
+      "prioridad": "media",
+      "tipo": "riesgo_dependencia",
+      "severidad": "P2",
+      "estado": "abierto",
+      "evidencia": "revision_2026-12-06",
+      "detalle": "npm audit de6dic detectó avisos en cross-spawn, minimatch y tar. npm audit fix --ignore-scripts corrigió los dos primeros y actualizó tar dentro de su rango, pero queda1aviso alto en tar7.5.24 de @capacitor/cli8.3.3. Las versiones8.3–8.6 consultadas siguen dependiendo de tar^7.5.3. No se fuerza una actualización mayor ni se afirma explotación; es herramienta de desarrollo, no código de reproducción Android.",
+      "referencias": [
+        {
+          "archivo": "package.json",
+          "linea": 36
+        }
+      ],
+      "criterio_aceptacion": "Actualizar mediante una ruta soportada/verificada y repetir auditoría del árbol; no ocultar mediante excepción ni forzar major sin comprobar.",
+      "regresion": "Actualizar mediante una ruta soportada/verificada y repetir auditoría del árbol; no ocultar mediante excepción ni forzar major sin comprobar.",
+      "origen": "auditoria_uso_real_2026-12-06",
+      "corregido": false,
+      "validacion_dispositivo": "pendiente"
+    }
+  ],
+  "comprobaciones_fisicas": [
+    {
+      "id": "PIX-01",
+      "titulo": "Actualizar conservando registros, perfiles y voces",
+      "estado": "pendiente_dispositivo",
+      "tipo": "comprobacion_no_bug_confirmado"
+    },
+    {
+      "id": "PIX-02",
+      "titulo": "Bloqueo/segundo plano/pausa y apagado real",
+      "estado": "pendiente_dispositivo",
+      "tipo": "comprobacion_no_bug_confirmado"
+    },
+    {
+      "id": "PIX-03",
+      "titulo": "Bluetooth, llamadas y desconexión",
+      "estado": "pendiente_dispositivo",
+      "tipo": "comprobacion_no_bug_confirmado"
+    },
+    {
+      "id": "PIX-04",
+      "titulo": "Widget mínimo, arranque frío y voz preparada",
+      "estado": "pendiente_dispositivo",
+      "tipo": "comprobacion_no_bug_confirmado"
+    },
+    {
+      "id": "PIX-05",
+      "titulo": "Guardar/compartir imagen y PDF con luna y foto; carpeta/cancelación",
+      "estado": "pendiente_dispositivo",
+      "tipo": "comprobacion_no_bug_confirmado"
+    },
+    {
+      "id": "PIX-06",
+      "titulo": "Copia cifrada y restauración con datos ficticios de varios bebés",
+      "estado": "pendiente_dispositivo",
+      "tipo": "comprobacion_no_bug_confirmado"
+    },
+    {
+      "id": "PIX-07",
+      "titulo": "TalkBack, teclado, foco y texto grande",
+      "estado": "pendiente_dispositivo",
+      "tipo": "comprobacion_no_bug_confirmado",
+      "nota": "Añadida regresión Chromium con viewport simulado; sigue pendiente IME/TalkBack real."
+    },
+    {
+      "id": "PIX-08",
+      "titulo": "Batería, arranque y muchos registros",
+      "estado": "pendiente_dispositivo",
+      "tipo": "comprobacion_no_bug_confirmado"
+    },
+    {
+      "id": "PIX-09",
+      "titulo": "Entrega de avisos tras permisos/reinicio/cambio horario",
+      "estado": "pendiente_dispositivo",
+      "tipo": "comprobacion_no_bug_confirmado"
+    }
+  ],
+  "descartes": [
+    {
+      "id": "DESC-01",
+      "supuesto": "Edición de vacuna persiste tras confirmar otro bebé",
+      "motivo": "La key de ToolsView remonta el componente. La ventana ANTERIOR a confirmación es NAN-018 y sí se reprodujo."
+    },
+    {
+      "id": "DESC-02",
+      "supuesto": "Toda lactancia manual carece de minutos",
+      "motivo": "Guarda minutos explícitos. El resumen es NAN-004, no un hallazgo adicional."
+    },
+    {
+      "id": "DESC-03",
+      "supuesto": "inert bloquea Datos y aviso legal",
+      "motivo": "Ambos usan portales fuera del padre inerte."
+    },
+    {
+      "id": "DESC-04",
+      "supuesto": "Compartir cancelado siempre anuncia compartido",
+      "motivo": "El mensaje actual dice Selector para compartir abierto."
+    },
+    {
+      "id": "DESC-05",
+      "supuesto": "Android backup contradice necesariamente nube propia inexistente",
+      "motivo": "Tus datos explica las copias del sistema."
+    },
+    {
+      "id": "DESC-06",
+      "supuesto": "Los40avisos lint son40bugs",
+      "motivo": "Compatibilidad/mantenimiento y errores confirmados son categorías diferentes."
+    }
+  ],
+  "referencias_historicas": [
+    "docs/auditoria-android-2026-11-22.md: correcciones aplicadas, no abiertas por defecto",
+    "docs/mejoras-experiencia-2026-11-23.md: APK y lint entonces",
+    "docs/auditoria-tecnica-pedagogica-diseno-2026-11-24.md: primera pasada"
+  ],
+  "revisiones": [
+    {
+      "fecha": "2026-12-06",
+      "ids_nuevos": [
+        "NAN-029",
+        "NAN-030",
+        "NAN-031",
+        "NAN-032",
+        "NAN-033"
+      ],
+      "confirmado_hipotesis": "NAN-027",
+      "unidad": [
+        "npm run typecheck",
+        "npm test"
+      ],
+      "interfaz": "npm run test:mobile-ui",
+      "revision_anterior": {
+        "head": "221511acadafc0c208938f54f3540a13ab03d0fd",
+        "incluye_cambios_sin_commit": true,
+        "huella_fuentes": "5928cc71347a7546d29b4ea27086b291815a4470b5a7dc46884e699efc2cd852",
+        "archivos_fuente": 219
+      }
+    }
+  ],
+  "ultima_verificacion": {
+    "fecha": "2026-12-06",
+    "comando": "npm run check",
+    "tipo": "TypeScript +196 pruebas de lógica +Vite build web +Chromium production preview",
+    "resultado": "correcto",
+    "comprobaciones_campos": 34,
+    "formularios": 9,
+    "teclado": "simulado",
+    "pixel": "pendiente",
+    "apk_nueva": false
+  }
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 
 export enum SoundType {
+  PARENT_VOICE = 'PARENT_VOICE',
   WHITE_NOISE = 'WHITE_NOISE',
   RAIN = 'RAIN',
   BROWN_NOISE = 'BROWN_NOISE',
@@ -24,11 +25,6 @@ export interface SoundOption {
   label: string;
   Icon: React.ComponentType<{ size?: number | string; strokeWidth?: number; className?: string }>;
   description: string;
-}
-
-export interface TimerOption {
-  minutes: number;
-  label: string;
 }
 
 export interface Product {

@@ -3,7 +3,7 @@ import { sameRecord } from '../../services/toolLogs';
 import { useRecordActions } from '../../services/hooks/useRecordActions';
 import { parseRecordDate,localInputDate } from '../../services/recordDates';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Syringe, Check, Calendar, ChevronRight, Plus, FlaskConical } from 'lucide-react';
+import { Syringe,Check,Plus } from 'lucide-react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { VaccineLog } from './types';
 import { useBaby } from '../../services/BabyContext';
@@ -16,7 +16,7 @@ export const VaccinesDashboard:React.FC=()=>{
     return <span>{logs.length?`${logs.length} administraciones anotadas`:'Su cartilla, con las fechas que anotes'}</span>;
 };
 
-export const VaccinesFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const VaccinesFull: React.FC<{ onClose: () => void }> = () => {
     const { t } = useLanguage();
     const {save,saving,error:recordError,logs,removeLog}=useRecordActions<VaccineLog>('vaccines');
     const [editing,setEditing]=useState<VaccineLog|null>(null);

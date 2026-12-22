@@ -1,6 +1,6 @@
-import { SoundType, SoundOption, TimerOption } from './types';
+import { SoundType,SoundOption } from './types';
 import { ShushIcon } from './components/icons/SoundIcons';
-import { CloudRain, Wind, Waves, Disc, Volume2, Music, Zap, TrainFront, PawPrint, Flame, Trees, Moon, Droplets, Fan, Heart, Speaker, Car, Activity } from 'lucide-react';
+import { CloudRain,Wind,Waves,Volume2,Music,Zap,TrainFront,PawPrint,Flame,Trees,Moon,Droplets,Fan,Mic,Heart,Speaker } from 'lucide-react';
 
 export const SOUNDS: SoundOption[] = [
   {
@@ -98,14 +98,6 @@ export const SOUNDS: SoundOption[] = [
     label: 'Grillos',
     Icon: Moon,
     description: 'Grillos sintéticos discretos sobre un fondo suave'
-  }
-];
-
-export const TIMER_OPTIONS: TimerOption[] = [
-  { minutes: 15, label: '15 min' },
-  { minutes: 30, label: '30 min' },
-  { minutes: 45, label: '45 min' },
-  { minutes: 60, label: '1 hora' },
-  { minutes: 120, label: '2 horas' },
-  { minutes: 0, label: '∞' }
+  },
+  {id:SoundType.PARENT_VOICE,label:'Tu voz',Icon:Mic,description:'Una voz que es hogar'},
 ];

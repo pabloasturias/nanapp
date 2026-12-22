@@ -1,6 +1,6 @@
 import { ConsultationSummary } from '../ConsultationSummary';
 import React,{useState} from 'react';
-import { Calendar,Download,Pencil,Plus,Trash2 } from 'lucide-react';
+import { Download,Pencil,Plus,Trash2 } from 'lucide-react';
 import { useBaby } from '../../services/BabyContext';
 import { useBabyToolData } from '../../services/hooks/useBabyToolData';
 import { useRecordActions } from '../../services/hooks/useRecordActions';

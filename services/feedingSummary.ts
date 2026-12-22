@@ -1,4 +1,4 @@
-import type { BottleLog, BreastfeedingLog } from '../components/tools/types';
+import type { BottleLog,BreastfeedingLog } from '../components/tools/types';
 
 export function parseBottleAmount(value: string): number | null {
     const normalized = value.trim().replace(',', '.');

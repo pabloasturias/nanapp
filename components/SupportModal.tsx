@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Heart, Star, ExternalLink, Shield } from 'lucide-react';
+import { X,Heart,Star,Shield } from 'lucide-react';
 import { useLanguage } from '../services/LanguageContext';
 
 interface SupportModalProps {
@@ -8,7 +8,7 @@ interface SupportModalProps {
   onGoToProducts: () => void;
 }
 
-const PACKAGE_NAME = "com.nanapp.android";
+const PACKAGE_NAME = "com.pabloasturias.nanapp";
 
 export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) => {
   const { t } = useLanguage();

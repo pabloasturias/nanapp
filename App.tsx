@@ -1,20 +1,18 @@
+import { dispatchOverlayBack,deferOverlayNavigation } from './services/backNavigation';
+import { restoredExportMessage } from './services/restoredExport';
+import { NativeVoice } from './services/voiceRecorder';
+import { NativeAudio } from './services/nativeAudio';
+import { selectedVoice,VOICE_LIBRARY_KEY } from './services/voiceLibrary';
+import { playbackVolume } from './services/volumeCurve';
 import { readingSize } from './components/ReadingSettings';
-import { YourDataModal } from './components/YourDataModal';
 import { BackupReminder } from './components/BackupReminder';
-import React, { useState, useEffect, useCallback } from 'react';
+import React,{ useState,useEffect,useCallback,useMemo,lazy,Suspense } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
 import { SoundButton } from './components/SoundButton';
 import { ManageSoundsModal } from './components/ManageSoundsModal';
 import { Controls } from './components/Controls';
 import { Visualizer } from './components/Visualizer';
-import { DiscoverView } from './components/DiscoverView';
-import { StoryView } from './components/StoryView';
-import { SettingsModal } from './components/SettingsModal';
-import { StatsView } from './components/StatsView';
-import { ToolsView } from './components/ToolsView';
-import { AcademyView } from './components/AcademyView';
 import { WhyItWorksModal } from './components/WhyItWorksModal';
-import { QuickInfoModal } from './components/QuickInfoModal';
 import { SupportModal } from './components/SupportModal';
 import { SafetyNoticeModal } from './components/SafetyNoticeModal';
 import { acknowledgeSafetyNotice, loadSafetyAcknowledgment } from './services/safetyNotice';
@@ -29,7 +27,7 @@ import { SplashScreen as NativeSplashScreen } from '@capacitor/splash-screen';
 import { Capacitor } from '@capacitor/core';
 import { SOUNDS } from './constants';
 import { SoundType } from './types';
-import { HelpCircle, SlidersHorizontal, ShieldCheck, Heart } from 'lucide-react';
+import { HelpCircle,SlidersHorizontal,ShieldCheck,Heart,Star,LayoutGrid } from 'lucide-react';
 import { LanguageProvider, useLanguage } from './services/LanguageContext';
 import { useAudioEngine } from './services/hooks/useAudioEngine';
 import { useTimer } from './services/hooks/useTimer';
@@ -39,9 +37,18 @@ import { NativeStorage } from './services/StorageService';
 import { preferredSound, adjacentSound } from './services/playbackChoice';
 import { CompactPlayer } from './components/CompactPlayer';
 import { PlaybackContext } from './services/PlaybackContext';
-import { presetKey, readListeningPreset } from './services/listeningPreset';
+import { presetKey, persistListeningPreset,matchesListeningPreset,readListeningPreset } from './services/listeningPreset';
 import { useBaby } from './services/BabyContext';
-import { KeepsakeModal } from './components/KeepsakeModal';
+
+const VoiceModal=lazy(()=>import('./components/VoiceModal').then(module=>({default:module.VoiceModal})));
+const YourDataModal=lazy(()=>import('./components/YourDataModal').then(module=>({default:module.YourDataModal})));
+const DiscoverView=lazy(()=>import('./components/DiscoverView').then(module=>({default:module.DiscoverView})));
+const StoryView=lazy(()=>import('./components/StoryView').then(module=>({default:module.StoryView})));
+const SettingsModal=lazy(()=>import('./components/SettingsModal').then(module=>({default:module.SettingsModal})));
+const StatsView=lazy(()=>import('./components/StatsView').then(module=>({default:module.StatsView})));
+const ToolsView=lazy(()=>import('./components/ToolsView').then(module=>({default:module.ToolsView})));
+const AcademyView=lazy(()=>import('./components/AcademyView').then(module=>({default:module.AcademyView})));
+const KeepsakeModal=lazy(()=>import('./components/KeepsakeModal').then(module=>({default:module.KeepsakeModal})));
 
 const AppContent: React.FC = () => {
     const { t } = useLanguage();
@@ -63,6 +70,17 @@ const AppContent: React.FC = () => {
             window.removeEventListener('nanapp_storage_error', onStorageError);
             window.removeEventListener('nanapp_toast', onToast);
         };
+    }, []);
+
+    useEffect(() => {
+        if (Capacitor.getPlatform() !== 'android') return;
+        let disposed=false,listener:{remove:()=>Promise<void>}|undefined;
+        void CapacitorApp.addListener('appRestoredResult',result=>{
+            if(disposed)return;
+            const message=restoredExportMessage(result);
+            if(message)showNotification(message);
+        }).then(handle=>{if(disposed)void handle.remove();else listener=handle;}).catch(()=>{});
+        return()=>{disposed=true;void listener?.remove();};
     }, []);
 
     useEffect(()=>{const apply=()=>{document.documentElement.dataset.textSize=readingSize(NativeStorage.getItem('nanapp_text_size'));};apply();window.addEventListener('nanapp_reading_changed',apply);return()=>window.removeEventListener('nanapp_reading_changed',apply);},[]);
@@ -93,10 +111,25 @@ const AppContent: React.FC = () => {
     const audio = useAudioEngine(parseFloat(NativeStorage.getItem('dw_volume') || '0.2'), activeBaby?.id, activeSoundIds);
     const timer = useTimer(parseInt(NativeStorage.getItem('dw_duration') || '15', 10));
     const { logSession } = useStatistics();
-    const [presetRevision,refreshPreset]=useState(0);
+    const [presetRevision,refreshPreset]=useState(0),[voiceRevision,refreshVoices]=useState(0);
+    useEffect(()=>{const changed=()=>refreshVoices(value=>value+1);window.addEventListener('nanapp_voices_changed',changed);return()=>window.removeEventListener('nanapp_voices_changed',changed);},[]);
+    const rememberedVoice=useMemo(()=>{try{return selectedVoice(NativeStorage.getItem(VOICE_LIBRARY_KEY));}catch{return null;}},[voiceRevision]);
     let listeningPreset:ReturnType<typeof readListeningPreset>=null;
     try{listeningPreset=activeBaby?readListeningPreset(NativeStorage.getItem(presetKey(activeBaby.id))):null;}catch{}
-    const selectedSound = SOUNDS.find(sound => sound.id === (audio.currentSound ?? listeningPreset?.sound ?? preferredSound(NativeStorage.getItem('dw_sound'),activeSoundIds))) ?? SOUNDS[0];
+    const selectedSound = SOUNDS.find(sound => sound.id === (audio.currentSound ?? listeningPreset?.sound ?? (NativeStorage.getItem('dw_sound')===SoundType.PARENT_VOICE&&rememberedVoice?SoundType.PARENT_VOICE:preferredSound(NativeStorage.getItem('dw_sound'),activeSoundIds)))) ?? SOUNDS[0];
+    const [savingPreset,setSavingPreset]=useState(false);
+    const presetMatches=matchesListeningPreset(listeningPreset,{sound:selectedSound.id,volume:audio.volume,minutes:timer.isActive?timer.duration:null});
+    const saveListeningPreset=async()=>{
+        if(!activeBaby||savingPreset)return;
+        setSavingPreset(true);
+        try{
+            await persistListeningPreset(NativeStorage,activeBaby.id,{sound:selectedSound.id,volume:audio.volume,minutes:timer.isActive?timer.duration:null});
+            refreshPreset(value=>value+1);
+            showNotification(`Nana, volumen y duración recordados para ${activeBaby.name}.`);
+        }catch(error){showNotification(error instanceof Error?error.message:'No se pudo confirmar el cambio de ajustes.');}
+        finally{setSavingPreset(false);}
+    };
+    const voiceDisplayName=audio.voiceName||rememberedVoice?.name||'Tu voz';
     useEffect(()=>{if(audio.currentSound||Capacitor.getPlatform()==='android'&&!audio.nativeState)return;if(listeningPreset){audio.setVolume(listeningPreset.volume);timer.applyPreset(listeningPreset.minutes,false);}},[activeBaby?.id,presetRevision,audio.currentSound,audio.nativeState!==null]);
 
 
@@ -114,8 +147,8 @@ const AppContent: React.FC = () => {
         if (safetyStatus === 'needed' && audio.isPlaying) handlePause();
     }, [safetyStatus, audio.isPlaying, handlePause]);
 
-    const handleStop = useCallback((longFade = false) => {
-        audio.stop(longFade);
+    const handleStop = useCallback((longFade = false,immediate=false) => {
+        audio.stop(longFade,immediate);
         timer.stop();
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
     }, [audio.stop, timer.stop]);
@@ -162,8 +195,8 @@ const AppContent: React.FC = () => {
     const [showWhyModal, setShowWhyModal] = useState(false);
     const [showSupportModal, setShowSupportModal] = useState(false);
     const [showLegalModal, setShowLegalModal] = useState(false);
+    const [showVoice,setShowVoice]=useState(()=>window.history.state?.modal==='voice');
     const [showKeepsake, setShowKeepsake] = useState(false);
-    const [quickInfoType, setQuickInfoType] = useState<'colic' | 'arsenic' | null>(null);
 
     const [isPageVisible, setIsPageVisible] = useState(true);
     const [isOffline, setIsOffline] = useState(!navigator.onLine);
@@ -180,16 +213,15 @@ const AppContent: React.FC = () => {
             setShowSupportModal(state.modal === 'support');
             setShowLegalModal(state.modal === 'legal');
             setShowKeepsake(state.modal === 'keepsake');
-            if (state.modal === 'info_colic') setQuickInfoType('colic');
-            else if (state.modal === 'info_arsenic') setQuickInfoType('arsenic');
-            else setQuickInfoType(null);
+            setShowVoice(state.modal === 'voice');
         };
         window.addEventListener('popstate', handlePopState);
         return () => window.removeEventListener('popstate', handlePopState);
     }, []);
 
     const navigateToTab = (tab: typeof activeTab) => {
-        if (tab === activeTab) return;
+        if (tab === activeTab && !window.history.state?.modal) return;
+        const navigate=()=>{
         setActiveTab(tab);
         setShowSettings(false);
         setShowData(false);
@@ -198,13 +230,31 @@ const AppContent: React.FC = () => {
         setShowSupportModal(false);
         setShowLegalModal(false);
         setShowKeepsake(false);
-        setQuickInfoType(null);
+        setShowVoice(false);
         window.history.pushState({ tab, modal: undefined }, '');
+        };
+        if(deferOverlayNavigation(navigate)){dispatchOverlayBack();return;}
+        navigate();
     };
 
     useEffect(()=>{const openAudio=()=>navigateToTab('audio');window.addEventListener('nanapp_open_audio',openAudio);return()=>window.removeEventListener('nanapp_open_audio',openAudio);},[activeTab]);
 
+    useEffect(()=>{
+        if(Capacitor.getPlatform()!=='android')return;
+        let disposed=false,listener:{remove:()=>Promise<void>}|undefined;
+        const open=({url}:{url:string})=>{
+            if(disposed||url!=='nanapp://sounds')return;
+            const navigate=()=>{if(disposed)return;window.history.pushState({tab:'audio'},'');setActiveTab('audio');setShowVoice(false);setShowSettings(false);setShowData(false);setShowManageSounds(false);setShowKeepsake(false);setShowWhyModal(false);setShowLegalModal(false);setShowSupportModal(false);};
+            if(deferOverlayNavigation(navigate)){dispatchOverlayBack();return;}
+            navigate();
+        };
+        void CapacitorApp.getLaunchUrl().then(result=>{if(result)open(result);}).catch(()=>{});
+        void CapacitorApp.addListener('appUrlOpen',open).then(value=>{if(disposed)void value.remove();else listener=value;});
+        return()=>{disposed=true;void listener?.remove();};
+    },[]);
+
     const openModal = (modalName: string) => {
+        if (modalName === 'voice') setShowVoice(true);
         if (modalName === 'settings') setShowSettings(true);
         if (modalName === 'data') setShowData(true);
         if (modalName === 'manage') setShowManageSounds(true);
@@ -212,8 +262,6 @@ const AppContent: React.FC = () => {
         if (modalName === 'support') setShowSupportModal(true);
         if (modalName === 'legal') setShowLegalModal(true);
         if (modalName === 'keepsake') setShowKeepsake(true);
-        if (modalName === 'info_colic') setQuickInfoType('colic');
-        if (modalName === 'info_arsenic') setQuickInfoType('arsenic');
         window.history.pushState({ tab: activeTab, modal: modalName }, '');
     };
 
@@ -228,8 +276,9 @@ const AppContent: React.FC = () => {
         const initBackButton = async () => {
             const listener = await CapacitorApp.addListener('backButton', () => {
                 if (NativeStorage.isErasing()) return;
+                if (dispatchOverlayBack()) return;
                 if (!safetyReady) { void CapacitorApp.minimizeApp(); return; }
-                if (showData || showSettings || showManageSounds || showWhyModal || showSupportModal || showLegalModal || showKeepsake || quickInfoType !== null || window.history.state?.toolId || window.history.state?.guideId || window.history.state?.productId) {
+                if (showData || showSettings || showManageSounds || showWhyModal || showSupportModal || showLegalModal || showKeepsake || showVoice || window.history.state?.toolId || window.history.state?.guideId || window.history.state?.productId || window.history.state?.discoverSection) {
                     closeModal();
                 } else if (activeTab !== 'audio') {
                     navigateToTab('audio');
@@ -246,10 +295,15 @@ const AppContent: React.FC = () => {
             disposed = true;
             void sub?.remove();
         };
-    }, [safetyReady, showData, showSettings, showManageSounds, showWhyModal, showSupportModal, showLegalModal, showKeepsake, quickInfoType, activeTab]);
+    }, [safetyReady, showData, showSettings, showManageSounds, showWhyModal, showSupportModal, showLegalModal, showKeepsake, showVoice, activeTab]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && dispatchOverlayBack()) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                return;
+            }
             if (e.code === 'Space') {
                 if (!safetyReady || (e.target as HTMLElement)?.closest('[role="dialog"]')) return;
                 if ((e.target as HTMLElement)?.closest('input, textarea, select, button, [contenteditable="true"]')) return;
@@ -258,8 +312,8 @@ const AppContent: React.FC = () => {
                 else handlePlay();
             }
         };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
+        window.addEventListener('keydown', handleKeyDown, true);
+        return () => window.removeEventListener('keydown', handleKeyDown, true);
     }, [safetyReady, audio.isPlaying, audio.pause, audio.play, handlePlay, handlePause]);
 
     useEffect(() => {
@@ -279,7 +333,7 @@ const AppContent: React.FC = () => {
 
     useEffect(() => {
         if (Capacitor.getPlatform() !== 'android' && 'mediaSession' in navigator && audio.currentSound) {
-            const soundLabel = t(audio.currentSound as any);
+            const soundLabel = audio.currentSound===SoundType.PARENT_VOICE?audio.voiceName:t(audio.currentSound as any);
             if (audio.isPlaying) {
                 navigator.mediaSession.playbackState = 'playing';
                 navigator.mediaSession.metadata = new MediaMetadata({
@@ -305,7 +359,7 @@ const AppContent: React.FC = () => {
                 if (silentAudio) silentAudio.pause();
             }
         }
-    }, [audio.isPlaying, audio.isPaused, audio.currentSound, t, handlePlay, handlePause, handleStop, handlePrevSound, handleNextSound]);
+    }, [audio.isPlaying, audio.isPaused, audio.currentSound, audio.voiceName, t, handlePlay, handlePause, handleStop, handlePrevSound, handleNextSound]);
 
     useEffect(() => {
         if (Capacitor.getPlatform() === 'android' || !audio.isPlaying || !audio.currentSound) return;
@@ -341,32 +395,42 @@ const AppContent: React.FC = () => {
 
 
 
+    useEffect(()=>{
+        if(Capacitor.getPlatform()!=='android'||!safetyReady||NativeStorage.isErasing())return;
+        const voiceId=selectedSound.id===SoundType.PARENT_VOICE?rememberedVoice?.id:undefined;
+        void NativeAudio.configureWidget({sound:selectedSound.id,label:selectedSound.id===SoundType.PARENT_VOICE?voiceDisplayName:selectedSound.label,volume:audio.isMuted?0:playbackVolume(audio.volume),seconds:timer.isActive?timer.duration*60:null,babyId:activeBaby?.id,voiceId,queue:activeSoundIds}).catch(()=>{});
+    },[safetyReady,selectedSound.id,rememberedVoice?.id,voiceDisplayName,audio.volume,audio.isMuted,timer.duration,timer.isActive,activeBaby?.id,activeSoundIds.join('|')]);
+
     const renderContent = () => {
         if (activeTab === 'audio') {
             return <div className="nana-screen flex-1 flex flex-col min-h-0 px-4 sm:px-6">
-                <div className="nana-context shrink-0 flex items-center gap-3 py-3">
+                <div className="nana-context shrink-0 flex items-center gap-2 py-1">
                     {babies.length ? <label className="flex-1 min-w-0 flex items-center gap-2 text-xs text-slate-400">Nanas de
-                        <select aria-label="Bebé para estas nanas" value={activeBaby?.id ?? ''} onChange={event=>setActiveBabyId(event.target.value)} className="bg-transparent text-orange-50 text-sm py-2 min-w-0 max-w-[170px] rounded-lg">
+                        <select aria-label="Bebé para estas nanas" value={activeBaby?.id ?? ''} onChange={event=>setActiveBabyId(event.target.value)} className="bg-transparent text-orange-50 text-sm py-2 min-w-0 max-w-[130px] rounded-lg">
                             {babies.map(baby=><option key={baby.id} value={baby.id} className="bg-slate-900">{baby.name}</option>)}
                         </select>
-                    </label> : <button type="button" onClick={()=>openModal('settings')} className="flex-1 text-left py-2 text-xs text-slate-400">Personaliza sus nanas · Crear perfil</button>}
-                    <button type="button" onClick={()=>openModal('keepsake')} className="flex items-center gap-1.5 text-xs py-2 text-orange-100/80"><Heart size={14}/>Su recuerdo</button>
+                    </label> : <button type="button" onClick={()=>openModal('settings')} className="flex-1 text-left py-2 text-xs text-slate-400">Perfil del bebé · Opcional</button>}
+                    <button type="button" onClick={()=>openModal('keepsake')} className="shrink-0 min-h-11 flex items-center gap-1.5 text-xs text-orange-100/80"><Heart size={14}/>Su recuerdo</button>
+                    {Capacitor.getPlatform()==='android'&&<button type="button" aria-label="Añadir widget de Nanapp" title="Añadir widget" onClick={()=>{void NativeAudio.pinWidget().then(({supported})=>{if(!supported)showNotification('Mantén pulsada la pantalla de inicio de Android, entra en Widgets y busca Nanapp.');}).catch(()=>showNotification('No se pudo abrir el selector. Busca Nanapp en los widgets de Android.'));}} className="shrink-0 w-11 h-11 grid place-items-center rounded-xl text-slate-400 hover:bg-white/5"><LayoutGrid size={17}/></button>}
                 </div>
                 <div className="shrink-0">
-                    <Controls sound={selectedSound} isPlaying={audio.isPlaying} isPaused={audio.isPaused} onPlay={handlePlay} onPause={handlePause} onStop={()=>handleStop(false)}
+                    <Controls firstListen={!babies.length&&!audio.currentSound} sound={selectedSound} voiceName={selectedSound.id===SoundType.PARENT_VOICE?voiceDisplayName:undefined} isPlaying={audio.isPlaying} isPaused={audio.isPaused} onPlay={handlePlay} onPause={handlePause} onStop={()=>handleStop(false)}
                         timerDuration={timer.duration} timerRemaining={timer.remaining} onAdjustTimer={delta=>timer.adjust(delta)} isTimerActive={timer.isActive} onToggleTimerActive={()=>timer.toggleActive(audio.isPlaying)} onPresetTimer={minutes=>timer.applyPreset(minutes,audio.isPlaying)}
                         volume={audio.volume} isMuted={audio.isMuted} onVolumeChange={audio.setVolume} onToggleMute={audio.toggleMute} onOpenSafety={()=>openModal('legal')}/>
                 </div>
-                <div className="flex-1 min-h-0 overflow-y-auto mt-4 pb-4 nana-library">
-                    {activeBaby&&<button type="button" className="w-full text-left text-xs text-orange-100/80 rounded-xl border border-orange-100/15 p-3 mb-3" onClick={()=>{NativeStorage.setItem(presetKey(activeBaby.id),JSON.stringify({sound:selectedSound.id,volume:audio.volume,minutes:timer.isActive?timer.duration:null}));refreshPreset(value=>value+1);showNotification(`Nana personal guardada para ${activeBaby.name}.`);}}>{listeningPreset?'Actualizar su nana personal':'Guardar esta combinación para '+activeBaby.name}</button>}
+                <div className="flex-1 min-h-0 overflow-y-auto mt-2 pb-4 nana-library">
                     {preferencesUnavailable && <p role="alert" className="text-xs text-amber-200 mb-3">No se pueden leer tus nanas elegidas. Se muestran las iniciales; tus preferencias guardadas se conservan.</p>}
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                        <div><h3 className="text-sm font-medium text-slate-200">Tus nanas</h3><p className="text-[11px] text-slate-500 mt-0.5">Elige un sonido para escuchar</p></div>
-                        <button type="button" aria-label="Elegir y ordenar nanas" onClick={()=>openModal('manage')} className="flex items-center gap-2 min-h-11 px-3 rounded-xl border border-white/10 text-xs text-slate-300 hover:bg-white/5"><SlidersHorizontal size={15}/>Personalizar</button>
+                    <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
+                        <h3 className="text-sm font-medium text-slate-200">Favoritos</h3>
+                        <div className="flex items-center gap-1">
+                            {activeBaby&&<button type="button" disabled={savingPreset} aria-label={`Recordar nana, volumen y duración para ${activeBaby.name}`} title="Se aplican al abrir sus nanas, sin empezar a reproducir" className="min-h-12 px-2 flex items-center gap-1.5 rounded-xl text-xs text-orange-100/80 hover:bg-white/5 disabled:opacity-40" onClick={()=>void saveListeningPreset()}><Star size={15} fill={presetMatches?'currentColor':'none'}/>{savingPreset?'Guardando…':presetMatches?'Ajustes guardados':'Guardar ajustes'}</button>}
+                            <button type="button" aria-label="Elegir y ordenar nanas favoritas" onClick={()=>openModal('manage')} className="flex items-center gap-2 min-h-11 px-2 rounded-xl text-xs text-slate-300 hover:bg-white/5"><SlidersHorizontal size={15}/>Editar</button>
+                        </div>
                     </div>
-                    {activeSoundIds.length ? <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-2 gap-2.5">
                         {activeSoundIds.map(id=>{const sound=SOUNDS.find(sound=>sound.id===id);return sound ? <SoundButton key={id} sound={sound} isActive={selectedSound.id===id} isPlaying={audio.isPlaying && audio.currentSound===id} onClick={()=>handleSoundSelect(sound.id)}/> : null;})}
-                    </div> : <button type="button" onClick={()=>openModal('manage')} className="w-full p-6 rounded-2xl border border-dashed border-white/15 text-sm text-orange-100">Elegir mis nanas</button>}
+                        <SoundButton sound={SOUNDS.find(sound=>sound.id===SoundType.PARENT_VOICE)!} label="Tu voz, su nana" subtitle={rememberedVoice?.name} opensDialog={!rememberedVoice} onEdit={rememberedVoice?()=>openModal('voice'):undefined} isActive={selectedSound.id===SoundType.PARENT_VOICE} isPlaying={audio.isPlaying&&audio.currentSound===SoundType.PARENT_VOICE} onClick={()=>rememberedVoice?handleSoundSelect(SoundType.PARENT_VOICE):openModal('voice')}/>
+                    </div>
                     <div className="flex items-center justify-center flex-wrap gap-x-5 gap-y-1 pt-4">
                         <button type="button" aria-label="Información de uso" onClick={()=>openModal('legal')} className="flex items-center gap-1.5 text-[11px] text-slate-400 py-3"><ShieldCheck size={13}/>Uso y cuidados</button>
                         <button type="button" onClick={()=>openModal('why')} className="flex items-center gap-1.5 text-[11px] text-slate-400 py-3"><HelpCircle size={13}/>{t('why_works')}</button>
@@ -377,13 +441,13 @@ const AppContent: React.FC = () => {
         if (activeTab === 'story') return <StoryView onBack={closeModal} />;
         if (activeTab === 'stats') return <StatsView onBack={() => navigateToTab('audio')} onOpenKeepsake={() => openModal('keepsake')} />;
         if (activeTab === 'tools') return <ToolsView onOpenSettings={() => openModal('settings')} />;
-        if (activeTab === 'academy') return <AcademyView onOpenSettings={() => openModal('settings')} />;
+        if (activeTab === 'academy') return <AcademyView />;
         if (activeTab === 'discover') return <DiscoverView />;
         return null;
     };
 
     return (
-        <PlaybackContext.Provider value={audio.currentSound&&(audio.isPlaying||audio.isPaused)?{name:t(audio.currentSound as any),playing:audio.isPlaying,onToggle:audio.isPlaying?handlePause:handlePlay,onStop:()=>handleStop(false)}:null}><div className="fixed inset-0 bg-slate-950 overflow-hidden flex flex-col items-center justify-center">
+        <PlaybackContext.Provider value={audio.currentSound&&(audio.isPlaying||audio.isPaused)?{name:audio.currentSound===SoundType.PARENT_VOICE?audio.voiceName:t(audio.currentSound as any),playing:audio.isPlaying,onToggle:audio.isPlaying?handlePause:handlePlay,onStop:()=>handleStop(false)}:null}><div className="app-viewport fixed inset-0 bg-slate-950 overflow-hidden flex flex-col items-center justify-center">
 
             {safetyStatus === 'needed' && <SafetyNoticeModal firstUse onAcknowledge={async()=>{ await acknowledgeSafetyNotice(); setSafetyStatus('ready'); }}/> }
             {safetyStatus === 'checking' && <div role="status" className="fixed inset-0 z-[250] bg-slate-950 flex items-center justify-center text-orange-100">Preparando Nanapp…</div>}
@@ -397,22 +461,24 @@ const AppContent: React.FC = () => {
             >
                 <audio id="silent-audio" loop preload="auto" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" />
 
-                <SettingsModal isOpen={showSettings} onClose={closeModal} isWarmthActive={audio.isWarmthActive} onToggleWarmth={audio.toggleWarmth} volume={audio.volume} onVolumeChange={audio.setVolume} isMuted={audio.isMuted} onToggleMute={audio.toggleMute} fadeDuration={audio.fadeDuration} onFadeChange={audio.changeFade} heartbeatLayer={audio.heartbeatLayer} onToggleHeartbeatLayer={audio.toggleHeartbeat} timerDuration={timer.duration} onTimerChange={timer.setDuration} onOpenLegal={() => openModal('legal')} onOpenData={()=>openModal('data')} onGoToStory={() => navigateToTab('story')} />
+                <Suspense fallback={<div role="status" className="safe-screen fixed inset-0 z-[200] bg-slate-950/95 grid place-items-center text-orange-100">Un momento…</div>}>
+                {showSettings&&<SettingsModal isOpen={showSettings} onClose={closeModal} volume={audio.volume} onVolumeChange={audio.setVolume} isMuted={audio.isMuted} onToggleMute={audio.toggleMute} fadeDuration={audio.fadeDuration} onFadeChange={audio.changeFade} heartbeatLayer={audio.heartbeatLayer} onToggleHeartbeatLayer={audio.toggleHeartbeat} timerDuration={timer.duration} onTimerChange={timer.setDuration} onOpenLegal={() => openModal('legal')} onOpenData={()=>openModal('data')} onGoToStory={() => navigateToTab('story')} />}
                 {showData && safetyReady && <YourDataModal onClose={()=>{if(!NativeStorage.isErasing())closeModal();}}/>}
                 <WhyItWorksModal isOpen={showWhyModal} onClose={closeModal} />
-                <QuickInfoModal isOpen={quickInfoType !== null} type={quickInfoType} onClose={closeModal} />
                 <SupportModal isOpen={showSupportModal} onClose={closeModal} onGoToProducts={() => navigateToTab('discover')} />
                 <LegalModal isOpen={showLegalModal} onClose={closeModal} />
                 <Toast message={toastMessage} isVisible={showToast} onHide={() => setShowToast(false)} />
                 <ManageSoundsModal isOpen={showManageSounds} onClose={closeModal} activeSoundIds={activeSoundIds} onToggleSound={toggleSoundVisibility} onReorderSounds={reorderSounds} />
+                {showVoice&&<VoiceModal onClose={closeModal} volume={audio.isMuted?0:audio.volume} onStop={()=>handleStop(false,true)} onClear={async()=>{if(audio.currentSound===SoundType.PARENT_VOICE)handleStop(false,true);if(Capacitor.getPlatform()==='android')await NativeVoice.clearPlayback();}} onPlay={voice=>{audio.play(SoundType.PARENT_VOICE,timer.isActive?timer.duration*60:null,undefined,voice);timer.start(true);}}/>}
                 {showKeepsake && <KeepsakeModal onClose={closeModal} onCreateProfile={() => { setShowKeepsake(false); window.history.replaceState({tab:activeTab,modal:'settings'},''); setShowSettings(true); }} />}
+                </Suspense>
                 <div className="print:hidden"><Header onOpenSettings={() => openModal('settings')} onOpenSupport={() => openModal('support')} onOpenStats={() => navigateToTab('stats')} onGoToStory={() => navigateToTab('story')} isOffline={isOffline} /></div>
-                <BackupReminder hidden={!safetyReady||audio.isPlaying||showData||showSettings||showManageSounds||showKeepsake||showLegalModal||showWhyModal||showSupportModal||quickInfoType!==null||!!window.history.state?.toolId||!!window.history.state?.guideId} onOpen={()=>openModal('data')}/>
+                <BackupReminder hidden={!safetyReady||audio.isPlaying||showData||showSettings||showManageSounds||showKeepsake||showVoice||showLegalModal||showWhyModal||showSupportModal||!!window.history.state?.toolId||!!window.history.state?.guideId} onOpen={()=>openModal('data')}/>
                 <main className={`safe-sides flex-1 min-h-0 relative bg-slate-950 ${activeTab === 'audio' ? 'overflow-hidden flex flex-col' : 'overflow-y-auto scrollbar-hide'}`}>
                     <div className="absolute inset-0 pointer-events-none overflow-hidden print:hidden">{isPageVisible && <Visualizer isActive={audio.isPlaying} type="calm" />}</div>
-                    <div className={`relative z-10 w-full max-w-lg mx-auto ${activeTab === 'audio' ? 'flex-1 flex flex-col min-h-0' : 'pb-12'}`}>{renderContent()}</div>
+                    <div className={`relative z-10 w-full max-w-lg mx-auto ${activeTab === 'audio' ? 'flex-1 flex flex-col min-h-0' : 'pb-12'}`}><Suspense fallback={<div role="status" className="p-6 text-sm text-slate-300">Un momento…</div>}>{renderContent()}</Suspense></div>
                 </main>
-                {activeTab!=='audio' && audio.currentSound && (audio.isPlaying || audio.isPaused) && <CompactPlayer sound={audio.currentSound} playing={audio.isPlaying} remaining={timer.isActive?timer.remaining:null} onOpen={()=>navigateToTab('audio')} onToggle={audio.isPlaying?handlePause:handlePlay} onStop={()=>handleStop(false)}/>}
+                {activeTab!=='audio' && audio.currentSound && (audio.isPlaying || audio.isPaused) && <CompactPlayer sound={audio.currentSound} name={audio.currentSound===SoundType.PARENT_VOICE?audio.voiceName:undefined} playing={audio.isPlaying} remaining={timer.isActive?timer.remaining:null} onOpen={()=>navigateToTab('audio')} onToggle={audio.isPlaying?handlePause:handlePlay} onStop={()=>handleStop(false)}/>}
                 <div className="print:hidden"><BottomNav activeTab={activeTab === 'story' ? 'audio' : activeTab === 'stats' ? 'tools' : (activeTab as any)} setActiveTab={navigateToTab as any} /></div>
             </motion.div>
         </div></PlaybackContext.Provider>

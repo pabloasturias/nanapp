@@ -9,3 +9,10 @@ export function playbackVolume(value:number):number {
     if(position<=QUIET_RANGE)return position/MASTER_GAIN;
     return Math.min(1,QUIET_RANGE/MASTER_GAIN*(MASTER_GAIN/QUIET_RANGE)**((position-QUIET_RANGE)/(1-QUIET_RANGE)));
 }
+
+/** Inverse of the UI gain curve, for an acknowledged native target (not a dB measurement). */
+export function volumePosition(output:number):number {
+    if(!Number.isFinite(output)||output<=0)return 0;if(output>=1)return 1;
+    let low=0,high=1;for(let i=0;i<32;i++){const mid=(low+high)/2;if(playbackVolume(mid)<output)low=mid;else high=mid;}
+    return (low+high)/2;
+}

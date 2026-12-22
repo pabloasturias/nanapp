@@ -1,6 +1,6 @@
 import { sameRecord } from '../../services/toolLogs';
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Play, Pause, Square, History, Clock, Zap, Timer, Trash2, CheckCircle2, RefreshCw } from 'lucide-react';
+import React,{ useState,useMemo } from 'react';
+import { Play,Pause,Square,History,Clock,Zap,Trash2,CheckCircle2,RefreshCw } from 'lucide-react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { BreastfeedingLog } from './types';
 import { useLanguage } from '../../services/LanguageContext';
@@ -60,7 +60,6 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
     const { activeBaby } = useBaby();
 
     const timer=useActivityTimer(`nanapp_activity_breastfeeding_${activeBaby?.id??'unassigned'}`,'L');
-    const [isTimerMode,setIsTimerMode]=useState(timer.state.firstAt!==null);
     const isActive=timer.state.firstAt!==null,isPaused=timer.state.startedAt===null;
     const [isManualEntry,setIsManualEntry]=useState<'L'|'R'|null>(null);
     const [manualMinutes,setManualMinutes]=useState(15);
@@ -75,7 +74,7 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
     }, [logs, activeBaby]);
 
     const latestLog=babyLogs[0]??null;
-    const handleStartTimer=(selectedSide:'L'|'R')=>{setSide(selectedSide);setIsTimerMode(true);timer.start();};
+    const handleStartTimer=(selectedSide:'L'|'R')=>{setSide(selectedSide);timer.start();};
     const handleSaveManual=async()=>{
         if(!isManualEntry)return;
         if(await save({side:isManualEntry,durationSeconds:manualMinutes*60,manual:true,timestamp:Date.now()-manualMinutes*60000})){setIsManualEntry(null);}
@@ -87,12 +86,12 @@ export const BreastfeedingFull: React.FC<{ onClose: () => void }> = ({ onClose }
     const handleStop=async()=>{
         const seconds=timer.readSeconds();
         if(seconds<=0){setError('El cronómetro todavía no ha contado un segundo.');return;}
-        if(await save({side,durationSeconds:seconds,manual:false,timestamp:timer.state.firstAt??Date.now()})){timer.reset();setIsTimerMode(false);}
+        if(await save({side,durationSeconds:seconds,manual:false,timestamp:timer.state.firstAt??Date.now()})){timer.reset();}
     };
     const handleQuickSwitch=async()=>{
         const seconds=timer.readSeconds();
         if(seconds>0&&!await save({side,durationSeconds:seconds,manual:false,timestamp:timer.state.firstAt??Date.now()}))return;
-        const next=side==='L'?'R':'L';timer.reset(next);timer.start();setIsTimerMode(true);
+        const next=side==='L'?'R':'L';timer.reset(next);timer.start();
     };
 
     const handleDelete=(entry:BreastfeedingLog)=>removeLog(record=>sameRecord(record,entry));

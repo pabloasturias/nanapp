@@ -226,13 +226,13 @@ test('growth forms accept partial decimal measurements and reject invalid number
     assert.throws(()=>parseGrowthEntry('2026-10-18','4','','',birth,now));
 });
 
-test('removed records can be recovered after reopening without losing subsequent entries or changing baby', () => {
+test('removed records can be recovered after reopening without losing subsequent entries or changing baby', async () => {
     const original={id:'old',timestamp:1,babyId:'a',amount:120,unit:'ml',type:'formula'};
     const later={id:'new',timestamp:2,babyId:'b',amount:60,unit:'ml',type:'formula'};
     const storage=mirror({'dw_tool_data_bottle':JSON.stringify([later])});
     retainDeletedRecords(storage,'bottle',[original]);
     const batch=readDeletedRecords(storage.getItem('nanapp_deleted_records'))[0];
-    restoreDeletedRecords(storage,batch.id);restoreDeletedRecords(storage,batch.id);
+    await restoreDeletedRecords(storage,batch.id);await restoreDeletedRecords(storage,batch.id);
     assert.deepEqual(JSON.parse(storage.getItem('dw_tool_data_bottle')),[later,original]);
     assert.deepEqual(readDeletedRecords(storage.getItem('nanapp_deleted_records')),[]);
 });
@@ -506,12 +506,15 @@ test('last wet record is calculated from the latest wet or mixed record', () => 
     assert.equal(hoursSinceLastWet([{timestamp: 0, type: 'wet'}, {timestamp: 3600000, type: 'mixed'}], 7200000), 1);
     assert.equal(hoursSinceLastWet([{timestamp: 8000000, type: 'wet'}], 7200000), 0);
 });
-test('native storage fallback retains the local mirror when the bridge fails', async () => {
+test('native initialization failures retain the local mirror without allowing stale writes', async () => {
     global.localStorage = mirror({ sample: 'kept' });
     const { SyncStorage } = loader({ '@capacitor/preferences': { Preferences: { keys: async () => { throw Error('offline'); } } } })('services/StorageService.ts');
     const storage = new SyncStorage();
-    await storage.init();
+    await assert.rejects(storage.init());
     assert.equal(storage.getItem('sample'), 'kept');
+    assert.equal(storage.isReady,false);
+    assert.throws(()=>storage.setItem('sample','overwritten'));
+    assert.equal(global.localStorage.getItem('sample'),'kept');
 });
 test('native writes stay ordered and flush waits until remove is persisted', async () => {
     global.localStorage = mirror();
@@ -547,7 +550,7 @@ test('failed persistence is observable and a successful retry clears it', async 
 });
 // Exercise the hook's mutation callbacks without a renderer. This verifies shared data behavior;
 // component mounting, StrictMode and UI navigation still require the browser smoke test.
-test('two hook consumers preserve concurrent additions and scoped mutations', () => {
+test('two hook consumers preserve concurrent additions and scoped mutations', async () => {
     const storage = mirror();
     const events = [];
     global.window = { dispatchEvent: event => events.push(event.detail), addEventListener() {}, removeEventListener() {} };
@@ -562,7 +565,7 @@ test('two hook consumers preserve concurrent additions and scoped mutations', ()
     assert.equal(JSON.parse(storage.getItem('dw_tool_data_diapers')).length, 2);
     a.updateLatestLog({type:'mixed'});
     assert.equal(useToolData('diapers', {babyId:'b'}).logs[0].type, 'dirty');
-    a.removeLog(() => true);
+    await a.removeLog(() => true);
     assert.deepEqual(useToolData('diapers', {babyId:'b'}).logs.map(l => l.timestamp), [1]);
     assert.equal(events.length, 4);
     delete global.window;

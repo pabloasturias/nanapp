@@ -28,7 +28,7 @@ export function consultationLines(read:(key:string)=>string|null, options:Consul
   if(section==='feeding'){
    const names:Record<string,string>={formula:'Fórmula',breastmilk:'Leche materna',cow:'Leche de vaca',water:'Agua',mixed:'Mezcla'};
    for(const log of records('bottle'))entries.push(join(date(log.timestamp),'Biberón',names[log.type]??log.type,log.amount+' '+log.unit));
-   for(const log of records('breastfeeding'))entries.push(join(date(log.timestamp),'Lactancia',log.side==='L'?'Izquierda':'Derecha',log.manual?'Sin tiempo anotado':Math.round(log.durationSeconds/60)+' min cronometrados'));
+   for(const log of records('breastfeeding'))entries.push(join(date(log.timestamp),'Lactancia',log.side==='L'?'Izquierda':'Derecha',Number.isFinite(log.durationSeconds)?Math.round(log.durationSeconds/60)+(log.manual?' min anotados manualmente':' min cronometrados'):'Sin tiempo anotado'));
    for(const log of records('pumping'))entries.push(join(date(log.timestamp),'Extracción',log.amountMl+' mL anotados'));
   }
   if(section==='solids')for(const log of records('solids'))entries.push(join(log.timeKnown?date(log.timestamp):day(log.timestamp)+' (hora sin indicar)',log.food,({love:'Le gustó',ok:'Lo aceptó',hate:'Lo rechazó',allergy:'Reacción observada, no diagnóstico'} as Record<string,string>)[log.reaction]??log.reaction,log.observedAt?'Observación: '+date(log.observedAt):undefined,log.notes));

@@ -1,4 +1,3 @@
-import { LucideIcon } from 'lucide-react';
 import { StoredLog } from '../../services/toolLogs';
 
 export type ToolId =

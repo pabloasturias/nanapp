@@ -136,3 +136,13 @@ test('starting a new nana shortens an old timer-finish tail rather than mixing f
         engine.stopAll(false);
     } finally { env.cleanup(); }
 });
+
+
+test('saved voices use their own source and changing voice never resumes the previous recording',()=>{
+ const env=setup();try{const engine=new env.AudioEngine();engine.play('PARENT_VOICE','data:audio/mp4;base64,AAAA');const first=env.sounds[0];first.start();assert.equal(first.options.src[0],'data:audio/mp4;base64,AAAA');engine.pause();engine.play('PARENT_VOICE','data:audio/mp4;base64,AAAA');assert.equal(env.sounds.length,1);first.start();engine.play('PARENT_VOICE','data:audio/mp4;base64,BBBB');assert.equal(env.sounds.length,2);env.sounds[1].start();assert.equal(first.fades.at(-1).to,0);engine.stopAll(false);}finally{env.cleanup();}
+});
+
+
+test('voice identity changes only after the replacement actually starts',()=>{
+ const env=setup(),started=[];try{const engine=new env.AudioEngine(undefined,(sound,source)=>started.push({sound,source}));engine.play('PARENT_VOICE','data:audio/mp4;base64,AAAA');assert.equal(started.length,0);env.sounds[0].start();assert.equal(started[0].source,'data:audio/mp4;base64,AAAA');engine.play('PARENT_VOICE','data:audio/mp4;base64,BBBB');env.sounds[1].emit('loaderror');assert.equal(started.length,1);assert.equal(env.sounds[0].playing(),true);engine.stopAll(false);}finally{env.cleanup();}
+});

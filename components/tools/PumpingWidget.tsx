@@ -7,13 +7,12 @@ import { NativeStorage } from '../../services/StorageService';
 import { sameRecord } from '../../services/toolLogs';
 import { localInputDate,parseRecordDate } from '../../services/recordDates';
 import { RecordDialog } from '../RecordDialog';
-import { Droplets, Minus, Plus, Activity, Calendar, Play, StopCircle, Clock, Package, TrendingUp } from 'lucide-react';
+import { Minus,Plus,Play,StopCircle,Package } from 'lucide-react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { PumpingLog } from './types';
 import { useLanguage } from '../../services/LanguageContext';
 
 export const PumpingDashboard: React.FC = () => {
-  const { t } = useLanguage();
     const { logs } = useToolData<PumpingLog>('pumping');
 
     // Recent 24h total
@@ -77,7 +76,7 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     };
 
     // Stats Calculation
-    const { stat24h, stat3d, stat7d, dailyChart } = useMemo(() => {
+    const { stat24h, stat7d, dailyChart } = useMemo(() => {
         const now = Date.now();
         const oneDay = 24 * 3600 * 1000;
 
@@ -85,7 +84,6 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             logs.filter(filterFn).reduce((acc, l) => acc + l.amountMl, 0);
 
         const s24h = sumAmounts(l => l.timestamp > now - oneDay);
-        const s3d = sumAmounts(l => l.timestamp > now - 3 * oneDay); // Total in last 3 days
         const s7d = sumAmounts(l => l.timestamp > now - 7 * oneDay); // Total in last 7 days
 
         // Last 10 days evolution
@@ -121,7 +119,7 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             });
         }
 
-        return { stat24h: s24h, stat3d: s3d, stat7d: s7d, dailyChart: chart };
+        return { stat24h: s24h, stat7d: s7d, dailyChart: chart };
     }, [logs]);
 
     const maxChartVal = Math.max(...dailyChart.map(d => d.total), 100); // Scale
@@ -218,8 +216,6 @@ export const PumpingFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <div className="h-40 flex items-end justify-between gap-2">
                     {dailyChart.map((d, i) => {
                         const heightPct = d.total > 0 ? (d.total / maxChartVal) * 100 : 0;
-                        const leftShare = d.total > 0 ? (d.left / d.total) * 100 : 0;
-                        const rightShare = d.total > 0 ? (d.right / d.total) * 100 : 0;
 
                         return (
                             <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">

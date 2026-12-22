@@ -2,9 +2,10 @@ import { personalWaterGoal } from '../../services/pediatricCare';
 import { GuideTip } from '../CareNotice';
 import { MAMA_KEYS,readMamaRecords } from '../../services/mamaRecords';
 import { NativeStorage } from '../../services/StorageService';
-import React, { useState, useEffect } from 'react';
+import { recentMoodEntries } from '../../services/maternalSummary';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Droplets, Heart, Moon, ChevronRight, Plus, Trash2, Check, X, Sparkles } from 'lucide-react';
+import { Droplets,Heart,Moon,Check,Sparkles } from 'lucide-react';
 import { useLanguage } from '../../services/LanguageContext';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -29,21 +30,15 @@ const MOOD_OPTIONS = [
 const WATER_AMOUNTS = [150, 250, 350, 500];
 
 // ─── Utils ────────────────────────────────────────────────────────────────────
-const today = () => {
-    const d = new Date(); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-};
-
 const loadJSON=<T,>(key:string,_fallback:T):T=>{
     const kind=(Object.keys(MAMA_KEYS) as (keyof typeof MAMA_KEYS)[]).find(kind=>MAMA_KEYS[kind]===key)!;
     const saved=NativeStorage.getItem(key)??NativeStorage.getItem(`mama_${kind}`);
     return readMamaRecords(saved,kind) as T;
 };
 
-const saveJSON = (key: string, val: unknown) => NativeStorage.setItem(key, JSON.stringify(val));
 
 // ─── Dashboard (card in ToolsView grid) ──────────────────────────────────────
 export const MamaDashboard: React.FC = () => {
-  const { t } = useLanguage();
     const logs = loadJSON<HydrationLog[]>(STORAGE_KEYS.hydration, []);
     const todayMl = logs
         .filter(l => new Date(l.timestamp).toDateString() === new Date().toDateString())
@@ -54,7 +49,7 @@ export const MamaDashboard: React.FC = () => {
 };
 
 // ─── Full View ────────────────────────────────────────────────────────────────
-export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const MamaFull: React.FC<{ onClose: () => void }> = () => {
     const { t } = useLanguage();
     const [tab, setTab] = useState<'hydration' | 'mood' | 'rest'>('hydration');
 
@@ -63,10 +58,18 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const [moodLogs, setMoodLogs] = useState<MoodLog[]>(() => loadJSON(STORAGE_KEYS.mood, []));
     const [restLogs, setRestLogs] = useState<RestLog[]>(() => loadJSON(STORAGE_KEYS.rest, []));
 
-    // Persist
-    useEffect(() => saveJSON(STORAGE_KEYS.hydration, hydrationLogs), [hydrationLogs]);
-    useEffect(() => saveJSON(STORAGE_KEYS.mood, moodLogs), [moodLogs]);
-    useEffect(() => saveJSON(STORAGE_KEYS.rest, restLogs), [restLogs]);
+    const [persistState,setPersistState]=useState<'saving'|'saved'|'error'>('saving');
+    const revision=useRef(0);
+    const [now,setNow]=useState(Date.now);
+    useEffect(()=>{const refresh=()=>setNow(Date.now());const timer=setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',refresh);};},[]);
+    useEffect(()=>{
+        const current=++revision.current;let mounted=true;setPersistState('saving');
+        try{NativeStorage.setItem(STORAGE_KEYS.hydration,JSON.stringify(hydrationLogs));NativeStorage.setItem(STORAGE_KEYS.mood,JSON.stringify(moodLogs));NativeStorage.setItem(STORAGE_KEYS.rest,JSON.stringify(restLogs));
+            void NativeStorage.flush().then(()=>{if(mounted&&current===revision.current)setPersistState('saved');}).catch(()=>{if(mounted&&current===revision.current)setPersistState('error');});
+        }catch{setPersistState('error');}
+        return()=>{mounted=false;};
+    },[hydrationLogs,moodLogs,restLogs]);
+    const retryPersistence=async()=>{const current=++revision.current;setPersistState('saving');try{await NativeStorage.flush();if(current===revision.current)setPersistState('saved');}catch{if(current===revision.current)setPersistState('error');}};
 
     // ── Hydration ──────────────────────────────────────────────
     const todayHydration = hydrationLogs.filter(l => new Date(l.timestamp).toDateString() === new Date().toDateString());
@@ -80,14 +83,8 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     // ── Mood ───────────────────────────────────────────────────
     const todayMood = moodLogs.find(m => new Date(m.timestamp).toDateString() === new Date().toDateString());
-    const recentMoods = [...moodLogs].sort((a,b)=>a.timestamp-b.timestamp).filter(log=>log.timestamp>=Date.now()-7*86400000);
-    const lowMoodStreak = (() => {
-        let streak = 0;
-        for (const m of [...moodLogs].reverse()) {
-            if (m.score <= 2) streak++; else break;
-        }
-        return streak;
-    })();
+    const recentMoods = recentMoodEntries(moodLogs,now);
+    const hasRecentLowMood = recentMoods.some(log=>log.score<=2);
 
     const logMood = (opt: typeof MOOD_OPTIONS[0]) => {
         const updated = moodLogs.filter(m => new Date(m.timestamp).toDateString() !== new Date().toDateString());
@@ -110,6 +107,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
     return (
         <div className="flex flex-col h-full bg-slate-950 overflow-hidden">
+            <div role="status" className="shrink-0 px-4 py-2 text-xs text-slate-300">{persistState==='saving'?'Guardando tus anotaciones…':persistState==='saved'?'Anotaciones guardadas en este dispositivo.':<span className="text-amber-100">Hay cambios pendientes de confirmar. Conserva esta pantalla y vuelve a intentarlo. <button type="button" className="underline min-h-11 px-2" onClick={()=>void retryPersistence()}>Reintentar guardado</button></span>}</div>
             {/* Hero */}
             <div className="px-6 pt-6 pb-4 bg-gradient-to-b from-rose-950/50 to-transparent">
                 <div className="flex items-center gap-3 mb-1">
@@ -249,11 +247,11 @@ export const MamaFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             )}
 
                             {/* Alert for low mood streak */}
-                            {lowMoodStreak >= 3 && (
+                            {hasRecentLowMood && (
                                 <div className="bg-rose-900/30 border border-rose-500/30 rounded-2xl p-4 mb-6">
-                                    <p className="text-sm text-rose-200 font-bold mb-1">{t('mama_difficult_days_title')}</p>
+                                    <p className="text-sm text-rose-200 font-bold mb-1">Tus últimas anotaciones</p>
                                     <p className="text-xs text-rose-300/80 leading-relaxed">
-                                        {t('mama_difficult_days_desc')}
+                                        Has señalado cansancio o tristeza en alguna anotación de los últimos siete días. Puedes pedir apoyo cuando lo necesites; este diario no evalúa tu salud.
                                     </p>
                                 </div>
                             )}

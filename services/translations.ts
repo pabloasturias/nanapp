@@ -2,6 +2,7 @@ export type Language = 'es' | 'en' | 'fr' | 'de' | 'it' | 'pt';
 
 export const translations: Record<Language, Record<string, string>> = {
   es: {
+    PARENT_VOICE: 'Tu voz',
     guide_babywear_subtitle: "Colocación y cuidados básicos",
     guide_babywear_title: "Porteo Ergonómico",
     guide_blw_subtitle: "Información y acompañamiento",

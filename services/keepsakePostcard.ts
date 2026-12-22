@@ -1,6 +1,6 @@
 import type { KeepsakeOptions } from './keepsake';
 import { escapeXml } from './keepsake';
-import { babyZodiac, wrapKeepsakeText } from './keepsakeDetails';
+import { babyZodiac,wrapKeepsakeText } from './keepsakeDetails';
 import { summarizeSounds } from './soundHistory';
 
 export interface PostcardOptions extends KeepsakeOptions {

@@ -1,3 +1,4 @@
+import { TodayPanel } from './TodayPanel';
 import { RemindersDashboard,RemindersFull } from './tools/RemindersWidget';
 import React, { useState } from 'react';
 import { useTools } from '../services/hooks/useTools';
@@ -10,11 +11,10 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { PlaybackShortcut } from '../services/PlaybackContext';
 import { UnassignedHistory } from './UnassignedHistory';
 import {
-    Bell, Baby, GlassWater, Layers, Moon, Pill, Ruler, Smile, Utensils,
-    Timer, Droplets, Syringe, Thermometer, Activity, FileText, Trophy,
-    Mic, Calendar, Circle, ChevronRight, Plus, SlidersHorizontal, X,
-    RotateCcw, ShieldCheck, BookOpen, Heart, Trees, PawPrint, Flame,
-    Moon as MoonIcon, CloudRain, Wind, Activity as HeartbeatIcon
+Bell,Baby,GlassWater,Layers,Moon,Pill,Ruler,Smile,Utensils,
+Timer,Droplets,Syringe,FileText,Trophy,
+Mic,Calendar,ChevronRight,SlidersHorizontal,X,
+RotateCcw,ShieldCheck,BookOpen,Heart
 } from 'lucide-react';
 
 // Widget Imports
@@ -91,9 +91,9 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
         return () => window.removeEventListener('popstate', handlePopState);
     }, []);
 
-    const handleOpenTool = (id: ToolId) => {
+    const handleOpenTool = (id: ToolId,fromToday=false) => {
         setSelectedToolId(id);
-        window.history.pushState({ tab: 'tools', toolId: id }, '');
+        window.history.pushState({ tab: 'tools', toolId: id,fromToday }, '');
     };
 
     const handleCloseTool = () => {
@@ -195,6 +195,7 @@ export const ToolsView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSett
         {!selectedToolId&&<>
             <div className="px-4 pt-5 pb-4 flex items-center gap-3"><h2 className="flex-1 text-2xl text-orange-50">Herramientas</h2><button type="button" aria-label={showFilters?'Cerrar filtros de herramientas':category==='Todas'?'Filtros de herramientas':`Filtros de herramientas: ${category}`} aria-expanded={showFilters} aria-controls="tool-filters" onClick={()=>setShowFilters(value=>!value)} className="relative w-11 h-11 grid place-items-center rounded-xl border border-white/10 text-slate-300">{showFilters?<X size={19}/>:<SlidersHorizontal size={19}/>}{category!=='Todas'&&!showFilters&&<span aria-hidden="true" className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-orange-100"/>}</button></div>
             {preferencesUnavailable&&<p role="alert" className="mx-4 mb-4 text-sm text-amber-200">No se pudo leer tu selección. Se muestran todas; la selección anterior se conserva.</p>}
+            <ErrorBoundary fallbackTitle="No se pudo abrir Hoy"><TodayPanel onOpen={id=>handleOpenTool(id,true)} onAudio={()=>window.dispatchEvent(new Event('nanapp_open_audio'))} onProfile={onOpenSettings}/></ErrorBoundary>
             {showFilters&&<section id="tool-filters" aria-label="Filtros de herramientas" className="mx-4 mb-5 p-4 rounded-2xl border border-white/10 bg-slate-900 space-y-4"><p className="text-sm text-slate-300">Qué quieres ver</p><div className="flex flex-wrap gap-2">{['Todas',...Object.keys(groups)].map(group=><button type="button" key={group} aria-pressed={category===group} onClick={()=>{setCategory(group);setShowFilters(false);}} className={`px-4 py-2 rounded-full text-xs border ${category===group?'bg-orange-100 border-orange-100 text-slate-950':'border-slate-700 text-slate-300'}`}>{group}</button>)}</div><details><summary className="cursor-pointer py-2 text-sm text-slate-300">Elegir herramientas visibles</summary><p className="text-xs text-slate-400 my-3">Puedes ocultar las que no uses sin borrar sus registros.</p><button type="button" onClick={enableAll} className="app-button-primary w-full mb-3">Activar todas</button><div className="space-y-2">{TOOLS_CONFIG.map(tool=><button type="button" key={tool.id} aria-pressed={activeTools.includes(tool.id)} onClick={()=>toggleTool(tool.id)} className="w-full flex items-center gap-3 text-left p-3 rounded-xl border border-white/10"><tool.icon size={18} className={tool.color}/><span className="flex-1 text-sm text-slate-200">{name(tool)}</span><span className="text-xs text-orange-100">{activeTools.includes(tool.id)?'Activa':'Oculta'}</span></button>)}</div></details></section>}
                 {Object.entries(groups).filter(([group])=>category==='Todas'||category===group).map(([group,ids])=>{
                     const tools=ids.map(id=>TOOLS_CONFIG.find(tool=>tool.id===id)!).filter(tool=>activeTools.includes(tool.id));

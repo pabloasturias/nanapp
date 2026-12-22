@@ -4,7 +4,7 @@ import { useRecordActions } from '../../services/hooks/useRecordActions';
 import { localInputDate,parseRecordDate } from '../../services/recordDates';
 import { sameRecord } from '../../services/toolLogs';
 import React, { useState } from 'react';
-import { Droplets, Disc, Check, History, Clock, Trash2, PieChart, AlertTriangle } from 'lucide-react';
+import { Droplets,Disc,Check,History,Clock,Trash2 } from 'lucide-react';
 import { useToolData } from '../../services/hooks/useToolData';
 import { DiaperLog } from './types';
 import { useLanguage } from '../../services/LanguageContext';
@@ -66,7 +66,7 @@ export const DiaperDashboard: React.FC = () => {
     );
 };
 
-export const DiaperFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const DiaperFull: React.FC<{ onClose: () => void }> = () => {
     const { t } = useLanguage();
     const { activeBaby } = useBaby();
     const {save,saving,error,setError,getLogsByDate,removeLog,logs}=useRecordActions<DiaperLog>('diapers');

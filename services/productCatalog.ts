@@ -8,13 +8,22 @@ export function readProductFavorites(saved:string|null):number[]{
  return ids;
 }
 export function productLink(product:Pick<Product,'affiliateLink'|'url'>):{href:string;label:string}|null {
- try{const href=product.affiliateLink||product.url||'',url=new URL(href);if(url.protocol!=='https:'||!['amazon.es','www.amazon.es'].includes(url.hostname)||url.username||url.password)return null;return {href,label:url.pathname==='/s'||url.pathname.startsWith('/s/')?'Buscar en Amazon':'Ver en Amazon'};}catch{return null;}
+ try{const href=product.affiliateLink||product.url||'',url=new URL(href);if(url.protocol!=='https:'||!['amazon.es','www.amazon.es'].includes(url.hostname)||url.username||url.password)return null;return {href,label:'Ver producto'};}catch{return null;}
 }
 const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-ES');
 const FEATURED=[17,18,227,229,104,218,1204,204];
-export function filterProducts(products:Product[],options:{query:string;category:string;onlySaved:boolean;saved:readonly number[]}):Product[]{
+export type CatalogSection='products'|'toys'|'books';
+export const CATALOG_SECTIONS:Record<CatalogSection,{title:string;description:string}>={
+ products:{title:'Productos',description:'Para casa, cuidados y paseos.'},
+ toys:{title:'Juguetes',description:'Para explorar, descubrir y jugar juntos.'},
+ books:{title:'Biblioteca',description:'Lecturas para acompañarte en la crianza.'}
+};
+export function inCatalogSection(product:Product,section:CatalogSection):boolean {
+ return section==='products'?!['toys','books'].includes(product.category):product.category===section;
+}
+export function filterProducts(products:Product[],options:{query:string;category:string;onlySaved:boolean;saved:readonly number[];section?:CatalogSection}):Product[]{
  const words=normalize(options.query).trim().split(/\s+/).filter(Boolean);
- return products.filter(product=>(options.category==='all'||product.category===options.category)&&(!options.onlySaved||options.saved.includes(product.id))&&words.every(word=>normalize([product.name,product.shortDesc,PRODUCT_CATEGORIES[product.category]??product.category].join(' ')).includes(word))).sort((a,b)=>{
+ return products.filter(product=>(!options.section||inCatalogSection(product,options.section))&&(options.category==='all'||product.category===options.category)&&(!options.onlySaved||options.saved.includes(product.id))&&words.every(word=>normalize([product.name,product.shortDesc,PRODUCT_CATEGORIES[product.category]??product.category].join(' ')).includes(word))).sort((a,b)=>{
   const rank=(id:number)=>{const index=FEATURED.indexOf(id);return index<0?FEATURED.length:index;};return rank(a.id)-rank(b.id)||a.id-b.id;
  });
 }

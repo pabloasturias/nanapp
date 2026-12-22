@@ -32,7 +32,7 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const scope = activeBaby?.id ?? null;
     const { logs, addLog, updateLog, removeLog } = useToolData<BottleLog>('bottle', { babyId: scope });
     const { logs: unassigned } = useToolData<BottleLog>('bottle', { babyId: null });
-    const [view, setView] = useState<'log' | 'stats'>('log');
+    const [view, setView] = useState<'log' | 'stats'>(()=>window.history.state?.fromToday?'stats':'log');
     const [amount, setAmount] = useState('');
     const [unit, setUnit] = useState<BottleLog['unit']>('ml');
     const [type, setType] = useState<BottleLog['type']>('formula');
@@ -66,8 +66,8 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         setSaving(true);setError('');
         try {
             const id=editing?.id??pendingId.current??crypto.randomUUID();pendingId.current=id;
-            const existing=editing??parseLogs<BottleLog>(NativeStorage.getItem('dw_tool_data_bottle')).find(log=>log.id===id);
-            if(existing)updateLog(log=>sameRecord(log,existing),{amount:parsed,unit,type,timestamp});
+            const existing=parseLogs<BottleLog>(NativeStorage.getItem('dw_tool_data_bottle')).find(log=>log.id===id)??editing;
+            if(existing)updateLog(log=>sameRecord(log,existing),{id,amount:parsed,unit,type,timestamp});
             else addLog({id,amount:parsed,unit,type,timestamp});
             await NativeStorage.flush();if(!editing)NativeStorage.removeItem(draftKey);
             setEditing(null);setAmount('');setSaved(true);setView('stats');pendingId.current=crypto.randomUUID();
@@ -126,7 +126,7 @@ export const BottleFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <section><h3 className="font-bold mb-3">Tomas guardadas</h3>
                     {logs.length ? <ul className="space-y-2">{logs.map((log, i) => <li key={`${log.timestamp}-${i}`} className="p-3 bg-slate-900 rounded-xl text-sm">
                         <p>{recordLabel(log)}</p><p className="text-xs text-slate-400 mt-1">{new Date(log.timestamp).toLocaleString()}</p>
-                        <button type="button" className="mt-2 p-2 text-blue-200" onClick={()=>{setEditing(log);setAmount(String(log.amount));setUnit(log.unit);setType(log.type);setDate(localInputDate(log.timestamp,true));setView('log');setError('');setSaved(false);}}>Editar toma</button>
+                        <button type="button" className="mt-2 p-2 text-blue-200" onClick={()=>{pendingId.current=log.id??crypto.randomUUID();setEditing(log);setAmount(String(log.amount));setUnit(log.unit);setType(log.type);setDate(localInputDate(log.timestamp,true));setView('log');setError('');setSaved(false);}}>Editar toma</button>
                         <button type="button" className="mt-2 p-2 text-slate-400" onClick={()=>{removeLog(record=>sameRecord(record,log));setSaved(false);}}>Retirar toma</button>
                     </li>)}</ul> : <p className="text-sm text-slate-400">Todavía no hay tomas registradas.</p>}
                 </section>

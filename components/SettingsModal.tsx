@@ -1,13 +1,9 @@
 import { SAFETY_COPY } from '../services/safetyNotice';
-import { NativeStorage } from '../services/StorageService';
 import React from 'react';
-import { X, Thermometer, Volume2, VolumeX, Globe, Heart, Shield, Info, Clock, ChevronRight, Check, Users, Plus, Trash2, Calendar, AlertTriangle, Moon, Music, Baby } from 'lucide-react';
-import { SOUNDS } from '../constants';
+import { X,Volume2,VolumeX,Globe,Heart,Shield,Info,Clock,ChevronRight,Check,Plus,Trash2,Baby } from 'lucide-react';
 
 import { useLanguage } from '../services/LanguageContext';
 import { useBaby, BabyProfile } from '../services/BabyContext';
-import { BackupPanel } from './BackupPanel';
-import { DeletedRecordsPanel } from './DeletedRecordsPanel';
 import { Capacitor } from '@capacitor/core';
 import { BabyProfileForm } from './BabyProfileForm';
 import { ReadingSettings } from './ReadingSettings';
@@ -18,8 +14,6 @@ import { ReadingSettings } from './ReadingSettings';
 interface SettingsModalProps {
     isOpen: boolean;
     onClose: () => void;
-    isWarmthActive: boolean;
-    onToggleWarmth: () => void;
     volume: number;
     onVolumeChange: (val: number) => void;
     isMuted: boolean;
@@ -37,7 +31,6 @@ interface SettingsModalProps {
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
     isOpen, onClose,
-    isWarmthActive, onToggleWarmth,
     volume, onVolumeChange, isMuted, onToggleMute,
     fadeDuration, onFadeChange,
     heartbeatLayer, onToggleHeartbeatLayer,
@@ -91,7 +84,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </button>
                 </div>
 
-                <div className="p-6 space-y-8 overflow-y-auto">
+                <div className="p-4 sm:p-6 space-y-8 overflow-y-auto">
 
                     {/* SECTION: FAMILY */}
                     <div className="space-y-4">
@@ -100,7 +93,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <span>{t('settings_family_title')}</span>
                         </div>
 
-                        <div className="bg-slate-800/30 p-4 rounded-3xl border border-slate-700/30 space-y-3">
+                        <div className="bg-slate-800/30 p-3 rounded-3xl border border-slate-700/30 space-y-3">
                             {babies.map(baby => (
                                 <div key={baby.id} className={`p-3 rounded-2xl flex items-center justify-between border transition-all ${activeBabyId === baby.id ? 'bg-indigo-500/10 border-indigo-500/50' : 'bg-slate-800/50 border-white/5'}`}>
                                     <div
@@ -132,7 +125,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 </div>
                             ))}
 
-                            {editingBaby&&<div className="p-3 rounded-2xl border border-orange-100/20"><BabyProfileForm key={editingBaby.id} initial={editingBaby} onSave={baby=>{updateBaby(editingBaby.id,baby);setEditingBaby(null);}} onCancel={()=>setEditingBaby(null)}/></div>}
+                            {editingBaby&&<div className="pt-3 border-t border-orange-100/20"><BabyProfileForm key={editingBaby.id} initial={editingBaby} onSave={async baby=>{await updateBaby(editingBaby.id,baby);setEditingBaby(null);}} onCancel={()=>setEditingBaby(null)}/></div>}
                             {/* Add Form or Button */}
                             {!showAddBaby ? (
                                 <button
@@ -143,7 +136,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     {t('settings_baby_add')}
                                 </button>
                             ) : (
-                                <div className="p-4 rounded-2xl border border-slate-700"><BabyProfileForm onSave={baby=>{addBaby(baby);setShowAddBaby(false);}} onCancel={()=>setShowAddBaby(false)}/></div>
+                                <div className="pt-3 border-t border-slate-700"><BabyProfileForm onSave={async baby=>{await addBaby(baby);setShowAddBaby(false);}} onCancel={()=>setShowAddBaby(false)}/></div>
                             )}
                         </div>
                     </div>
@@ -268,7 +261,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     {/* SECTION: INFO */}
                     <div className="pt-2 space-y-2">
                         <button
-                            onClick={() => { onGoToStory(); onClose(); }}
+                            onClick={onGoToStory}
                             className="w-full p-4 rounded-2xl bg-slate-800/50 border border-slate-700/50 flex items-center justify-between group hover:bg-slate-800 transition-all"
                         >
                             <div className="flex items-center gap-3">

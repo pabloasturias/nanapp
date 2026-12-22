@@ -1,6 +1,6 @@
 import type { BabyProfile } from './babyProfiles';
 import type { GrowthLog } from '../components/tools/types';
-import { SoundSession, summarizeSounds } from './soundHistory';
+import { SoundSession,summarizeSounds } from './soundHistory';
 import { WHO_WEIGHT } from './data/whoWeightOfficial';
 
 export interface KeepsakeOptions {
@@ -67,16 +67,13 @@ export function keepsakeSvg(options: KeepsakeOptions): string {
         ${text(540,393,name,nameSize,`text-anchor="middle" font-family="Georgia,serif" ${name.length > 20 ? 'textLength="840" lengthAdjust="spacingAndGlyphs"' : ''}`)}
         ${text(540,444,`${dateLabel(start)} — ${dateLabel(end-1)}`,21,'text-anchor="middle" fill="#8a795e"')}
         <rect x="102" y="498" width="876" height="218" rx="32" fill="#eee7de"/>
-        ${text(540,544,'LA NANA MÁS ESCUCHADA',19,'text-anchor="middle" letter-spacing="3" fill="#8a795e"')}
+        ${text(540,544,summary.sessions?'LA NANA MÁS ESCUCHADA':'VUESTRA HISTORIA EMPIEZA AQUÍ',19,'text-anchor="middle" letter-spacing="3" fill="#8a795e"')}
         ${text(540,614,favorite,Math.max(28,Math.min(51,1300/favorite.length)),'text-anchor="middle" font-family="Georgia,serif"')}
         ${text(540,666,summary.sessions ? `${minutes} ${minutes===1?'minuto':'minutos'} juntos · ${summary.sessions} ${summary.sessions===1?'sesión':'sesiones'}` : 'El recuerdo crecerá con vuestras próximas nanas.',22,'text-anchor="middle" fill="#73788b"')}
         ${text(112,776,'NUESTROS MOMENTOS DE NANA',19,'letter-spacing="3" fill="#8a795e"')}
-        ${text(112,803,'Minutos de escucha por hora del día',16,'fill="#8a795e"')}
+        ${text(112,803,summary.sessions?'Minutos de escucha por hora del día':'Cada nana irá dejando su pequeño recuerdo.',16,'fill="#8a795e"')}
         ${summary.sessions ? text(960,803,`Máximo: ${Math.round(maxHour)} min`,16,'text-anchor="end" fill="#8a795e"') : ''}
-        ${hourly}
-        <path d="M120 927H960" stroke="#d7ccbc"/>
-        ${[0,6,12,18,23].map(hour=>text(138+hour*34,958,`${String(hour).padStart(2,'0')} h`,16,'text-anchor="middle" fill="#8a795e"')).join('')}
-        ${!summary.sessions ? text(540,870,'Sin sesiones registradas en este periodo',23,'text-anchor="middle" fill="#8a795e"') : ''}
+        ${summary.sessions ? hourly+'<path d="M120 927H960" stroke="#d7ccbc"/>'+[0,6,12,18,23].map(hour=>text(138+hour*34,958,`${String(hour).padStart(2,'0')} h`,16,'text-anchor="middle" fill="#8a795e"')).join('') : text(540,875,'Lo mejor de estos días es estar juntos.',27,'text-anchor="middle" font-family="Georgia,serif" fill="#8a795e"')}
         ${growth}
         ${lines.map((line,index)=>text(540,1272+index*23,line,19,`text-anchor="middle" font-family="Georgia,serif" fill="#8a795e" ${line.length>50?'textLength="800" lengthAdjust="spacingAndGlyphs"':''}`)).join('')}
         </g></svg>`;

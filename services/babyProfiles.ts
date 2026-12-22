@@ -41,3 +41,21 @@ export function persistFamily(storage: {
     if (family.activeBabyId) storage.setItem('nanapp_active_baby', family.activeBabyId);
     else storage.removeItem('nanapp_active_baby');
 }
+
+export async function persistFamilyDurably(storage: {
+    setItem(key:string,value:string):unknown;
+    removeItem(key:string):unknown;
+    flush():Promise<void>;
+}, next:FamilyState, previous:FamilyState):Promise<void> {
+    readFamily(JSON.stringify(next.babies),next.activeBabyId);
+    try {
+        persistFamily(storage,next);
+        await storage.flush();
+    } catch {
+        // Keep the current family selected until the whole change is confirmed.
+        // A failed retry must not append a second copy of a new profile.
+        try {persistFamily(storage,previous);await storage.flush();}
+        catch {throw new Error('No se pudo confirmar la recuperación del perfil. Cierra y vuelve a abrir Nanapp antes de seguir; no borres los datos.');}
+        throw new Error('No se ha podido confirmar el cambio del perfil. Se conserva la información anterior; vuelve a intentarlo.');
+    }
+}

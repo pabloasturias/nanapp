@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, Music, Sparkles, BookOpen, ArrowLeft, Star, ShieldCheck, Users, Baby } from 'lucide-react';
+import { Heart,Music,BookOpen,ArrowLeft,Star,ShieldCheck,Users,Baby } from 'lucide-react';
 import { useLanguage } from '../services/LanguageContext';
 
 interface StoryViewProps {
@@ -34,7 +34,7 @@ export const StoryView: React.FC<StoryViewProps> = ({ onBack }) => {
                     </div>
                 </div>
 
-                {/* Dedication Section (Merged from AboutModal) */}
+                {/* Dedication */}
                 <div className="px-4">
                     <div className="bg-gradient-to-br from-indigo-950/40 to-slate-900/40 p-6 rounded-[2rem] border border-indigo-500/10 relative overflow-hidden">
                         <Heart size={80} className="absolute -top-4 -right-4 text-pink-500/5 rotate-12" />

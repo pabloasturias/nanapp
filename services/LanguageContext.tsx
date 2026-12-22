@@ -1,5 +1,4 @@
-import { NativeStorage } from './StorageService';
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React,{ createContext,useContext,useState,ReactNode } from 'react';
 import { translations, Language } from './translations';
 
 interface LanguageContextType {

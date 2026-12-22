@@ -1,4 +1,4 @@
-import { BACKUP_REMINDER_KEY, familyFingerprint, familySummary } from './dataPrivacy';
+import { BACKUP_REMINDER_KEY,familyFingerprint,familySummary } from './dataPrivacy';
 export { BACKUP_REMINDER_KEY };
 const DAY = 86400000;
 export interface BackupReminderState { intervalDays: number; firstDataAt: number|null; lastBackupAt:number|null; lastFingerprint:string|null; snoozedUntil:number|null }

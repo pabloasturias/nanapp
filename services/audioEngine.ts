@@ -6,6 +6,7 @@ export class AudioEngine {
   private activeHowl: Howl | null = null;
   private pendingHowl: Howl | null = null;
   private currentSound: SoundType | null = null;
+  private currentSource: string | undefined;
   private currentVolume = 0.5;
   private isMuted = false;
   private fadeTime = 1.5;
@@ -14,7 +15,7 @@ export class AudioEngine {
   private heartbeatEnabled = false;
   private retiring = new Map<Howl, { timer: ReturnType<typeof setTimeout>; deadline: number }>();
 
-  constructor(private onError?: (sound: SoundType, fallback: SoundType | null) => void) {}
+  constructor(private onError?: (sound: SoundType, fallback: SoundType | null) => void,private onStarted?:(sound:SoundType,source?:string)=>void) {}
   public init() {}
   public setWarmth(_active: boolean) {}
 
@@ -96,21 +97,21 @@ export class AudioEngine {
     if (!fadeOut) for (const howl of [...this.retiring.keys()]) this.release(howl);
   }
 
-  public play(sound: SoundType) {
+  public play(sound: SoundType, source?:string) {
     const revision = ++this.revision;
     this.cancelPending();
-    if (this.currentSound === sound && this.activeHowl) {
+    if (this.currentSound === sound && this.currentSource === source && this.activeHowl) {
       if (this.activeHowl.playing()) return;
       const resumed = this.activeHowl;
       resumed.volume(0);
-      resumed.once('play', () => { if (revision === this.revision) resumed.fade(0, this.volume, this.fadeTime * 1000); });
+      resumed.once('play', () => { if (revision === this.revision) {resumed.fade(0, this.volume, this.fadeTime * 1000);this.onStarted?.(sound,source);} });
       resumed.once('playerror', () => { if (revision === this.revision) this.onError?.(sound, null); });
       resumed.play();
       if (this.heartbeatHowl) { this.heartbeatHowl.volume(0); this.heartbeatHowl.play(); this.heartbeatHowl.fade(0, this.volume * .22, this.fadeTime * 1000); }
       else if (this.heartbeatEnabled) this.toggleHeartbeatLayer(true);
       return;
     }
-    const next = new Howl({ src: [`/sounds/${sound.toLowerCase()}.wav`], loop: true, volume: 0, html5: false });
+    const next = new Howl({ src: [source ?? `/sounds/${sound.toLowerCase()}.wav`], loop: true, volume: 0, html5: false });
     this.pendingHowl = next;
     const fail = () => {
       if (revision !== this.revision || this.pendingHowl !== next) return;
@@ -121,7 +122,8 @@ export class AudioEngine {
     next.once('play', () => {
       if (revision !== this.revision || this.pendingHowl !== next) { this.release(next); return; }
       const previous = this.activeHowl;
-      this.pendingHowl = null; this.activeHowl = next; this.currentSound = sound;
+      this.pendingHowl = null; this.activeHowl = next; this.currentSound = sound; this.currentSource = source;
+      this.onStarted?.(sound,source);
       // Wait for the incoming track to start before releasing the outgoing one.
       if (previous) this.retire(previous, this.fadeTime * 1000);
       for (const howl of this.retiring.keys()) this.retire(howl, this.fadeTime * 1000);

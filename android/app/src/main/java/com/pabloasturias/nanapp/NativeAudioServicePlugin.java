@@ -36,7 +36,7 @@ public class NativeAudioServicePlugin extends Plugin {
         if (ids == null || ids.length() > 8) throw new Exception("Invalid queue");
         for (int i = 0; i < ids.length(); i++) {
             String file = SoundCatalog.file(ids.getString(i));
-            if (file == null || result.contains(file)) throw new Exception("Invalid queue");
+            if (file == null || NanappVoicePlugin.VOICE_FILE.equals(file) || result.contains(file)) throw new Exception("Invalid queue");
             result.add(file);
         }
         return result;
@@ -62,6 +62,9 @@ public class NativeAudioServicePlugin extends Plugin {
             getContext().stopService(new Intent(getContext(), AudioForegroundService.class));
             NativeSoundHistory.erase(getContext());
             SafetyNotice.erase(getContext());
+            NanappVoicePlugin.eraseActive();
+            NanappVoicePlugin.eraseFiles(getContext());
+            NanappWidget.erase(getContext());
             NanappFilesPlugin.erasePrivateFiles(getContext());
             selectedBabyId = null; babySelected = false; selectedQueue = SoundCatalog.defaults();
             call.resolve();
@@ -90,6 +93,11 @@ public class NativeAudioServicePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void configureWidget(PluginCall call){try{String sound=call.getString("sound","WHITE_NOISE"),file=SoundCatalog.file(sound);if(file==null)throw new Exception("Invalid widget sound");float volume=call.getFloat("volume",.08f);if(!Float.isFinite(volume)||volume<0||volume>1)throw new Exception("Invalid widget volume");Double seconds=call.getDouble("seconds");if(seconds!=null&&(!Double.isFinite(seconds)||seconds<0||seconds>43200))throw new Exception("Invalid widget timer");String label=NanappVoicePlugin.VOICE_FILE.equals(file)?call.getString("label","Tu voz"):SoundCatalog.label(file);if(label.length()>100)throw new Exception("Invalid widget label");java.util.ArrayList<String> queue=call.getArray("queue")==null?selectedQueue:queueFrom(call.getArray("queue"));if(!NanappWidget.config(getContext()).edit().putString("sound",file).putString("label",label).putFloat("volume",volume).putInt("seconds",seconds==null?-1:(int)Math.ceil(seconds)).putString("babyId",call.getString("babyId")).putString("voiceId",call.getString("voiceId")).putString("queue",new org.json.JSONArray(queue).toString()).commit())throw new Exception("Cannot save widget");NanappWidget.updateAll(getContext());call.resolve();}catch(Exception error){call.reject("No se pudo actualizar el widget.",error);}}
+    @PluginMethod
+    public void pinWidget(PluginCall call){getActivity().runOnUiThread(()->{android.appwidget.AppWidgetManager manager=android.appwidget.AppWidgetManager.getInstance(getContext());boolean supported=Build.VERSION.SDK_INT>=26&&manager.isRequestPinAppWidgetSupported();if(supported)manager.requestPinAppWidget(new android.content.ComponentName(getContext(),NanappWidget.class),null,null);call.resolve(new JSObject().put("supported",supported));});}
+
+    @PluginMethod
     public void getSafetyNotice(PluginCall call) {
         JSObject result = new JSObject();
         result.put("acknowledged", SafetyNotice.isAcknowledged(getContext()));
@@ -98,7 +106,7 @@ public class NativeAudioServicePlugin extends Plugin {
 
     @PluginMethod
     public void acknowledgeSafetyNotice(PluginCall call) {
-        try { SafetyNotice.acknowledge(getContext()); call.resolve(); }
+        try { SafetyNotice.acknowledge(getContext()); NanappWidget.updateAll(getContext()); call.resolve(); }
         catch (Exception error) { call.reject("Cannot persist safety notice", error); }
     }
 
@@ -129,15 +137,20 @@ public class NativeAudioServicePlugin extends Plugin {
         Float volume = call.getFloat("volume", 0.5f);
         
         try {
+            NativePlaybackPolicy.requireVolume(volume);
+            Double seconds = call.getDouble("timerSeconds");
+            NativePlaybackPolicy.requireTimer(seconds);
+            NativePlaybackPolicy.requireSound(soundFile);
+            if (NanappVoicePlugin.VOICE_FILE.equals(soundFile) && !NanappVoicePlugin.playbackReady(getContext(),call.getString("voiceId"))) throw new Exception("Elige y prepara esta voz desde Nanapp antes de escucharla.");
             if (call.getArray("queue") != null) selectedQueue = queueFrom(call.getArray("queue"));
             if (!soundFile.equals(SoundCatalog.file(soundFile.replace(".wav", "").toUpperCase(java.util.Locale.ROOT)))) throw new Exception("Invalid sound file");
             Intent serviceIntent = new Intent(getContext(), AudioForegroundService.class);
             serviceIntent.putExtra("inputExtra", label);
             serviceIntent.putExtra("soundFile", soundFile);
+            serviceIntent.putExtra("voiceId",call.getString("voiceId"));
             serviceIntent.putStringArrayListExtra("soundQueue", new java.util.ArrayList<>(selectedQueue));
             serviceIntent.putExtra("volume", volume);
             serviceIntent.putExtra("babyId", babySelected ? selectedBabyId : call.getString("babyId"));
-            Double seconds = call.getDouble("timerSeconds");
             serviceIntent.putExtra("timerSeconds", seconds == null ? -1.0 : seconds);
             
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -224,6 +237,7 @@ public class NativeAudioServicePlugin extends Plugin {
     public void setTimer(PluginCall call) {
         try {
             Double seconds = call.getDouble("seconds");
+            NativePlaybackPolicy.requireTimer(seconds);
             AudioForegroundService.scheduleTimer(seconds == null ? -1.0 : seconds);
             call.resolve();
         } catch (Exception error) { call.reject("No se pudo ajustar el temporizador", error); }

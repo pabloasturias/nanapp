@@ -14,6 +14,7 @@ import { PhotoCropper } from './PhotoCropper';
 import { NativeStorage } from '../services/StorageService';
 import { readKeepsakeStyle } from '../services/keepsakePreferences';
 import { syncNativeHistory } from '../services/nativeAudio';
+import { useOverlayBack } from '../services/hooks/useOverlayBack';
 
 export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () => void }> = ({ onClose, onCreateProfile }) => {
     React.useEffect(()=>{void syncNativeHistory().catch(()=>{});},[]);
@@ -38,6 +39,8 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
     const photoRequest = useRef(0);
     const dedicationInput = useRef<HTMLTextAreaElement>(null);
     const [busy, setBusy] = useState(false);
+    const requestClose=()=>{if(!busy&&!photoBusy)onClose();};
+    useOverlayBack(requestClose,110);
     const [message, setMessage] = useState('');
     const { sessions, unavailable } = useSoundHistory();
     const { logs: growth } = useToolData<GrowthLog>('growth');
@@ -85,7 +88,7 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
     return <div role="dialog" aria-modal="true" aria-label="Tu recuerdo de Nanapp" className="safe-sides fixed inset-0 z-[110] bg-slate-950 flex flex-col">
         <div className="safe-header flex justify-between items-center p-4 border-b border-slate-800">
             <div><h2 className="text-lg font-bold text-orange-50">Un recuerdo para siempre</h2><p className="text-xs text-slate-400">Sus nanas. Vuestra historia.</p></div>
-            <button autoFocus type="button" aria-label="Cerrar recuerdo" onClick={onClose} className="p-3 text-white"><X size={22}/></button>
+            <button autoFocus type="button" aria-label="Cerrar recuerdo" disabled={busy||photoBusy} onClick={requestClose} className="p-3 text-white disabled:opacity-40"><X size={22}/></button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto p-5">
             {!baby ? <div className="text-center p-6 space-y-4 text-slate-300"><p>Crea un perfil para empezar a guardar sus nanas.</p>
@@ -94,6 +97,8 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
                     <div className="grid grid-cols-2 gap-3">{([['postcard','Postal emotiva'],['complete','Recuerdo con estadísticas']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={design===value} onClick={()=>setDesign(value)} className={`p-3 rounded-xl text-sm border transition-colors ${design===value?'bg-orange-100 text-slate-950 border-orange-100':'border-slate-600 text-slate-200'}`}>{label}</button>)}</div>
                 </fieldset>
                 {unavailable && <p role="alert" className="text-amber-200 text-sm">No se ha podido leer el historial de nanas. Los datos se conservan; la exportación está desactivada.</p>}
+                <p className="text-sm text-orange-100/80 text-center break-words">{showName ? baby.name : 'Tu bebé'} · {period==='all'?'Desde su nacimiento':`Últimos ${period} días`}</p>
+                {design==='postcard'&&<div role="group" aria-label="Formato del recuerdo" className="grid grid-cols-2 gap-2">{([['post','Publicación'],['story','Historia']] as const).map(([value,label])=><button type="button" key={value} disabled={busy||photoBusy} aria-pressed={layout===value} onClick={()=>setLayout(value)} className={`min-h-12 rounded-xl text-sm border ${layout===value?'border-orange-100/50 text-orange-50 bg-orange-100/10':'border-slate-700 text-slate-400'}`}>{label}</button>)}</div>}
                 <figure className="space-y-2">
                     <img src={preview} alt={`Vista previa del recuerdo de ${showName ? baby.name : 'tu bebé'}`} className="w-full max-h-[55dvh] object-contain rounded-xl"/>
                     <figcaption className="text-center text-xs text-slate-400">{design==='complete' ? 'Su historia de nanas y crecimiento' : layout==='story' ? 'Historia · lista para Instagram' : 'Publicación · lista para Instagram'}</figcaption>
@@ -108,7 +113,7 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
                         <option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="all">Desde su nacimiento</option></select></label>
                 </div>
                 {design==='postcard' && <>
-                    <label className="block text-xs text-slate-300">Formato de imagen<select value={layout} onChange={event=>setLayout(event.target.value as 'post'|'story')} className="w-full mt-2 p-3 rounded-xl bg-slate-800 text-white"><option value="post">Publicación · 1080 × 1350</option><option value="story">Historia · 1080 × 1920</option></select></label>
+                    <p className="text-xs text-slate-400">Imagen de {layout==='story'?'1080 × 1920':'1080 × 1350'} píxeles. Puedes cambiar el formato sobre la vista previa.</p>
                     <div className="rounded-xl border border-slate-700 p-4 space-y-3">
                         <label className="block text-sm text-orange-50">Una foto suya, si te apetece<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || photoBusy} onChange={event=>{void choosePhoto(event.target.files?.[0]); event.target.value='';}} className="block w-full mt-3 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-700 file:p-3 file:text-white"/></label>
                         <p className="text-xs text-slate-400">Solo se usa para esta postal. No se sube a internet ni se guarda en el perfil. Sin foto, la luna será la protagonista.</p>
@@ -135,7 +140,7 @@ export const KeepsakeModal: React.FC<{ onClose: () => void; onCreateProfile: () 
         </div>
         {baby && <div className="safe-footer shrink-0 border-t border-slate-800 bg-slate-950 p-4">
             <div className="max-w-xl mx-auto space-y-3">
-                <div className="grid grid-cols-3 gap-2">
+                <div className="keepsake-export-actions grid grid-cols-3 gap-2">
                     <button aria-label="Guardar PDF" disabled={busy || photoBusy || unavailable} onClick={()=>void exportCard('pdf')} className="p-3 border border-slate-600 text-orange-50 font-semibold rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"><Download size={17}/>PDF</button>
                     <button aria-label="Guardar imagen" disabled={busy || photoBusy || unavailable} onClick={()=>void exportCard('png')} className="p-3 bg-orange-100 text-slate-950 font-semibold rounded-xl flex items-center justify-center gap-2 disabled:opacity-40"><ImageIcon size={17}/>Imagen</button>
                     <button type="button" disabled={busy||photoBusy||unavailable} onClick={()=>void exportCard('png','share')} className="app-button-secondary flex items-center justify-center gap-1 text-xs"><Share2 size={16}/>Compartir</button>

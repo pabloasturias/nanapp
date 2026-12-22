@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect,useState } from 'react';
 import { NativeStorage } from '../StorageService';
 import { SoundType } from '../../types';
-import { DEFAULT_ACTIVE_SOUNDS, readSoundSelection } from '../soundPreferences';
+import { DEFAULT_ACTIVE_SOUNDS,readSoundSelection } from '../soundPreferences';
 export { DEFAULT_ACTIVE_SOUNDS } from '../soundPreferences';
-export const AVAILABLE_SOUNDS=Object.values(SoundType);
+export const AVAILABLE_SOUNDS:SoundType[]=Object.values(SoundType).filter(sound=>sound!==SoundType.PARENT_VOICE);
 
 export function useSoundPreferences() {
     const [preferences,setPreferences]=useState(()=>{

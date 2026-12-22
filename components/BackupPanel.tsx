@@ -1,3 +1,5 @@
+import { readVoiceLibrary,VOICE_LIBRARY_KEY } from '../services/voiceLibrary';
+import { NativeVoice,discardVoiceRecording } from '../services/voiceRecorder';
 import React, { useState } from 'react';
 import { NativeStorage } from '../services/StorageService';
 import { Backup, createBackup, decryptBackup, encryptBackup } from '../services/backup';
@@ -5,6 +7,7 @@ import { saveFile } from '../services/fileExport';
 import { Capacitor } from '@capacitor/core';
 import { syncNativeHistory, NativeAudio } from '../services/nativeAudio';
 import { completedBackup, persistBackupReminder, readBackupReminder, BACKUP_REMINDER_KEY } from '../services/backupReminder';
+import { cancelNativeReminders } from '../services/privacyCleanup';
 
 export const BackupPanel: React.FC<{onBusyChange?:(busy:boolean)=>void}> = ({onBusyChange}) => {
     const [password, setPassword] = useState('');
@@ -46,10 +49,11 @@ export const BackupPanel: React.FC<{onBusyChange?:(busy:boolean)=>void}> = ({onB
     const names = pending ? JSON.parse(pending.entries.nanapp_babies ?? '[]').map((baby: { name: string }) => baby.name).join(', ') : '';
     const records = pending ? Object.entries(pending.entries).filter(([key]) => key.startsWith('dw_tool_data_') || (key === 'nanapp_sound_history' && !pending.entries.nanapp_audio_ledger))
         .reduce((total, [, value]) => total + JSON.parse(value).length, 0) : 0;
+    const voiceRecords=pending?readVoiceLibrary(pending.entries[VOICE_LIBRARY_KEY]??null).recordings.length:0;
     const soundRecords = pending?.entries.nanapp_audio_ledger ? JSON.parse(pending.entries.nanapp_audio_ledger).sessions.length : 0;
     return <div className="bg-slate-800/30 p-5 rounded-3xl border border-slate-700/30 space-y-3">
         <h3 className="text-sm font-semibold text-slate-200">Copia protegida de tus datos</h3>
-        <p className="text-xs text-slate-400">Guarda perfiles, registros y ajustes en un archivo cifrado. Tú eliges dónde guardarlo. Nanapp no lo envía a un servidor.</p>
+        <p className="text-xs text-slate-400">Guarda perfiles, registros, voces y ajustes en un archivo cifrado. Tú eliges dónde guardarlo. Nanapp no lo envía a un servidor.</p>
         <label className="block text-xs text-slate-300">Contraseña de la copia
             <input type="password" autoComplete="new-password" value={password} disabled={busy}
                 onChange={event => { setPassword(event.target.value); setPending(null); }} className={`${inputClass} mt-2`} />
@@ -71,8 +75,9 @@ export const BackupPanel: React.FC<{onBusyChange?:(busy:boolean)=>void}> = ({onB
         </label>
         {pending && <div className="p-3 rounded-xl bg-slate-950 border border-amber-400/30 space-y-3">
             <p className="text-sm text-white">Copia del {new Date(pending.createdAt).toLocaleString()}</p>
-            <p className="text-xs text-slate-300">Perfiles: {names || 'Sin perfiles'} · {records + soundRecords} registros</p>
+            <p className="text-xs text-slate-300">Perfiles: {names || 'Sin perfiles'} · {records + soundRecords} registros · {voiceRecords} voces</p>
             <p className="text-xs text-amber-200">Reemplazará los datos de este dispositivo. Antes guardarás una copia de los datos actuales con la contraseña indicada. La reproducción se detendrá y la app se reiniciará.</p>
+            <p className="text-xs text-slate-300">Los avisos programados en este móvil se cancelarán. Los de la copia no se programan automáticamente: revísalos en Mis avisos después de recuperar.</p>
             <button type="button" disabled={busy} className="w-full py-3 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm disabled:opacity-40"
                 onClick={() => void run(async () => {
                     if (password !== confirmation) throw new Error('Repite la contraseña para guardar la copia de seguridad anterior.');
@@ -81,6 +86,9 @@ export const BackupPanel: React.FC<{onBusyChange?:(busy:boolean)=>void}> = ({onB
                     await syncNativeHistory();
                     const result = await exportData(`nanapp-antes-de-recuperar-${Date.now()}.nanapp`);
                     if (result.cancelled) { setMessage('Recuperación cancelada. Tus datos no han cambiado.'); return; }
+                    await discardVoiceRecording();
+                    if(Capacitor.getPlatform()==='android')await NativeVoice.clearPlayback();
+                    await cancelNativeReminders();
                     await NativeStorage.restoreData(pending.entries);
                     window.location.reload();
                 })}>Reemplazar con esta copia</button>

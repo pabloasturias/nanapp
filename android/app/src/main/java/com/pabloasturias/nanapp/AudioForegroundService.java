@@ -28,6 +28,7 @@ import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import java.io.InputStream;
 import android.media.MediaPlayer;
 import android.content.res.AssetFileDescriptor;
@@ -108,6 +109,9 @@ public class AudioForegroundService extends Service {
     private String currentLabel = "Sonido activo";
     private PowerManager.WakeLock wakeLock;
     private String currentSoundFile = null;
+    private String voiceId;
+    static void widgetTimer(){if(instance!=null)instance.timerForFifteen();}
+    static void forgetVoice(){if(instance!=null&&NanappVoicePlugin.VOICE_FILE.equals(instance.currentSoundFile)){instance.stopAudio();instance.stopSelf();}}
     private float currentVolume = 0.5f;
     private float outputVolume = 0f;
     private float timerGain = 1f;
@@ -221,8 +225,7 @@ public class AudioForegroundService extends Service {
                 updateNotification(currentLabel, false);
                 stopForeground(false);
             } else if (ACTION_PLAY.equals(action)) {
-                promoteToForeground();
-                playAudio();
+                if (promoteToForeground()) playAudio();
             } else if (ACTION_PREVIOUS.equals(action)) {
                 moveSound(-1);
             } else if (ACTION_NEXT.equals(action)) {
@@ -251,8 +254,7 @@ public class AudioForegroundService extends Service {
             public void onPlay() {
                 super.onPlay();
                 Log.d(TAG, "MediaSession callback: onPlay");
-                promoteToForeground();
-                playAudio();
+                if (promoteToForeground()) playAudio();
             }
 
             @Override
@@ -295,14 +297,10 @@ public class AudioForegroundService extends Service {
         filter.addAction(ACTION_PLAY);
         filter.addAction(ACTION_STOP);
         filter.addAction(ACTION_DISMISS);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(buttonReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            registerReceiver(buttonReceiver, filter);
-        }
+        // Keep playback commands private on every supported Android version.
+        ContextCompat.registerReceiver(this, buttonReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
         IntentFilter noisy = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(noisyReceiver, noisy, Context.RECEIVER_NOT_EXPORTED);
-        else registerReceiver(noisyReceiver, noisy);
+        ContextCompat.registerReceiver(this, noisyReceiver, noisy, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     private String timerSummary() {
@@ -346,6 +344,7 @@ public class AudioForegroundService extends Service {
         // These are continuous loops, not a 24-second song: do not expose a fictional seek bar.
         stateBuilder.setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, state == PlaybackStateCompat.STATE_PLAYING ? 1f : 0f);
         mediaSession.setPlaybackState(stateBuilder.build());
+        NanappWidget.updateAll(this);
         updateMetadata(currentLabel);
         if (state == PlaybackStateCompat.STATE_PLAYING || state == PlaybackStateCompat.STATE_PAUSED) updateNotification(currentLabel, state == PlaybackStateCompat.STATE_PLAYING);
         timerHandler.removeCallbacks(refreshMedia);
@@ -358,7 +357,7 @@ public class AudioForegroundService extends Service {
         timerHandler.postDelayed(this, 30000);
     }};
     private PendingIntent openAppIntent() {
-        Intent intent = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent intent = new Intent(this, MainActivity.class).setData(android.net.Uri.parse("nanapp://sounds")).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
     private void timerForFifteen() {
@@ -373,7 +372,7 @@ public class AudioForegroundService extends Service {
         if (!SafetyNotice.isAcknowledged(this)) { playAudio(); return; }
         if (soundQueue.size() < 2 || currentSoundFile == null) return;
         int index = soundQueue.indexOf(currentSoundFile);
-        int next = index < 0 ? 0 : (index + direction + soundQueue.size()) % soundQueue.size();
+        int next = index < 0 ? (direction<0?soundQueue.size()-1:0) : (index + direction + soundQueue.size()) % soundQueue.size();
         boolean resume = playing;
         long remaining = playing && timerDeadline > 0 ? Math.max(0, timerDeadline - SystemClock.elapsedRealtime()) : pausedTimerMs;
         stopAudio();
@@ -383,28 +382,65 @@ public class AudioForegroundService extends Service {
         currentSoundFile = soundQueue.get(next);
         currentLabel = SoundCatalog.label(currentSoundFile);
         pausedSelection = !resume;
-        if (resume) { promoteToForeground(); playAudio(); }
+        if (resume) { if (promoteToForeground()) playAudio(); }
         else { updatePlaybackState(PlaybackStateCompat.STATE_PAUSED); updateNotification(currentLabel, false); }
         NativeAudioServicePlugin.onNotificationAction("soundChanged");
     }
 
-    private void promoteToForeground() {
-        Notification notification = buildNotification(currentLabel, true);
+    private boolean promoteToForeground() {
         try {
+            Notification notification = buildNotification(currentLabel, true);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             } else {
                 startForeground(1, notification);
             }
+            return true;
         } catch (Exception e) {
             Log.e(TAG, "Error promoting to foreground: " + e.getMessage());
-            notificationManager.notify(1, notification);
+            // Failed foreground promotion must never leave playback running or a pending start timeout.
+            stopAudio();
+            stopSelf();
+            return false;
         }
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if(NanappWidget.PLAY.equals(intent.getAction()) || NanappWidget.TOGGLE.equals(intent.getAction())){
+            // Fulfil startForegroundService even if the notice changed or a legacy widget pauses.
+            createNotificationChannel();
+            if (!promoteToForeground()) return START_NOT_STICKY;
+            if(!SafetyNotice.isAcknowledged(this)){stopAudio();stopForeground(true);stopSelf();return START_NOT_STICKY;}
+            if(playing){
+                if(NanappWidget.TOGGLE.equals(intent.getAction())){pauseAudio();updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);updateNotification(currentLabel,false);stopForeground(false);}
+                else{updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);updateNotification(currentLabel,true);}
+                return START_NOT_STICKY;
+            }
+            if(pausedPlayer!=null||pausedSelection){playAudio();return START_NOT_STICKY;}
+            android.content.SharedPreferences saved=NanappWidget.config(this);
+            try{org.json.JSONArray configured=new org.json.JSONArray(saved.getString("queue","[]"));java.util.ArrayList<String> restored=new java.util.ArrayList<>();if(configured.length()>8)throw new Exception("Invalid queue");for(int i=0;i<configured.length();i++){String file=configured.getString(i);if(!file.equals(SoundCatalog.file(file.replace(".wav","").toUpperCase(Locale.ROOT)))||NanappVoicePlugin.VOICE_FILE.equals(file)||restored.contains(file))throw new Exception("Invalid queue");restored.add(file);}if(saved.contains("queue"))intent.putStringArrayListExtra("soundQueue",restored);}catch(Exception ignored){}
+
+            intent.putExtra("soundFile",saved.getString("sound","white_noise.wav")).putExtra("inputExtra",saved.getString("label","Ruido Blanco")).putExtra("volume",saved.getFloat("volume",.08f)).putExtra("timerSeconds",(double)saved.getInt("seconds",900)).putExtra("babyId",saved.getString("babyId",null)).putExtra("voiceId",saved.getString("voiceId",null));
+        }
+        try {
+            String requestedSound = intent.getStringExtra("soundFile");
+            NativePlaybackPolicy.requireSound(requestedSound == null ? currentSoundFile : requestedSound);
+            NativePlaybackPolicy.requireVolume(intent.getFloatExtra("volume", currentVolume));
+            double requestedSeconds = intent.getDoubleExtra("timerSeconds", -1);
+            NativePlaybackPolicy.requireTimer(requestedSeconds == -1 ? null : requestedSeconds);
+            if (NanappVoicePlugin.VOICE_FILE.equals(requestedSound == null ? currentSoundFile : requestedSound)
+                    && !NanappVoicePlugin.playbackReady(this,intent.getStringExtra("voiceId"))) {
+                throw new IllegalArgumentException("Prepared voice does not match the requested voice");
+            }
+        } catch (RuntimeException error) {
+            Log.e(TAG,"Invalid playback request",error);
+            stopAudio();
+            stopForeground(true);
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -419,7 +455,8 @@ public class AudioForegroundService extends Service {
 
         java.util.ArrayList<String> requestedQueue = intent.getStringArrayListExtra("soundQueue");
         if (requestedQueue != null) soundQueue = requestedQueue;
-        currentLabel = SoundCatalog.label(currentSoundFile);
+        currentLabel = NanappVoicePlugin.VOICE_FILE.equals(currentSoundFile)?(input==null?"Tu voz":input):SoundCatalog.label(currentSoundFile);
+        voiceId=intent.getStringExtra("voiceId");
         changeVolume(intent.getFloatExtra("volume", currentVolume));
         
         String nextBaby = intent.getStringExtra("babyId");
@@ -427,7 +464,7 @@ public class AudioForegroundService extends Service {
         babyId = nextBaby;
         updateMetadata(currentLabel);
         createNotificationChannel();
-        promoteToForeground();
+        if (!promoteToForeground()) return START_NOT_STICKY;
 
         scheduleTimer(intent.getDoubleExtra("timerSeconds", -1));
         applyRequestedTimer();
@@ -452,7 +489,9 @@ public class AudioForegroundService extends Service {
         if (currentSoundFile == null) return;
         
         try {
+            if (NanappVoicePlugin.VOICE_FILE.equals(currentSoundFile) && !NanappVoicePlugin.playbackReady(this,voiceId)) throw new java.io.IOException("Prepared voice no longer matches selection");
             if (!requestFocus()) {
+                pausedSelection = true;
                 NativeAudioServicePlugin.onNotificationAction(ACTION_PAUSE);
                 updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
                 updateNotification(currentLabel, false);
@@ -518,12 +557,10 @@ public class AudioForegroundService extends Service {
                 if (revision != playerRevision) return;
                 try {
                     primary.reset();
-                    try (AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + soundFile)) {
-                        primary.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-                        primary.setVolume(outputVolume * timerGain, outputVolume * timerGain);
-                        primary.prepare();
-                        secondary.setNextMediaPlayer(primary);
-                    }
+                    setPlayerSource(primary,soundFile);
+                    primary.setVolume(outputVolume * timerGain, outputVolume * timerGain);
+                    primary.prepare();
+                    secondary.setNextMediaPlayer(primary);
                 } catch (Exception e) {
                     Log.e(TAG, "Error in gapless loop: " + e.getMessage());
                     stopSelf();
@@ -532,17 +569,21 @@ public class AudioForegroundService extends Service {
         });
     }
 
+    private void setPlayerSource(MediaPlayer player,String soundFile)throws Exception{
+        if(NanappVoicePlugin.VOICE_FILE.equals(soundFile)){if(!NanappVoicePlugin.playbackReady(this,voiceId))throw new java.io.IOException("Prepared voice no longer matches selection");player.setDataSource(NanappVoicePlugin.playbackFile(this).getAbsolutePath());return;}
+        try(AssetFileDescriptor afd=getAssets().openFd("public/sounds/"+soundFile)){player.setDataSource(afd.getFileDescriptor(),afd.getStartOffset(),afd.getLength());}
+    }
     private MediaPlayer createPlayer() throws Exception {
-        MediaPlayer player = new MediaPlayer();
-        try (AssetFileDescriptor afd = getAssets().openFd("public/sounds/" + currentSoundFile)) {
-            player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            player.setVolume(currentVolume, currentVolume);
-            player.prepare();
-            return player;
-        } catch (Exception e) {
-            player.release();
-            throw e;
-        }
+        MediaPlayer player=new MediaPlayer();
+        player.setOnErrorListener((failed,what,extra)->{
+            if(failed!=currentPlayer&&failed!=nextPlayer)return true;
+            Log.e(TAG,"Playback failed: "+what+"/"+extra);
+            stopAudio();
+            stopForeground(true);
+            stopSelf();
+            return true;
+        });
+        try{setPlayerSource(player,currentSoundFile);player.setVolume(currentVolume,currentVolume);player.prepare();return player;}catch(Exception error){player.release();throw error;}
     }
 
     private void pauseAudio() {
@@ -581,19 +622,22 @@ public class AudioForegroundService extends Service {
         pausedPlayer = null;
         pausedSelection = false;
         releaseWakeLock();
-        if (currentPlayer != null) {
-            currentPlayer.stop();
-            currentPlayer.release();
-            currentPlayer = null;
-        }
-        if (nextPlayer != null) {
-            nextPlayer.stop();
-            nextPlayer.release();
-            nextPlayer = null;
-        }
+        MediaPlayer first = currentPlayer, second = nextPlayer;
+        currentPlayer = null;
+        nextPlayer = null;
+        releasePlayer(first);
+        if (second != first) releasePlayer(second);
+    }
+
+    private void releasePlayer(MediaPlayer player) {
+        if (player == null) return;
+        try { player.stop(); }
+        catch (IllegalStateException error) { Log.w(TAG,"Player was already stopped or failed",error); }
+        finally { try { player.release(); } catch (RuntimeException error) { Log.w(TAG,"Cannot release player",error); } }
     }
 
     private void updateNotification(String content, boolean isPlaying) {
+        NanappWidget.updateAll(this);
         Notification notification = buildNotification(content, isPlaying);
         notificationManager.notify(1, notification);
     }
@@ -657,7 +701,6 @@ public class AudioForegroundService extends Service {
         checkpointHistory(false);
         playing = false;
         pausedPlayer = null;
-        NativeAudioServicePlugin.onNotificationAction(ACTION_STOP);
         stopForeground(true);
         if (notificationManager != null) notificationManager.cancel(1);
         timerHandler.removeCallbacks(expireTimer);
@@ -668,6 +711,9 @@ public class AudioForegroundService extends Service {
         requestedDeadline = 0;
         timerRequested = false;
         stopAudio();
+        // Publish only after every paused selection/player has been cleared.
+        NativeAudioServicePlugin.onNotificationAction(ACTION_STOP);
+        NanappWidget.updateAll(this);
         if (mediaSession != null) {
             updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
             mediaSession.setActive(false);
@@ -746,6 +792,9 @@ public class AudioForegroundService extends Service {
     static JSObject playbackState() {
         AudioForegroundService target = instance;
         JSObject state = new JSObject();
+        state.put("label",target==null?"Tus nanas":target.currentLabel);
+        if(target!=null&&NanappVoicePlugin.VOICE_FILE.equals(target.currentSoundFile)){state.put("voiceId",target.voiceId);state.put("voiceName",target.currentLabel);}
+        state.put("volume", target == null ? JSONObjectNull() : target.currentVolume);
         state.put("playing", target != null && target.playing);
         state.put("paused", target != null && (target.pausedPlayer != null || target.pausedSelection));
         state.put("sound", target == null || (!target.playing && target.pausedPlayer == null && !target.pausedSelection) || target.currentSoundFile == null ? JSONObjectNull() : target.currentSoundFile.replace(".wav", "").toUpperCase(Locale.ROOT));

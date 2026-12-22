@@ -172,7 +172,7 @@ export const MILESTONE_OPTIONS = [
   },
   {
     "id": "tantrums",
-    "label": "Muestra rabietas (independencia)"
+    "label": "Expresa enfado o frustración"
   },
   {
     "id": "jump",

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CloudDownload, X } from 'lucide-react';
+import { CloudDownload } from 'lucide-react';
 import { isFamilyContent } from '../services/dataPrivacy';
 import { NativeStorage } from '../services/StorageService';
 import { BACKUP_REMINDER_KEY, backupIsDue, initializeBackupReminder, persistBackupReminder, readBackupReminder, snoozeBackup } from '../services/backupReminder';

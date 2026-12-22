@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Ruler, Scale, History, Check, Plus, AlertCircle, User, Baby, ChevronDown, Activity, X, Settings, Trash2, Info } from 'lucide-react';
+import { Ruler,Scale,History,Plus,AlertCircle,Activity,Settings,Trash2 } from 'lucide-react';
 import { useToolData } from '../../services/hooks/useToolData';
-import { useBaby, BabyProfile } from '../../services/BabyContext';
+import { useBaby } from '../../services/BabyContext';
 import { useLanguage } from '../../services/LanguageContext';
 import { GrowthLog } from './types';
 import { GrowthChart } from './visualizations/GrowthChart';
@@ -18,7 +18,6 @@ import { parseLogs } from '../../services/toolLogs';
 
 // 1. Dashboard Widget (Small Card)
 export const GrowthDashboard: React.FC = () => {
-  const { t } = useLanguage();
     const { activeBaby } = useBaby();
     const { logs } = useToolData<GrowthLog>('growth');
 
@@ -62,10 +61,10 @@ export const GrowthDashboard: React.FC = () => {
 };
 
 // 3. Main Full View
-export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => void }> = ({ onClose, onOpenSettings }) => {
+export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => void }> = ({ onOpenSettings }) => {
     const { t } = useLanguage();
     const { addLog, logs, removeLog, updateLog } = useToolData<GrowthLog>('growth');
-    const { babies, activeBaby, setActiveBabyId, addBaby, updateBaby } = useBaby();
+    const { babies, activeBaby, setActiveBabyId, addBaby } = useBaby();
 
     // View State
     const [viewBabyId, setViewBabyId] = useState<string | null>(activeBaby?.id || null);
@@ -116,8 +115,8 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
             const warnings=growthCautions(entry,previous);
             if(warnings.length&&!confirmed){setCautions(warnings);setError('Revisa las unidades y confirma las medidas si son correctas.');setSaving(false);return;}
             const id=editing?.id??pendingId.current??crypto.randomUUID();pendingId.current=id;
-            const existing=editing??parseLogs<GrowthLog>(NativeStorage.getItem('dw_tool_data_growth')).find(log=>log.id===id);
-            if(existing)updateLog(log=>sameRecord(log,existing),entry);else addLog({...entry,id,babyId:baby.id});
+            const existing=parseLogs<GrowthLog>(NativeStorage.getItem('dw_tool_data_growth')).find(log=>log.id===id)??editing;
+            if(existing)updateLog(log=>sameRecord(log,existing),{...entry,id});else addLog({...entry,id,babyId:baby.id});
             await NativeStorage.flush();
             if(!editing)NativeStorage.removeItem(draftKey(baby.id));
             setSaved(editing?'Cambios guardados.':'Medidas guardadas.');
@@ -324,7 +323,7 @@ export const GrowthFull: React.FC<{ onClose: () => void; onOpenSettings: () => v
                                     </div>
 
                                     <button type="button" aria-label="Editar medidas" className="p-2 text-indigo-300 text-xs" onClick={()=>{
-                                        setEditing(log);setFormBabyId(log.babyId ?? currentBaby.id);setFormDate(localInputDate(log.timestamp));
+                                        pendingId.current=log.id??crypto.randomUUID();setEditing(log);setFormBabyId(log.babyId ?? currentBaby.id);setFormDate(localInputDate(log.timestamp));
                                         setFormWeight(log.weightKg===undefined?'':String(log.weightKg));setFormHeight(log.heightCm===undefined?'':String(log.heightCm));setFormHead(log.headCm===undefined?'':String(log.headCm));setHeightMethod(log.heightMethod??'unknown');setCautions([]);setConfirmed(false);setError('');openForm();
                                     }}>Editar</button>
                                     <button aria-label="Retirar medidas"

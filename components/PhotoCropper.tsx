@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { cropRectangle } from '../services/photoCrop';
+import { useOverlayBack } from '../services/hooks/useOverlayBack';
 
 export const PhotoCropper:React.FC<{source:string;onDone:(photo:string)=>void;onClose:()=>void}>=({source,onDone,onClose})=>{
+    useOverlayBack(onClose,180);
     const [x,setX]=useState(50),[y,setY]=useState(50),[zoom,setZoom]=useState(1);
     const [ready,setReady]=useState(false),[error,setError]=useState('');
     const canvas=useRef<HTMLCanvasElement>(null),photo=useRef<HTMLImageElement|null>(null);

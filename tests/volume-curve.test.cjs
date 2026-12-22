@@ -23,7 +23,7 @@ test('the volume curve is bounded and monotonic and rejects invalid input',()=>{
 });
 
 function playerFixture(platform,nativePlaying=false){
-    const slots=[],effects=[],cleanups=[],storage=new Map(),levels=[],starts=[];
+    const slots=[],effects=[],cleanups=[],storage=new Map(),levels=[],starts=[],prepared=[];
     let cursor=0,effectCursor=0,output,pauses=0;
     const gate={acknowledged:true,checked:true,erasing:false};
     const originalWindow=global.window,originalDocument=global.document;
@@ -50,10 +50,11 @@ function playerFixture(platform,nativePlaying=false){
         '../StorageService':{NativeStorage:{isErasing:()=>gate.erasing,getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)}},
         '../audioEngine':{AudioEngine:Preview},'../LanguageContext':{useLanguage:()=>({t:key=>key})},
         '../nativeAudio':{NativeAudio:api,syncNativeHistory:async()=>{}},
-        '../../types':{SoundType:{WHITE_NOISE:'WHITE_NOISE'}},'../volumeCurve':curve
+        '../../types':{SoundType:{WHITE_NOISE:'WHITE_NOISE',PARENT_VOICE:'PARENT_VOICE'}},'../volumeCurve':curve,'../confirmedOutput':load('services/confirmedOutput.ts'),
+        '../voiceLibrary':load('services/voiceLibrary.ts'), '../voiceRecorder':{NativeVoice:{preparePlayback:async voice=>{prepared.push(voice);}}}
     });
     return {
-        levels,starts,storage,gate,get pauses(){return pauses;},get output(){return output;},
+        levels,starts,storage,gate,prepared,api,get pauses(){return pauses;},get output(){return output;},
         render(){cursor=0;effectCursor=0;output=useAudioEngine(.4,'baby-one');for(let i=0;i<effects.length;i++){const effect=effects[i];if(effect.pending){effect.pending=false;cleanups[i]?.();cleanups[i]=effect.callback();}}return output;},
         cleanup(){for(const cleanup of cleanups)cleanup?.();global.window=originalWindow;global.document=originalDocument;}
     };
@@ -63,11 +64,11 @@ for(const platform of ['android','web'])test(`${platform} uses the same gain for
     try{
         env.render().play('WHITE_NOISE');
         assert.ok(Math.abs(env.starts.at(-1).volume-.4/curve.MASTER_GAIN)<1e-12);
-        env.output.setVolume(1);env.render();assert.equal(env.levels.at(-1),1);assert.equal(env.storage.get('dw_volume'),'1');
-        env.output.toggleMute();env.render();assert.equal(env.levels.at(-1),0);assert.equal(env.output.volume,1);assert.equal(env.storage.get('dw_volume'),'1');
-        env.output.toggleMute();env.render();assert.equal(env.levels.at(-1),1);
+        await env.output.setVolume(1);env.render();assert.equal(env.levels.at(-1),1);assert.equal(env.storage.get('dw_volume'),'1');
+        await env.output.toggleMute();env.render();assert.equal(env.levels.at(-1),0);assert.equal(env.output.volume,1);assert.equal(env.storage.get('dw_volume'),'1');
+        await env.output.toggleMute();env.render();assert.equal(env.levels.at(-1),1);
         env.output.play('WHITE_NOISE',null,.2);assert.ok(Math.abs(env.starts.at(-1).volume-.2/curve.MASTER_GAIN)<1e-12);
-        env.render();assert.equal(env.output.volume,.2);assert.equal(env.storage.get('dw_volume'),'0.2');
+        await new Promise(resolve=>setImmediate(resolve));env.render();assert.equal(env.output.volume,.2);assert.equal(env.storage.get('dw_volume'),'0.2');
         if(platform==='android')assert.equal(env.starts.at(-1).babyId,'baby-one');
         await Promise.resolve();
     }finally{env.cleanup();}
@@ -98,4 +99,30 @@ test('a valid background session is not interrupted just because the acknowledgm
 
 for(const platform of ['android','web'])test(`${platform} cannot restart sound while personal data is being erased`,()=>{
     const env=playerFixture(platform);try{env.gate.erasing=true;env.render();assert.equal(env.output.play('WHITE_NOISE'),false);assert.equal(env.starts.length,0);}finally{env.cleanup();}
+});
+
+
+for(const platform of ['android','web'])test(`${platform}: saved voices cannot bypass the notice or erasure lock`,()=>{
+ const env=playerFixture(platform);try{const voice={id:'voice',name:'Voz de prueba',createdAt:1,durationMs:1000,mime:'audio/mp4',data:'AAAA'};env.render();env.gate.acknowledged=false;assert.equal(env.output.play('PARENT_VOICE',900,undefined,voice),false);assert.equal(env.starts.length,0);env.gate.acknowledged=true;env.gate.erasing=true;assert.equal(env.output.play('PARENT_VOICE',900,undefined,voice),false);assert.equal(env.starts.length,0);}finally{env.cleanup();}
+});
+
+
+test('Android voice playback prepares local bytes and carries volume, timer and recording identity',async()=>{
+ const env=playerFixture('android');try{env.render();const voice={id:'sample-voice',name:'Voz de prueba',createdAt:1,durationMs:1000,mime:'audio/mp4',data:'AAAA'};env.output.play('PARENT_VOICE',900,.25,voice);await new Promise(resolve=>setImmediate(resolve));assert.equal(env.prepared.length,1);const request=env.starts.find(item=>item.soundFile==='parent_voice.wav');assert.ok(request);assert.equal(request.voiceId,voice.id);assert.equal(request.label,voice.name);assert.equal(request.timerSeconds,900);assert.equal(request.volume,curve.playbackVolume(.25));}finally{env.cleanup();}
+});
+
+test('pausing a pending voice start prevents both preparation and automatic playback',async()=>{
+ const env=playerFixture('android');try{env.render();env.output.play('PARENT_VOICE',900,undefined,{id:'sample-voice',name:'Voz de prueba',createdAt:1,durationMs:1000,mime:'audio/mp4',data:'AAAA'});env.output.pause();await new Promise(resolve=>setImmediate(resolve));assert.equal(env.prepared.length,0);assert.equal(env.starts.length,0);}finally{env.cleanup();}
+});
+
+for(const platform of ['android','web'])test(`${platform}: an absent voice never falls through to a missing bundled sound`,()=>{const env=playerFixture(platform);try{env.render();assert.equal(env.output.play('PARENT_VOICE'),false);assert.equal(env.starts.length,0);}finally{env.cleanup();}});
+
+
+test('Android only persists an acknowledged volume and reports a failed adjustment',async()=>{
+ const env=playerFixture('android');try{
+  env.render();let acknowledge;env.api.setVolume=()=>new Promise(resolve=>{acknowledge=resolve;});
+  const pending=env.output.setVolume(.8);env.render();assert.equal(env.output.volume,.4);assert.equal(env.output.volumePending,true);assert.notEqual(env.storage.get('dw_volume'),'0.8');
+  acknowledge();await pending;env.render();assert.equal(env.output.volume,.8);assert.equal(env.output.volumePending,false);assert.equal(env.storage.get('dw_volume'),'0.8');
+  env.api.setVolume=async()=>{throw Error('native failure');};await env.output.setVolume(1);env.render();assert.equal(env.output.volume,.8);assert.equal(env.storage.get('dw_volume'),'0.8');assert.equal(env.output.volumePending,false);assert.match(env.output.volumeError,/No se pudo confirmar/);
+ }finally{env.cleanup();}
 });

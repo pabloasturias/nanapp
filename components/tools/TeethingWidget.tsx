@@ -7,7 +7,7 @@ import { sameRecord } from '../../services/toolLogs';
 import React, { useMemo, useState, useEffect } from 'react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { TeethingLog } from './types';
-import { Info, X, Settings, Check, Calendar, Trash2 } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { useLanguage } from '../../services/LanguageContext';
 import { useBaby } from '../../services/BabyContext';
 
@@ -139,7 +139,7 @@ const VisualTooth: React.FC<{
 
 export const TeethingDashboard:React.FC=()=>{const {logs}=useToolData<TeethingLog>('teething');const count=new Set(logs.map(log=>log.toothId)).size;return <span>{count} {count===1?'diente anotado':'dientes anotados'}</span>;};
 
-export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () => void }> = ({ onClose, onOpenSettings }) => {
+export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () => void }> = ({ onOpenSettings }) => {
     const {logs,removeLog,save,saving,error,reset}=useRecordActions<TeethingLog>('teething');
     const { t } = useLanguage();
     const { babies, activeBaby, setActiveBabyId } = useBaby();
@@ -148,6 +148,7 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
     const [viewBabyId, setViewBabyId] = useState<string | null>(activeBaby?.id || null);
     const [saveError,setSaveError]=useState('');
     const [selectedTooth, setSelectedTooth] = useState<ToothDef | null>(null);
+    const [removing,setRemoving]=useState(false);
     const [editDate, setEditDate] = useState<string>('');
     const [symptoms, setSymptoms] = useState<string>('');
 
@@ -180,7 +181,6 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
         const log = getLogForTooth(tooth);
         if (log) {
             // Already erupted, prep edit
-            const date = new Date(log.timestamp);
             setEditDate(localInputDate(log.timestamp));setSymptoms(log.symptoms??'');
         } else {
             // New
@@ -198,13 +198,16 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
         setSaveError('');setSelectedTooth(null);
     };
 
-    const handleDeleteTooth = () => {
-        if (!selectedTooth) return;
+    const handleDeleteTooth = async () => {
+        if (!selectedTooth||saving||removing) return;
         const existingLog = getLogForTooth(selectedTooth);
-        if (existingLog && removeLog) {
-            removeLog(record=>sameRecord(record,existingLog));
+        setRemoving(true);
+        try{
+            if(existingLog&&!await removeLog(record=>sameRecord(record,existingLog))){setSaveError('No se ha podido confirmar la retirada. Revisa el historial y los registros retirados antes de repetirla.');return;}
+            setSelectedTooth(null);
+        }finally{
+            setRemoving(false);
         }
-        setSelectedTooth(null);
     };
 
     // Organized by arch
@@ -300,12 +303,12 @@ export const TeethingFull: React.FC<{ onClose: () => void; onOpenSettings: () =>
                 <div className="p-4"><GuideTip id="oral" title="Cuidar sus dientes desde el primero"/></div><p className="p-5 text-sm text-slate-400">Toca un diente para guardar cuándo lo viste por primera vez. Sus fechas se añadirán a la historia mes a mes. Los registros anteriores se conservan.</p>
             </div>
 
-            {selectedTooth&&<RecordDialog title={selectedTooth.label} onClose={()=>!saving&&setSelectedTooth(null)} onSave={()=>void handleSaveTooth()} saving={saving} saveLabel="Guardar diente">
+            {selectedTooth&&<RecordDialog title={selectedTooth.label} onClose={()=>!saving&&!removing&&setSelectedTooth(null)} onSave={()=>void handleSaveTooth()} saving={saving||removing} saveLabel="Guardar diente">
                 <p className="text-sm text-slate-400">{selectedTooth.jaw==='upper'?'Superior':'Inferior'} · {selectedTooth.side==='left'?'Izquierdo':'Derecho'}</p>
                 <label className="block text-sm text-slate-300">Cuándo lo viste<input aria-label="Fecha en que salió el diente" min={localInputDate(currentBaby.birthDate)} max={localInputDate()} type="date" value={editDate} onChange={event=>setEditDate(event.target.value)} className="app-input mt-2"/></label>
                 <label className="block text-sm text-slate-300">Qué quieres recordar<textarea aria-label="Recuerdo del diente" rows={4} maxLength={2000} value={symptoms} onChange={event=>setSymptoms(event.target.value)} placeholder="Lo descubrimos mientras sonreías…" className="app-input mt-2"/></label>
                 {(saveError||error)&&<p role="alert" className="text-sm text-red-200">{saveError||error}</p>}
-                {getLogForTooth(selectedTooth)&&<button type="button" disabled={saving} onClick={handleDeleteTooth} className="app-button-secondary">Retirar este registro</button>}
+                {getLogForTooth(selectedTooth)&&<button type="button" disabled={saving||removing} onClick={()=>void handleDeleteTooth()} className="app-button-secondary">{removing?'Retirando…':'Retirar este registro'}</button>}
             </RecordDialog>}
 
         </div>

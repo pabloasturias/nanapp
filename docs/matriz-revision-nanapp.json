@@ -1,0 +1,340 @@
+{
+  "fecha": "2026-11-24",
+  "leyenda": {
+    "planificado": "Exigido por método; no indica ejecutado",
+    "codigo": "Lectura del recorrido, no prueba física",
+    "reproduccion": "Componente/función actual y datos/adaptador simulados",
+    "dispositivo": "Requiere evidencia física; pendiente en esta pasada"
+  },
+  "escenarios": [
+    {
+      "id": "S01",
+      "descripcion": "Sin perfil/sin datos"
+    },
+    {
+      "id": "S02",
+      "descripcion": "Un bebé/datos habituales"
+    },
+    {
+      "id": "S03",
+      "descripcion": "Dos bebés/cambio lento o rechazado"
+    },
+    {
+      "id": "S04",
+      "descripcion": "Registros antiguos/campos opcionales/IDs"
+    },
+    {
+      "id": "S05",
+      "descripcion": "Vacío/cero/desconocido/dato no legible"
+    },
+    {
+      "id": "S06",
+      "descripcion": "Medianoche/mes/zona horaria/DST"
+    },
+    {
+      "id": "S07",
+      "descripcion": "Guardar lento/rechazado/reintento/doble toque"
+    },
+    {
+      "id": "S08",
+      "descripcion": "Cerrar/fondo/Atrás/Escape mientras se edita o guarda"
+    },
+    {
+      "id": "S09",
+      "descripcion": "Segundo plano/interrupción/reapertura"
+    },
+    {
+      "id": "S10",
+      "descripcion": "Permisos inmediatos/denegados/tardíos"
+    },
+    {
+      "id": "S11",
+      "descripcion": "320px/texto grande/teclado/accesibilidad"
+    },
+    {
+      "id": "S12",
+      "descripcion": "Exportar/cancelar/compartir/recuperar"
+    }
+  ],
+  "herramientas": [
+    {
+      "id": "reminders",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [
+        "S07",
+        "S09",
+        "S10"
+      ],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "baby_story",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "breastfeeding",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [
+        "S02",
+        "S04",
+        "S06"
+      ],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "bottle",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "meds",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "medical_agenda",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "growth",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "sleep",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [
+        "S02",
+        "S06"
+      ],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "diapers",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "solids",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "pumping",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "first_words",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "teething",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "vaccines",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [
+        "S03",
+        "S07",
+        "S08"
+      ],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "milestones",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "head_position",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "routines",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "endocrine_info",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "mama",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [
+        "S04",
+        "S05",
+        "S07",
+        "S09"
+      ],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    },
+    {
+      "id": "pediatrician_notes",
+      "inventariada": true,
+      "revision_compartida": "Acceso y montaje por perfil contrastados; no demuestra todas las interacciones individuales",
+      "escenarios_dirigidos": [],
+      "otras_combinaciones": "pendiente; no se afirma cobertura",
+      "dispositivo": "pendiente"
+    }
+  ],
+  "flujos_globales": [
+    {
+      "area": "Sonidos/voz/nativo",
+      "hecho": [
+        "preset residual",
+        "volumen rechazado",
+        "temporizador entre superficies por código"
+      ],
+      "pendiente": [
+        "bloqueo real",
+        "llamadas/Bluetooth",
+        "respuesta real a fallo del puente"
+      ]
+    },
+    {
+      "area": "Perfiles/ajustes",
+      "hecho": [
+        "guardar→cerrar→rechazo",
+        "cambio de bebé diferido→guardar"
+      ],
+      "pendiente": [
+        "teclado y texto grande reales"
+      ]
+    },
+    {
+      "area": "Datos/copia/papelera",
+      "hecho": [
+        "protecciones actuales y pruebas base",
+        "SyncStorage con fallo nativo→reabrir"
+      ],
+      "pendiente": [
+        "interrupción física y restauración en Pixel"
+      ]
+    },
+    {
+      "area": "Academia/contenido",
+      "hecho": [
+        "método de medidas",
+        "límite de tablas",
+        "prematuridad/sexo desconocido",
+        "fuentes primarias"
+      ],
+      "pendiente": [
+        "contraste de cada valor de todas las tablas",
+        "validación clínica humana"
+      ]
+    },
+    {
+      "area": "Descubrir",
+      "hecho": [
+        "menús/filtros por código",
+        "clasificación id19",
+        "120 descripciones y24 artículos apartados"
+      ],
+      "pendiente": [
+        "verificación independiente de cada producto; no se declara segura una búsqueda externa"
+      ]
+    },
+    {
+      "area": "Recuerdos/exportación",
+      "hecho": [
+        "muestras visuales existentes",
+        "método de medida en relato",
+        "cancelación por código",
+        "fecha de nombres"
+      ],
+      "pendiente": [
+        "guardar/compartir físico con y sin foto"
+      ]
+    }
+  ],
+  "revision_2026_12_06": {
+    "comando": "npm run test:mobile-ui",
+    "alcance": "Chromium real, viewport/teclado simulados; no IME Android",
+    "formularios": [
+      "first_words",
+      "pediatrician_notes",
+      "baby_story",
+      "solids",
+      "medical_agenda",
+      "routines",
+      "reminders",
+      "growth",
+      "profile"
+    ],
+    "condiciones": [
+      "393px/texto normal",
+      "320px/texto grande",
+      "360px visibles",
+      "offset visual24px",
+      "menú desde pestaña distinta y desde su destino"
+    ],
+    "resultado": "ver output/validation/mobile-ui-results.json",
+    "dispositivo": "pendiente"
+  }
+}

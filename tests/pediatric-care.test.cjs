@@ -46,7 +46,7 @@ test('consultation pagination keeps long notes and fails visibly on corrupt sele
 });
 test('existing catalog searches and affiliate tags remain byte-for-byte unchanged',()=>{
  const products=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../data/products/es.json'),'utf8'));
- for(const product of products){const link=catalog.productLink(product);assert.ok(link,product.name);assert.equal(link.href,product.affiliateLink);assert.equal(new URL(link.href).searchParams.get('tag'),'100bcb-21');assert.equal(link.label,'Buscar en Amazon');}
+ for(const product of products){const link=catalog.productLink(product);assert.ok(link,product.name);assert.equal(link.href,product.affiliateLink);assert.equal(new URL(link.href).searchParams.get('tag'),'100bcb-21');assert.equal(link.label,'Ver producto');}
  for(const url of ['javascript:alert(1)','https://amazon.es.evil.test/s','https://user:pass@amazon.es/s','http://www.amazon.es/s'])assert.equal(catalog.productLink({affiliateLink:url}),null);
 });
 test('catalog filters use stable order and accent-insensitive search; favorites never invent product data',()=>{
@@ -57,4 +57,40 @@ test('catalog filters use stable order and accent-insensitive search; favorites 
 test('extended health records, premature profiles and saved products survive backup validation',()=>{
  const backup=load('services/backup.ts');const entries={nanapp_babies:JSON.stringify([{id:'a',name:'Luna',birthDate:dt(2026,1,1),gender:'girl',bornPreterm:true,gestationalWeeks:32}]),nanapp_active_baby:'a',nanapp_product_favorites:'[17]',nanapp_treatments_a:JSON.stringify([{id:'x',name:'Pauta',dose:'1',doseUnit:'mL',concentration:'dato del envase',notify:false,color:'blue',paused:true}]),dw_tool_data_meds:JSON.stringify([{id:'m',timestamp:dt(2026,10,1),babyId:'a',medName:'Pauta',treatmentId:'x',dose:'1',doseUnit:'mL'}]),dw_tool_data_solids:JSON.stringify([{timestamp:dt(2026,10,1),babyId:'a',food:'Alimento',reaction:'ok',timeKnown:false,observedAt:dt(2026,10,1,15)}])};assert.deepEqual(backup.validateBackup(backup.createBackup(entries)).entries,entries);
  assert.throws(()=>backup.validateBackup(backup.createBackup({...entries,nanapp_product_favorites:'["bad"]'})));
+});
+
+
+test('catalog sections keep products, toys and library separate, including searches and saved items',()=>{
+ const products=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../data/products/es.json'),'utf8'));
+ const options={query:'',category:'all',onlySaved:false,saved:[]};
+ const groups=['products','toys','books'].map(section=>catalog.filterProducts(products,{...options,section}));
+ assert.deepEqual(groups.map(group=>group.length),[73,42,5]);
+ assert.equal(new Set(groups.flat().map(product=>product.id)).size,products.length);
+ assert.ok(groups[0].every(product=>!['toys','books'].includes(product.category)));
+ assert.ok(groups[1].every(product=>product.category==='toys'));
+ assert.ok(groups[2].every(product=>product.category==='books'));
+ for(const section of ['products','toys','books']){
+  const saved=catalog.filterProducts(products,{...options,section,onlySaved:true,saved:[17,104,1204]});
+  assert.equal(saved.length,1);assert.ok(saved.every(product=>catalog.inCatalogSection(product,section)));
+  assert.ok(catalog.filterProducts(products,{...options,section,query:'libro'}).every(product=>catalog.inCatalogSection(product,section)));
+ }
+});
+
+
+test('Hoy is opt-in and combines only the chosen baby and the local day',()=>{
+ const today=load('services/todaySummary.ts');assert.equal(today.readTodayEnabled(null),false);assert.equal(today.readTodayEnabled('false'),false);assert.equal(today.readTodayEnabled('true'),true);for(const value of ['1','{}','null','bad'])assert.throws(()=>today.readTodayEnabled(value));
+ const now=dt(2026,11,1,14),start=dt(2026,11,1),data={bottle:[{id:'a',babyId:'a',timestamp:dt(2026,11,1,10),amount:120,unit:'ml'},{id:'sibling',babyId:'b',timestamp:dt(2026,11,1,11),amount:99,unit:'ml'},{id:'future',babyId:'a',timestamp:dt(2026,11,1,16),amount:1,unit:'ml'},{id:'old',babyId:'a',timestamp:start-1,amount:2,unit:'ml'},{id:'unassigned',timestamp:dt(2026,11,1,12),amount:3,unit:'ml'}],sleep:[{id:'sleep',babyId:'a',timestamp:start-3600000,endTime:start+3600000,durationMinutes:120,type:'night'}]};
+ const sounds=[{id:'sound',babyId:'a',timestamp:start-60000,durationSeconds:120,sound:'RAIN'},{id:'other',babyId:'b',timestamp:start,durationSeconds:120,sound:'RAIN'}];
+ const events=today.todayEvents('a',data,sounds,now);assert.equal(events.length,3);assert.equal(events[0].id,'bottle:a');assert.ok(events.some(event=>event.detail==='Continuó hoy · 60 min de este día'));assert.ok(events.some(event=>event.tool==='audio'&&event.timestamp===start&&event.detail==='1 min registrados'));
+ assert.deepEqual(today.todayEvents('missing',data,sounds,now),[]);
+});
+
+test('voice library validates bounded recordings, selection and survives encrypted-backup validation',()=>{
+ const voice=load('services/voiceLibrary.ts'),backup=load('services/backup.ts'),privacy=load('services/dataPrivacy.ts');
+ const recording={id:'test-voice',name:'Una voz de prueba',createdAt:1,durationMs:1000,mime:'audio/mp4',data:Buffer.from('synthetic audio payload').toString('base64')};const library={selectedId:recording.id,recordings:[recording]};
+ assert.deepEqual(voice.readVoiceLibrary(null),{selectedId:null,recordings:[]});assert.deepEqual(voice.selectedVoice(JSON.stringify(library)),recording);const retried=voice.saveVoiceSnapshot(JSON.stringify(library),recording);assert.equal(retried.recordings.length,1);assert.equal(retried.recordings[0].id,recording.id);
+ const entries={nanapp_voice_library:JSON.stringify(library),nanapp_today_enabled:'true'};assert.deepEqual(backup.validateBackup(backup.createBackup(entries)).entries,entries);assert.equal(privacy.familySummary(entries).voices,1);assert.equal(privacy.isFamilyContent('nanapp_voice_library'),true);
+ for(const changed of [{...library,selectedId:'missing'},{...library,recordings:[recording,recording]},{...library,recordings:[{...recording,data:'not a valid payload'}]},{...library,recordings:[{...recording,durationMs:99000}]},{...library,recordings:[{...recording,data:'A'.repeat(700000)}]}])assert.throws(()=>backup.validateBackup(backup.createBackup({nanapp_voice_library:JSON.stringify(changed)})));
+ assert.throws(()=>backup.validateBackup(backup.createBackup({nanapp_today_enabled:'1'})));
+ const large={...recording,data:Buffer.alloc(400000).toString('base64')};assert.equal(voice.readVoiceLibrary(JSON.stringify({selectedId:null,recordings:[large]})).recordings.length,1,'large legal payload does not overflow the validator stack');
 });

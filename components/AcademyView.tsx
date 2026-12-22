@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../services/LanguageContext';
-import { 
-    BookOpen, ShieldCheck, Baby, Trophy, ChevronRight, 
-    Sparkles, Info, X, SlidersHorizontal, Moon, HeartPulse, LifeBuoy, Carrot, Hand,
-    Heart, Footprints
+import {
+BookOpen,ShieldCheck,Baby,ChevronRight,
+Sparkles,Info,Moon,HeartPulse,LifeBuoy,Carrot,Hand,
+Heart,Footprints
 } from 'lucide-react';
-import { EndocrineDashboard, EndocrineFull } from './tools/EndocrineWidget';
+import { EndocrineFull } from './tools/EndocrineWidget';
 import { CareGuide } from './guides/CareGuide';
 import { EXTRA_GUIDE_TITLES } from '../services/additionalCareGuides';
 import { useBaby } from '../services/BabyContext';
 import { ageMonthsAt } from '../services/pediatricCare';
-import { ToolId } from './tools/types';
 import { PlaybackShortcut } from '../services/PlaybackContext';
+import { useRememberedScroll } from '../services/hooks/useRememberedScroll';
 import { SleepGuide } from './guides/SleepGuide';
 import { MentalGuide } from './guides/MentalGuide';
 import { CprGuide } from './guides/CprGuide';
@@ -28,11 +28,12 @@ const GUIDE_TITLES:Record<string,string>={
     signing:'guide_signing_title',development:'guide_dev_title',postpartum:'guide_post_title',walking:'guide_walk_title'
 };
 
-export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSettings }) => {
+export const AcademyView: React.FC = () => {
+    const scrollRoot=useRememberedScroll<HTMLDivElement>('academy');
     const { t } = useLanguage();
     const {activeBaby}=useBaby();
     const age=activeBaby?ageMonthsAt(activeBaby.birthDate,Date.now()):null;
-    const recommended=age===null||activeBaby?.bornPreterm?[]:age<6?['fever','formula','milk_storage']:age<12?['blw','oral','fever']:['development','walking','oral'];
+    const recommended=age===null||activeBaby?.bornPreterm?[]:age<6?['signing','development','fever']:age<12?['development','signing','blw','oral']:['development','signing','walking','oral'];
     const [selectedGuideId,setSelectedGuideId]=useState<string|null>(()=>Object.hasOwn(GUIDE_TITLES,window.history.state?.guideId)?window.history.state.guideId:null);
 
     const handleOpenGuide = (id: string) => {
@@ -87,7 +88,7 @@ export const AcademyView: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
     };
 
     return (
-        <div className="premium-content flex-1 pb-8 px-1 relative animate-[fade-in_0.5s_ease-out]">
+        <div ref={scrollRoot} className="premium-content flex-1 pb-8 px-1 relative animate-[fade-in_0.5s_ease-out]">
             
             {/* Guide Detail Modal */}
             {selectedGuideId && (

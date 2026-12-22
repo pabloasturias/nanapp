@@ -1,7 +1,7 @@
 import { NativeStorage } from '../StorageService';
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback,useMemo,useSyncExternalStore } from 'react';
 import { ToolId } from '../../components/tools/types';
-import { belongsToBaby, parseLogs, selectLogs, StoredLog } from '../toolLogs';
+import { belongsToBaby,parseLogs,selectLogs,sameRecord,StoredLog } from '../toolLogs';
 import { retainDeletedRecords } from '../deletedRecords';
 
 export const useToolData = <T extends StoredLog>(toolId: ToolId, options?: { babyId: string | null }) => {
@@ -17,6 +17,7 @@ export const useToolData = <T extends StoredLog>(toolId: ToolId, options?: { bab
     const snapshot = useSyncExternalStore(subscribe, () => NativeStorage.getItem(key), () => null);
     const allLogs = useMemo(() => parseLogs<T>(snapshot), [snapshot]);
     const logs = useMemo(() => selectLogs(allLogs, babyId), [allLogs, babyId]);
+    const removal = useMemo(() => ({busy:false}), [key]);
 
     // All instances write against current shared data, never a stale component snapshot.
     const mutate = useCallback((change: (current: T[]) => T[],action='saved') => {
@@ -40,13 +41,28 @@ export const useToolData = <T extends StoredLog>(toolId: ToolId, options?: { bab
         });
     }, [babyId, mutate]);
     const updateLatestLog = useCallback((updates: Partial<T>) => updateLog(() => true, updates), [updateLog]);
-    const removeLog = useCallback((predicate: (log: T) => boolean) => {
-        mutate(current => {
-            const removed = current.filter(log => belongsToBaby(log,babyId) && predicate(log));
+    const removeLog = useCallback(async (predicate: (log: T) => boolean):Promise<boolean> => {
+        if(removal.busy)return false;
+        removal.busy=true;
+        let historyChanged=false;
+        try {
+            const removed=parseLogs<T>(NativeStorage.getItem(key)).filter(log=>belongsToBaby(log,babyId)&&predicate(log));
+            if(!removed.length)return false;
             retainDeletedRecords(NativeStorage,toolId,removed);
-            return current.filter(log=>!removed.includes(log));
-        },'removed');
-    }, [babyId, mutate]);
+            // Keep the history intact until its recovery copy is durable.
+            await NativeStorage.flush?.();
+            // Re-read after persistence: additions made while waiting must survive.
+            mutate(current=>current.filter(log=>!(belongsToBaby(log,babyId)&&removed.some(record=>sameRecord(log,record)))),'removed');
+            historyChanged=true;
+            await NativeStorage.flush?.();
+            return true;
+        } catch {
+            if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('nanapp_toast',{detail:{message:historyChanged
+                ?'No se pudo confirmar la retirada. Revisa el historial y los registros retirados antes de repetirla.'
+                :'No se ha podido retirar el registro. Se conserva en su historial. Vuelve a intentarlo.'}}));
+            return false;
+        } finally {removal.busy=false;}
+    }, [babyId, key, toolId, mutate, removal]);
     const getLatestLog = useCallback(() => logs[0] ?? null, [logs]);
     const getLogsByDate = useCallback((date: Date = new Date()) => {
         const start = new Date(date).setHours(0, 0, 0, 0);

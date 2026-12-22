@@ -1,16 +1,18 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor,registerPlugin } from '@capacitor/core';
 import { SoundType } from '../types';
-import { SoundSession, parseSoundHistory } from './soundHistory';
+import { SoundSession,parseSoundHistory } from './soundHistory';
 import { saveSoundSessions } from './audioHistoryStore';
 import { NativeStorage } from './StorageService';
 
-export interface NativePlaybackState { playing: boolean; paused: boolean; sound: SoundType | null; remaining: number | null }
+export interface NativePlaybackState { playing: boolean; paused: boolean; sound: SoundType | null; remaining: number | null; volume?:number; voiceId?: string; voiceName?: string }
 export const NativeAudio = registerPlugin<{
+    configureWidget(options:{sound:string;label:string;volume:number;seconds:number|null;babyId?:string;voiceId?:string;queue?:readonly string[]}):Promise<void>;
+    pinWidget():Promise<{supported:boolean}>;
     getSafetyNotice(): Promise<{acknowledged: boolean}>;
     acknowledgeSafetyNotice(): Promise<void>;
     eraseLocalData(): Promise<void>;
     setQueue(options: {sounds: string[]}): Promise<void>;
-    startService(options: {label: string; soundFile: string; volume: number; babyId?: string; timerSeconds: number | null; queue?: readonly string[]}): Promise<void>;
+    startService(options: {label: string; soundFile: string; volume: number; babyId?: string; timerSeconds: number | null; queue?: readonly string[]; voiceId?:string}): Promise<void>;
     pauseService(): Promise<void>;
     stopService(): Promise<void>;
     setVolume(options: {volume: number}): Promise<void>;

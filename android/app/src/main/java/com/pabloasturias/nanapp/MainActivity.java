@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         // Registro manual del plugin nativo para asegurar que Android lo reconozca
         registerPlugin(NativeAudioServicePlugin.class);
         registerPlugin(NanappFilesPlugin.class);
+        registerPlugin(NanappVoicePlugin.class);
         
         androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);

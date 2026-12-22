@@ -5,8 +5,8 @@ import java.util.Arrays;
 import java.util.Locale;
 
 final class SoundCatalog {
-    private static final String[] IDS = {"WHITE_NOISE","WAVES","BROWN_NOISE","HEARTBEAT","SHUSH","RAIN","OCEAN","HAIR_DRYER","FOREST","FAN","TRAIN","CAT_PURR","STREAM","LULLABY","FIREPLACE","NIGHT_CRICKETS"};
-    private static final String[] LABELS = {"Ruido Blanco","Ruido Rosa","Ruido Marrón","Latidos","Shhh Rítmico","Lluvia","Fondo Marino","Secador","Bosque","Ventilador","Tren","Ronroneo","Arroyo","Caja de Música","Fuego","Grillos"};
+    private static final String[] IDS = {"WHITE_NOISE","WAVES","BROWN_NOISE","HEARTBEAT","SHUSH","RAIN","OCEAN","HAIR_DRYER","FOREST","FAN","TRAIN","CAT_PURR","STREAM","LULLABY","FIREPLACE","NIGHT_CRICKETS","PARENT_VOICE"};
+    private static final String[] LABELS = {"Ruido Blanco","Ruido Rosa","Ruido Marrón","Latidos","Shhh Rítmico","Lluvia","Fondo Marino","Secador","Bosque","Ventilador","Tren","Ronroneo","Arroyo","Caja de Música","Fuego","Grillos","Tu voz"};
     static String file(String id) {
         return Arrays.asList(IDS).contains(id) ? id.toLowerCase(Locale.ROOT) + ".wav" : null;
     }

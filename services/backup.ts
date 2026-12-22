@@ -1,3 +1,5 @@
+import { readVoiceLibrary,VOICE_LIBRARY_KEY } from './voiceLibrary';
+import { readTodayEnabled,TODAY_ENABLED_KEY } from './todaySummary';
 import { readFamily } from './babyProfiles';
 import { parseLogs } from './toolLogs';
 import { readStatistics } from './audioStatistics';
@@ -51,6 +53,8 @@ export function validateBackup(value: unknown): Backup {
                 if ((required[key.slice('dw_tool_data_'.length)] ?? []).some(field=>typeof record[field] !== 'string')) throw new Error('La copia contiene registros incompletos.');
             }
         }
+        if(key===VOICE_LIBRARY_KEY)readVoiceLibrary(value);
+        if(key===TODAY_ENABLED_KEY)readTodayEnabled(value);
         if (key === 'nanapp_stats') readStatistics(value);
         if (key === 'nanapp_audio_ledger') readAudioLedger(value);
         if (key === 'nanapp_deleted_records') readDeletedRecords(value);

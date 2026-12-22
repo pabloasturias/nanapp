@@ -3,8 +3,9 @@ import { useRecordActions } from '../../services/hooks/useRecordActions';
 import { localInputDate,parseRecordDate } from '../../services/recordDates';
 import { sameRecord } from '../../services/toolLogs';
 import { RecordDialog } from '../RecordDialog';
+import { sleepMinutesInDay } from '../../services/timeWindows';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Moon, Sun, Clock, History, Play, StopCircle, Pause, Calendar, ChevronLeft, ChevronRight, X, AlertCircle, Trash2, CheckCircle2, Music, Volume2 } from 'lucide-react';
+import { Moon,Sun,Clock,History,Calendar,ChevronLeft,ChevronRight,Trash2,Music } from 'lucide-react';
 import { useBabyToolData as useToolData } from '../../services/hooks/useBabyToolData';
 import { SleepLog } from './types';
 import { useBaby } from '../../services/BabyContext';
@@ -12,7 +13,6 @@ import { TimelineChart } from './visualizations/TimelineChart';
 import { useLanguage } from '../../services/LanguageContext';
 
 export const SleepDashboard: React.FC = () => {
-  const { t } = useLanguage();
     const { logs } = useToolData<SleepLog>('sleep');
     const { activeBaby } = useBaby();
 
@@ -75,7 +75,7 @@ const ManualEntryForm:React.FC<{onClose:()=>void;onSave:(start:number,end:number
     return <RecordDialog title="Anotar un sueño anterior" onClose={onClose} onSave={submit} saving={saving}><div className="flex gap-2">{[.5,1,2].map(hours=><button type="button" key={hours} className="app-button-secondary text-xs flex-1" onClick={()=>{setEnd(localInputDate(Date.now(),true));setStart(localInputDate(Date.now()-hours*3600000,true));}}>{hours===.5?'30 min':`${hours} h`}</button>)}</div><label className="block text-sm text-slate-300">Se durmió a las<input aria-label="Inicio del sueño" type="datetime-local" max={localInputDate(Date.now(),true)} value={start} onChange={event=>setStart(event.target.value)} className="app-input mt-2"/></label><label className="block text-sm text-slate-300">Se despertó a las<input aria-label="Final del sueño" type="datetime-local" max={localInputDate(Date.now(),true)} value={end} onChange={event=>setEnd(event.target.value)} className="app-input mt-2"/></label>{(error||saveError)&&<p role="alert" className="text-sm text-red-200">{error||saveError}</p>}</RecordDialog>;
 };
 
-export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const SleepFull: React.FC<{ onClose: () => void }> = () => {
     const { t } = useLanguage();
     const {save,saving,error,logs,removeLog}=useRecordActions<SleepLog>('sleep');
     const { activeBaby } = useBaby();
@@ -83,7 +83,6 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const [viewDate, setViewDate] = useState(new Date());
     const [isAddingManual, setIsAddingManual] = useState(false);
     const [showWakeReason, setShowWakeReason] = useState(false);
-    const [lastReason, setLastReason] = useState('');
 
     const WAKE_REASONS = [
         { id: 'hunger', label: t('wake_reason_hunger'), icon: '🍼' },
@@ -253,7 +252,6 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     <TimelineChart
                         events={chartEvents}
                         referenceDate={viewDate}
-                        unit="24h"
                     />
                 </div>
 
@@ -268,16 +266,10 @@ export const SleepFull: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                                 const d = new Date();
                                 d.setDate(d.getDate() - i);
                                 d.setHours(0, 0, 0, 0);
-                                const dayStart = d.getTime();
-                                const dayEnd = dayStart + 86400000;
-
-                                const dayLogs = babyLogs.filter(l =>
-                                    l.endTime && l.timestamp >= dayStart && l.endTime <= dayEnd
-                                );
-                                const totalMinutes = dayLogs.reduce((acc, l) => acc + (l.durationMinutes || 0), 0);
+                                const totalMinutes = sleepMinutesInDay(babyLogs,d);
                                 const hours = totalMinutes / 60;
 
-                                days.push({ label: d.toLocaleDateString([], { weekday: 'narrow' }), hours });
+                                days.push({ label: d.toLocaleDateString('es-ES', { weekday: 'narrow' }), hours });
                             }
 
                             const maxHours = Math.max(...days.map(d => d.hours), 14);

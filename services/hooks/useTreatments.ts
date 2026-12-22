@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback,useMemo,useSyncExternalStore } from 'react';
 import { useBaby } from '../BabyContext';
 import { NativeStorage } from '../StorageService';
-import { parseTreatments, treatmentKey, Treatment } from '../treatments';
+import { parseTreatments,treatmentKey,Treatment } from '../treatments';
 
 export function useTreatments() {
     const { activeBaby } = useBaby();

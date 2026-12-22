@@ -1,6 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { installKeyboardViewport } from './services/keyboardViewport';
+installKeyboardViewport();
 import './index.css';
 import '@fontsource/inter/300.css';
 import '@fontsource/inter/400.css';

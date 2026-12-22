@@ -4,7 +4,7 @@
 
 ## Sonido excluido de los cambios
 
-No se han cambiado el reproductor, sus archivos, ganancia, volumen, temporizador, combinaciones guardadas ni controles nativos. La única modificación de `App.tsx` permite que Atrás cierre la ficha de producto en Android. No se ha generado una APK ni sincronizado recursos Android.
+No se han cambiado el reproductor, sus archivos, ganancia, volumen, temporizador, combinaciones guardadas ni controles nativos. La modificación de `App.tsx` permite que Atrás cierre primero la ficha de producto y después vuelva de su lista al menú de Descubrir en Android. No se ha generado una APK ni sincronizado recursos Android.
 
 ## Cuidados
 
@@ -39,11 +39,11 @@ No se añade servidor, cuenta o subida automática. La exportación utiliza el m
 ## Descubrir
 
 - Catálogo español existente de 120 ideas, con orden editorial estable y orden alfabético opcional.
-- Entrada con colecciones por necesidad: paseo, juego y persona cuidadora.
-- Búsqueda sin distinguir tildes; filtros por categoría y carga gradual de tarjetas.
+- Menú de entrada con accesos independientes a Productos (73), Juguetes (42), Biblioteca (5) y Lista de nacimiento. Al pulsar un acceso se abre solo su lista o apartado, con «Volver al menú»; se retiran las pestañas conjuntas. Las listas mantienen una sola columna, sin ilustraciones grandes en cada artículo. El menú recupera sus iconos, fondos decorativos y colores originales.
+- Búsqueda sin distinguir tildes; filtros por categoría y carga gradual de filas con nombre y breve descripción visibles.
 - Guardados locales, sin perfilado del bebé ni analítica de navegación añadida. Incluidos en copia y restauración; errores de lectura visibles y sin sobrescritura automática.
-- Tarjetas y fichas con ilustración de categoría, criterios para comparar y llamada visible a Amazon. Se representan categorías, no fotografías de modelos concretos.
-- **Se conservan exactamente las búsquedas existentes y la etiqueta `100bcb-21`, por indicación expresa del usuario.** Los botones dicen «Buscar en Amazon» y se explica que los resultados pueden ofrecer otros modelos. No se sustituyen por enlaces a ASIN concretos.
+- Filas sin bloques de iconos. Fichas con descripción visible y criterios para comparar; botones «Ver producto» tanto en la lista como en la ficha.
+- **Se conservan exactamente las búsquedas existentes y la etiqueta `100bcb-21`, por indicación expresa del usuario.** Los botones dicen «Ver producto», por petición del usuario; se explica en la ficha y en la información del catálogo que los resultados pueden ofrecer otros modelos. La afiliación también se identifica en cada apartado. No se sustituyen por enlaces a ASIN concretos.
 - Afiliación identificada, sin descuentos, valoraciones, precios, certificaciones o disponibilidad inventados. No se restablecen los productos retirados en la revisión de seguridad anterior.
 - Atrás cierra la ficha y conserva los filtros; la ficha tiene foco controlado y acción inferior visible.
 
@@ -51,7 +51,7 @@ La atribución de ventas y la situación de la cuenta no se han comprobado: no s
 
 ## Verificación
 
-- 134 pruebas automatizadas superadas y comprobación de tipos sin errores; se volverán a ejecutar si la revisión visual requiere nuevos ajustes.
+- 135 pruebas automatizadas superadas y comprobación de tipos sin errores. Incluye separación exhaustiva de las tres secciones, búsquedas y guardados dentro de cada sección y conservación literal de las 120 URL de afiliado.
 - Pruebas añadidas de identidad de tratamientos, duplicados, compatibilidad antigua, datos de prematuridad, límites de edad en fechas de registro, avisos de transcripción, selección/aislamiento de datos del resumen, paginación y escape de texto, guardados y preservación exacta de búsquedas/etiquetas.
 - Revisión visual local a 390 × 844 y comprobación de anchura a 320 × 640 sin desbordamiento horizontal del catálogo.
 - Búsqueda de «cojin lactancia», guardado y persistencia tras recarga, ficha y regreso a resultados.
@@ -61,3 +61,21 @@ La atribución de ventas y la situación de la cuenta no se han comprobado: no s
 - Resumen de consulta preparado y PDF descargado con datos ficticios. Se verificaron cabecera, referencias y JPEG interno; su contenido se inspeccionó visualmente. Archivo generado en `C:\Users\Pablo\Downloads\nanapp-consulta-2026-11-01.pdf` (141 670 bytes).
 - Capturas en `output/ui/`: inicio y catálogo de Descubrir, ficha de producto y vista previa del resumen. La sesión local de prueba conserva su perfil ficticio; no se ejecutó ningún borrado de datos reales.
 - Pendiente de autorización para compilar: comprobación de navegación Atrás, guardado nativo y presentación con insets reales en el Pixel. No se ha afirmado que estas verificaciones web sustituyan la prueba Android ni la revisión clínica humana.
+
+### Ajuste visual solicitado tras la revisión
+
+Se comprobaron las tres listas separadas (73/42/5), la búsqueda «cojin lactancia», el regreso de la ficha a Biblioteca y las anchuras de 320 y 390 px sin desbordamiento horizontal. La descripción de la ficha queda abierta y se retira la ilustración. Captura actual: `output/ui/nanapp-descubrir-lista-2026-11-01.png`. No se ha compilado Android.
+
+### Restauración del menú de entrada
+
+Tras la aclaración del usuario, Descubrir vuelve a abrir en su menú, sin listas ni pestañas conjuntas. Se comprobaron los cuatro accesos y el recorrido ficha → lista de Juguetes → menú, tanto con Atrás del navegador como con el botón visible. El botón físico Android utiliza el mismo historial, pendiente de comprobar en el dispositivo cuando se autorice compilar. 135 pruebas superadas; comprobación de tipos sin errores. Captura de esta primera restauración del menú: `output/ui/nanapp-descubrir-menu-2026-11-01.png` (sustituida visualmente por la revisión siguiente). Sin compilación Android.
+
+### Recuperación del aspecto anterior de Descubrir
+
+Se comparó el menú con la versión `c3a1a6c`. Se recuperan su icono de cabecera, las tarjetas con degradados y motivos de fondo y los colores originales: verde/estrella en Productos, morado/juego en Juguetes, azul/libro en Biblioteca y naranja/regalo en Lista de nacimiento. El menú sigue abriendo cada apartado por separado.
+
+Las cabeceras, etiquetas y detalles comparten el color de su sección. Se mantienen las listas con nombres y descripciones visibles y «Ver producto». La lista de nacimiento recupera su presentación cálida y unos pasos breves, sin restaurar descuentos o beneficios no comprobados.
+
+Durante la revisión se detectó que un contenedor con desplazamiento anidado impedía fijar la cabecera y volver al inicio del menú. Se utiliza el desplazamiento real de la pantalla de Descubrir: Atrás queda visible al bajar por la lista y el menú vuelve a su inicio. Comprobado a 320 px (cabecera alineada con el borde superior del área de contenido tras 640 px de desplazamiento), sin desbordamiento horizontal; revisados menú, juguetes, ficha y lista de nacimiento. Comprobación de tipos superada. La batería de 135 pruebas había pasado antes de estos cambios de presentación; no se han cambiado los filtros, datos ni URL en esta revisión.
+
+Capturas actuales: `output/ui/nanapp-descubrir-colores-2026-11-01.png` y `output/ui/nanapp-descubrir-juguetes-colores-2026-11-01.png`. Sin compilar Android ni cambiar otras secciones de la aplicación.

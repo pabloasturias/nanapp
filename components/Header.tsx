@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Settings, WifiOff, Baby, Heart, BarChart2 } from 'lucide-react';
+import { Settings,WifiOff,Heart,BarChart2 } from 'lucide-react';
 import { useLanguage } from '../services/LanguageContext';
 
 interface HeaderProps {
