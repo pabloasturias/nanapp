@@ -6,7 +6,6 @@ export interface CareGuideData {
     emergency?: boolean;
 }
 const sleepSource = { title: 'NICHD · Entorno de sueño (en inglés)', url: 'https://safetosleep.nichd.nih.gov/reduce-risk/safe-sleep-environment' };
-const mentalSource = { title: 'NHS · Salud mental tras el nacimiento (en inglés)', url: 'https://www.nhs.uk/mental-health/conditions/post-natal-depression/overview/' };
 const developmentSource = { title: 'CDC · Observación y evaluación del desarrollo (en inglés)', url: 'https://www.cdc.gov/act-early/about/developmental-monitoring-and-screening.html' };
 const activitySource = { title: 'NHS · Movimiento y juego (en inglés)', url: 'https://www.nhs.uk/baby/babys-development/play-and-learning/keep-baby-or-toddler-active/' };
 const talkSource = { title: 'NHS · Acompañar el lenguaje (en inglés)', url: 'https://www.nhs.uk/baby/babys-development/play-and-learning/help-your-baby-learn-to-talk/' };
@@ -20,28 +19,6 @@ export const CARE_GUIDES: Record<string, CareGuideData> = {
             { title: 'Observar sin imponer horarios', text: 'El registro de sueño guarda lo que anotas. No calcula cuánto debe dormir tu bebé ni prescribe ventanas de vigilia. Puedes llevar tus observaciones y dudas a la consulta.' },
             { title: 'Cuando necesitas ayuda', text: 'Si te preocupa su descanso o parece encontrarse mal, consulta con un profesional. No atribuyas automáticamente el llanto a una regresión ni cambies una pauta médica por lo que leas en Nanapp.' },
         ], sources: [sleepSource],
-    },
-    mental: {
-        intro: 'Tú también necesitas cuidados. Pedir ayuda no exige llegar al límite ni demostrar que lo estás pasando suficientemente mal.',
-        sections: [
-            { title: 'Haz sitio para el apoyo', text: 'Puedes pedir a alguien de confianza una ayuda concreta: preparar comida, acompañarte o relevarte en los cuidados. Acordad quién se queda a cargo del bebé antes de descansar.' },
-            { title: 'Si el llanto te desborda', text: 'Si necesitas apartarte unos minutos, deja al bebé en su cuna, en un entorno de sueño adecuado, y pide ayuda. Nunca lo sacudas. Si parece enfermo o te preocupa su llanto, busca atención sanitaria.' },
-            { title: 'No tienes que esperar', text: 'Si la tristeza, la ansiedad o la dificultad para afrontar el día te preocupan, habla con tu matrona o profesional de salud. No es necesario esperar un número de días para pedir apoyo.' },
-            { title: 'El diario no evalúa tu salud', text: 'Tus anotaciones de ánimo son un espacio personal. No diagnostican ni descartan un problema. Si hay un riesgo inmediato para ti o el bebé, solicita ayuda de emergencia y no te quedes a solas con la situación.' },
-            { title: 'Confusión o percepciones extrañas', text: 'La confusión marcada, oír o ver cosas que otras personas no perciben o cambios bruscos de comportamiento tras el parto necesitan valoración sanitaria urgente, sin esperar al siguiente registro. Si hay peligro inmediato, contacta con emergencias y pide a alguien de confianza que te acompañe y cuide al bebé.' },
-        ], sources: [mentalSource, {title:'NHS · Psicosis posparto',url:'https://www.nhs.uk/mental-health/conditions/post-partum-psychosis/'}, { title: 'NHS · Cuando el llanto resulta difícil (en inglés)', url: 'https://www.nhs.uk/baby/caring-for-a-newborn/soothing-a-crying-baby/' }],
-    },
-    safety: {
-        emergency: true,
-        intro: 'En una emergencia, deja de consultar la app y contacta con emergencias. Nanapp no evalúa al bebé ni sustituye la atención inmediata o la formación práctica.',
-        sections: [
-            { title: 'Pide ayuda inmediata', text: 'Si el bebé no responde, no respira con normalidad o sospechas un atragantamiento grave, llama al servicio de emergencias y sigue sus indicaciones. En España y la Unión Europea puedes llamar al 112; fuera de la UE, utiliza el número local.' },
-            { title: 'Prepararse con formación', text: 'Las maniobras de reanimación y desobstrucción requieren aprender la técnica adecuada para la edad y situación. Busca un curso práctico de primeros auxilios pediátricos impartido por profesionales.' },
-            { title: 'Preparar información útil', text: 'Puedes tener a mano tu dirección, los contactos de quienes cuidan al bebé y las instrucciones de su equipo sanitario. Los registros de Nanapp pueden ayudar a recordar fechas, pero pueden estar incompletos.' },
-        ], sources: [
-            { title: 'Comisión Europea · Número de emergencias 112', url: 'https://digital-strategy.ec.europa.eu/en/policies/112' },
-            { title: 'Resuscitation Council UK · Guías de reanimación 2025 (en inglés)', url: 'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines' },
-        ],
     },
     babywear: {
         intro: 'El porteo requiere un sistema adecuado y una colocación correcta. Una guía breve no puede comprobar cómo queda colocado tu bebé.',
@@ -80,16 +57,6 @@ export const CARE_GUIDES: Record<string, CareGuideData> = {
             { title: 'Juego acompañado', text: 'Ofrece ratitos de juego y movimiento adecuados a su etapa, bajo supervisión. El tiempo boca abajo es para cuando está despierto y acompañado; para dormir, colócalo boca arriba.' },
             { title: 'Guarda lo que os emociona', text: 'Una sonrisa, un intento o un gesto merecen sitio aunque no aparezcan en ninguna lista. Usa Su historia para escribir el contexto y llevar tus preguntas a la siguiente revisión.' },
         ], sources: [developmentSource, activitySource, sleepSource,{title:'AAP · Desarrollo en bebés nacidos antes de término',url:'https://www.healthychildren.org/english/ages-stages/baby/preemie/pages/preemie-milestones.aspx'}],
-    },
-    postpartum: {
-        intro: 'La recuperación no tiene que parecerse a la de nadie. Las indicaciones de tu equipo sanitario tienen prioridad sobre cualquier texto general.',
-        sections: [
-            { title: 'Una recuperación acompañada', text: 'Comenta con tu matrona o profesional de salud el dolor, las molestias o los cambios que te preocupen. No los des por inevitables ni retrases una consulta porque una app los llame normales.' },
-            { title: 'Tus pautas, contigo', text: 'Sigue las indicaciones individuales sobre actividad, heridas, medicación y revisiones. Esta guía no prescribe ejercicios ni tiempos de recuperación. Antes de tomar medicamentos por tu cuenta, consulta con un profesional.' },
-            { title: 'También lo emocional', text: 'Pide apoyo si te encuentras triste, ansiosa o desbordada. No tienes que esperar a que pasen dos semanas ni a sentirte peor para hablar con alguien de tu equipo sanitario.' },
-            {title:'Cuándo buscar atención urgente',text:'Busca valoración urgente ante sangrado muy abundante, dificultad para respirar, dolor en el pecho, desmayo o confusión marcada. Si hay peligro inmediato, contacta con emergencias. No esperes a una revisión ni a completar el diario.'},
-            { title: 'Una pregunta puede esperar escrita', text: 'Anota tus dudas para la revisión en Notas del pediatra o en tu diario. Si algo requiere atención urgente, solicita ayuda directamente: Nanapp no vigila ni valora síntomas.' },
-        ], sources: [{title:'CDC · Signos de alarma maternos',url:'https://www.cdc.gov/hearher/maternal-warning-signs/index.html'}, { title: 'NHS · Recuperación tras el parto (en inglés)', url: 'https://www.nhs.uk/pregnancy/labour-and-birth/your-body/' }, mentalSource],
     },
     walking: {
         intro: 'Sus primeros pasos merecen un recuerdo, no una fecha límite. La app no valora la marcha ni recomienda tratamientos.',

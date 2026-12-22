@@ -3,7 +3,7 @@ import { NativeStorage } from '../services/StorageService';
 import { parseLogs } from '../services/toolLogs';
 import { useBaby } from '../services/BabyContext';
 import { useLanguage } from '../services/LanguageContext';
-import { parseTreatments } from '../services/treatments';
+import { isAvailableTool } from '../services/toolPreferences';
 
 export const UnassignedHistory: React.FC = () => {
     const { babies } = useBaby();
@@ -13,17 +13,12 @@ export const UnassignedHistory: React.FC = () => {
     const records=useMemo(()=>{
         const result: {tool:string;timestamp:number;label:string;orphan:boolean}[]=[];
         for(const [key,value] of Object.entries(JSON.parse(snapshot) as Record<string,string>)) {
-            if (key === 'nanapp_treatments' || (key.startsWith('nanapp_treatments_') && !babies.some(baby => key === `nanapp_treatments_${baby.id}`))) {
-                try {
-                    for (const treatment of parseTreatments(value)) result.push({tool:'meds',timestamp:0,label:`${treatment.name} · ${treatment.dose} · configuración conservada`,orphan:key !== 'nanapp_treatments'});
-                } catch { /* Preserve the original data. */ }
-            }
-            if(!key.startsWith('dw_tool_data_'))continue;
+            if(!key.startsWith('dw_tool_data_')||!isAvailableTool(key.slice('dw_tool_data_'.length)))continue;
             try {
                 for(const log of parseLogs<any>(value)) {
                     if(log.babyId && babies.some(baby=>baby.id===log.babyId))continue;
                     const label= typeof log.amount==='number'?`${log.amount} ${log.unit ?? 'ml'}`
-                        : ['title','content','reason','medName','word','food','vaccineName','activity','type'].map(field=>log[field]).find(value=>typeof value==='string') ?? 'Registro conservado';
+                        : ['title','content','word','food','activity','type'].map(field=>log[field]).find(value=>typeof value==='string') ?? 'Registro conservado';
                     result.push({tool:key.slice('dw_tool_data_'.length),timestamp:log.timestamp,label,orphan:!!log.babyId});
                 }
             } catch { /* Unreadable histories are preserved in storage and in backups. */ }

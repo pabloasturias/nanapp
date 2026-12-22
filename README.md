@@ -15,6 +15,10 @@ Las nanas y el ruido blanco son la función principal. Los registros familiares 
 - Edición de tomas y medidas, fechas anteriores y recuperación de registros retirados desde Ajustes.
 - Tablas mensuales oficiales OMS: peso y perímetro de 0 a 60 meses; longitud tumbado de 0 a 24 meses. No se extrapolan percentiles sin referencia.
 
+## Edición de crianza para Google Play (1.0.2)
+
+Esta rama deriva de la versión completa `release/play-privacy-20261222` (1.0.1), que se conserva intacta. La edición para Play elimina de forma efectiva las herramientas de registro de vacunas, tratamientos, citas, notas clínicas, posición de la cabeza, información endocrina, y las guías médicas de fiebre, salud mental clínica, primeros auxilios, salud oral y recuperación posparto. No se pueden abrir ni mediante navegación, preferencias anteriores o rutas antiguas. Se conservan las funciones de crianza cotidiana (nanas, voz, sueño, alimentación, pañales, medidas/curvas de referencia OMS, rutinas, hitos y recuerdos, bienestar personal sin evaluación clínica), así como orientaciones generales de uso seguro. No hay diagnóstico, evaluación de síntomas, recomendaciones terapéuticas, conexión con profesionales ni servicios médicos. Las copias cifradas y el borrado conservan compatibilidad con los datos anteriores; no se destruyen los registros de versiones antiguas ni se crean nuevos registros mediante las herramientas retiradas. Se debe declarar con veracidad las funciones de sueño y nutrición/medidas y la posible conservación de datos históricos; la aceptación de Play depende de Google.
+
 ## Datos y privacidad
 
 Los perfiles y registros se guardan en el dispositivo. No hay cuentas de Nanapp ni base de datos remota.

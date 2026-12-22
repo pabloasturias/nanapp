@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../services/LanguageContext';
 import {
-BookOpen,ShieldCheck,Baby,ChevronRight,
-Sparkles,Info,Moon,HeartPulse,LifeBuoy,Carrot,Hand,
-Heart,Footprints
+BookOpen,Baby,ChevronRight,
+Sparkles,Info,Moon,Carrot,Hand,
+Footprints
 } from 'lucide-react';
-import { EndocrineFull } from './tools/EndocrineWidget';
 import { CareGuide } from './guides/CareGuide';
 import { EXTRA_GUIDE_TITLES } from '../services/additionalCareGuides';
 import { useBaby } from '../services/BabyContext';
@@ -13,19 +12,16 @@ import { ageMonthsAt } from '../services/pediatricCare';
 import { PlaybackShortcut } from '../services/PlaybackContext';
 import { useRememberedScroll } from '../services/hooks/useRememberedScroll';
 import { SleepGuide } from './guides/SleepGuide';
-import { MentalGuide } from './guides/MentalGuide';
-import { CprGuide } from './guides/CprGuide';
 import { BabywearingGuide } from './guides/BabywearingGuide';
 import { BlwGuide } from './guides/BlwGuide';
 import { SigningGuide } from './guides/SigningGuide';
 import { DevelopmentGuide } from './guides/DevelopmentGuide';
-import { PostpartumGuide } from './guides/PostpartumGuide';
 import { WalkingGuide } from './guides/WalkingGuide';
 
 const GUIDE_TITLES:Record<string,string>={
-    ...EXTRA_GUIDE_TITLES,endocrine_info:'tool_endocrine_info',sleep:'guide_sleep_title',mental:'guide_mental_title',
-    safety:'guide_safety_title',babywear:'guide_babywear_title',blw:'guide_blw_title',
-    signing:'guide_signing_title',development:'guide_dev_title',postpartum:'guide_post_title',walking:'guide_walk_title'
+    ...EXTRA_GUIDE_TITLES,sleep:'guide_sleep_title',
+    babywear:'guide_babywear_title',blw:'guide_blw_title',
+    signing:'guide_signing_title',development:'guide_dev_title',walking:'guide_walk_title'
 };
 
 export const AcademyView: React.FC = () => {
@@ -33,7 +29,7 @@ export const AcademyView: React.FC = () => {
     const { t } = useLanguage();
     const {activeBaby}=useBaby();
     const age=activeBaby?ageMonthsAt(activeBaby.birthDate,Date.now()):null;
-    const recommended=age===null||activeBaby?.bornPreterm?[]:age<6?['signing','development','fever']:age<12?['development','signing','blw','oral']:['development','signing','walking','oral'];
+    const recommended=age===null||activeBaby?.bornPreterm?[]:age<6?['signing','development','formula','milk_storage']:age<12?['development','signing','blw']:['development','signing','walking'];
     const [selectedGuideId,setSelectedGuideId]=useState<string|null>(()=>Object.hasOwn(GUIDE_TITLES,window.history.state?.guideId)?window.history.state.guideId:null);
 
     const handleOpenGuide = (id: string) => {
@@ -68,15 +64,11 @@ export const AcademyView: React.FC = () => {
     const renderGuideContent = (id: string) => {
         if(Object.hasOwn(EXTRA_GUIDE_TITLES,id))return <CareGuide id={id} onClose={handleCloseGuide}/>;
         switch (id) {
-            case 'endocrine_info': return <EndocrineFull onClose={handleCloseGuide} />;
             case 'sleep': return <SleepGuide onClose={handleCloseGuide} />;
-            case 'mental': return <MentalGuide onClose={handleCloseGuide} />;
-            case 'safety': return <CprGuide onClose={handleCloseGuide} />;
             case 'babywear': return <BabywearingGuide onClose={handleCloseGuide} />;
             case 'blw': return <BlwGuide onClose={handleCloseGuide} />;
             case 'signing': return <SigningGuide onClose={handleCloseGuide} />;
             case 'development': return <DevelopmentGuide onClose={handleCloseGuide} />;
-            case 'postpartum': return <PostpartumGuide onClose={handleCloseGuide} />;
             case 'walking': return <WalkingGuide onClose={handleCloseGuide} />;
             default: return (
                 <div className="p-8 text-center flex flex-col items-center justify-center h-full opacity-60">
@@ -131,39 +123,17 @@ export const AcademyView: React.FC = () => {
                     </p>
                 </div>
 
-                {/* Special Tools (moved from ToolsView) */}
-                <div className="space-y-3">
-                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1">{t('academy_special_guides')}</h3>
-                    <div 
-                        role="button" tabIndex={0} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();handleOpenGuide('endocrine_info');}}} onClick={() => handleOpenGuide('endocrine_info')}
-                        className="bg-slate-900 border border-emerald-500/20 rounded-[2rem] p-5 flex items-center gap-4 hover:bg-slate-800 transition-all cursor-pointer relative overflow-hidden"
-                    >
-                        <div className="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-2xl" />
-                        <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-                            <ShieldCheck size={24} />
-                        </div>
-                        <div className="flex-1">
-                            <h3 className="text-sm font-bold text-white">{t('tool_endocrine_info')}</h3>
-                            <p className="text-[10px] text-slate-400">{t('tool_endocrine_subtitle')}</p>
-                        </div>
-                        <ChevronRight size={16} className="text-slate-600" />
-                    </div>
-                </div>
-
-                <section className="space-y-3"><h3 className="text-sm text-orange-100">Guías prácticas, también sin conexión</h3><p className="text-xs text-slate-400">Qué observar, qué evitar y cuándo pedir ayuda. Todas las guías están disponibles, sea cual sea su etapa.</p>{recommended.length>0&&<div className="rounded-2xl p-4 bg-orange-100/5 border border-orange-100/15"><p className="text-xs text-slate-300 mb-3">Puede acompañaros ahora · orientación por edad cronológica</p><div className="flex flex-wrap gap-2">{recommended.map(id=><button type="button" key={id} onClick={()=>handleOpenGuide(id)} className="app-button-secondary text-xs">{EXTRA_GUIDE_TITLES[id]??t(GUIDE_TITLES[id])}</button>)}</div></div>}{Object.entries(EXTRA_GUIDE_TITLES).map(([id,title])=><button type="button" key={id} onClick={()=>handleOpenGuide(id)} className="w-full text-left p-4 rounded-2xl bg-slate-900 border border-white/10 flex items-center gap-3"><BookOpen size={20} className="text-orange-100"/><span className="flex-1 text-sm text-orange-50">{title}</span><ChevronRight size={17}/></button>)}</section>
+                <section className="space-y-3"><h3 className="text-sm text-orange-100">Guías prácticas, también sin conexión</h3><p className="text-xs text-slate-400">Ideas y orientaciones generales para el día a día de la familia. Todas las guías están disponibles, sea cual sea su etapa.</p>{recommended.length>0&&<div className="rounded-2xl p-4 bg-orange-100/5 border border-orange-100/15"><p className="text-xs text-slate-300 mb-3">Puede acompañaros ahora · orientación por edad cronológica</p><div className="flex flex-wrap gap-2">{recommended.map(id=><button type="button" key={id} onClick={()=>handleOpenGuide(id)} className="app-button-secondary text-xs">{EXTRA_GUIDE_TITLES[id]??t(GUIDE_TITLES[id])}</button>)}</div></div>}{Object.entries(EXTRA_GUIDE_TITLES).map(([id,title])=><button type="button" key={id} onClick={()=>handleOpenGuide(id)} className="w-full text-left p-4 rounded-2xl bg-slate-900 border border-white/10 flex items-center gap-3"><BookOpen size={20} className="text-orange-100"/><span className="flex-1 text-sm text-orange-50">{title}</span><ChevronRight size={17}/></button>)}</section>
                 {/* Standard Guides */}
                 <div className="space-y-3">
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest px-1">{t('academy_parents_library')}</h3>
                     <div className="grid grid-cols-1 gap-3">
                         {[
                             { id: 'sleep', title: 'guide_sleep_title', sub: 'guide_sleep_subtitle', color: 'from-blue-500/20 to-indigo-500/20', icon: Moon },
-                            { id: 'mental', title: 'guide_mental_title', sub: 'guide_mental_subtitle', color: 'from-rose-500/20 to-pink-500/20', icon: HeartPulse },
-                            { id: 'safety', title: 'guide_safety_title', sub: 'guide_safety_subtitle', color: 'from-red-500/20 to-orange-500/20', icon: LifeBuoy },
                             { id: 'babywear', title: 'guide_babywear_title', sub: 'guide_babywear_subtitle', color: 'from-teal-500/20 to-emerald-500/20', icon: Baby },
                             { id: 'blw', title: 'guide_blw_title', sub: 'guide_blw_subtitle', color: 'from-amber-500/20 to-orange-500/20', icon: Carrot },
                             { id: 'signing', title: 'guide_signing_title', sub: 'guide_signing_subtitle', color: 'from-purple-500/20 to-fuchsia-500/20', icon: Hand },
                             { id: 'development', title: 'guide_dev_title', sub: 'guide_dev_subtitle', color: 'from-yellow-500/20 to-amber-500/20', icon: Sparkles },
-                            { id: 'postpartum', title: 'guide_post_title', sub: 'guide_post_subtitle', color: 'from-rose-500/20 to-pink-500/20', icon: Heart },
                             { id: 'walking', title: 'guide_walk_title', sub: 'guide_walk_subtitle', color: 'from-emerald-500/20 to-teal-500/20', icon: Footprints }
                         ].map((guide, i) => (
                             <div 

@@ -1,12 +1,6 @@
 import type { CareGuideData } from './careGuides';
-export const EXTRA_GUIDE_TITLES:Record<string,string>={fever:'Fiebre: cuándo pedir ayuda',formula:'Preparar un biberón',milk_storage:'Conservar leche extraída',oral:'Desde el primer diente'};
+export const EXTRA_GUIDE_TITLES:Record<string,string>={formula:'Preparar un biberón',milk_storage:'Conservar leche extraída'};
 export const ADDITIONAL_GUIDES:Record<string,CareGuideData>={
- fever:{intro:'La edad y cómo se encuentra el bebé importan tanto como el termómetro. Esta ficha no evalúa síntomas ni calcula medicación.',sections:[
-  {title:'Qué puedes observar',text:'Usa un termómetro digital siguiendo sus instrucciones. Anota temperatura, fecha, hora y lugar de medición; no sumes ni restes grados para convertir entre métodos.'},
-  {title:'No esperes en un bebé pequeño',text:'Si tiene menos de tres meses y alcanza 38 °C, o crees que tiene fiebre, busca valoración sanitaria urgente. Entre tres y seis meses, 39 °C también requiere valoración urgente. Consulta antes si te preocupa su estado, aunque la temperatura sea menor.'},
-  {title:'Pide ayuda inmediata',text:'Si le cuesta respirar, está muy difícil de despertar, no responde como siempre o cambia a un color azulado o grisáceo, contacta con emergencias. No termines un registro antes de pedir ayuda. En España y la UE: 112; fuera, el número local.'},
-  {title:'Qué evitar',text:'No atribuyas la fiebre a la salida de dientes. No alternes antitérmicos ni cambies dosis por tu cuenta. Sigue la pauta individual y consulta dudas con profesionales.'}
- ],sources:[{title:'NHS · Fiebre en niños',url:'https://www.nhs.uk/symptoms/fever-in-children/'},{title:'MedlinePlus · Dentición',url:'https://medlineplus.gov/spanish/ency/article/002045.htm'}]},
  formula:{intro:'La fórmula en polvo y la lista para tomar se preparan de forma distinta. Si tu bebé nació antes de término o tiene necesidades médicas, sigue las indicaciones de su equipo sanitario.',sections:[
   {title:'Preparar el entorno',text:'Lávate las manos, limpia la superficie y utiliza biberón y tetina limpios y esterilizados. Comprueba el envase, la caducidad y las instrucciones del producto.'},
   {title:'Fórmula en polvo',text:'El polvo no es estéril. La OMS y el NHS recomiendan reconstituirlo con agua potable hervida que siga al menos a 70 °C al mezclar. Pon primero la cantidad exacta de agua y después el polvo medido según el envase. Enfría el biberón antes de ofrecerlo y comprueba la temperatura. Si las instrucciones de una fórmula especial difieren, consulta con su equipo antes de prepararla.'},
@@ -20,10 +14,4 @@ export const ADDITIONAL_GUIDES:Record<string,CareGuideData>={
   {title:'Al descongelar o calentar',text:'Descongela en el frigorífico o con agua templada, sin microondas. Si se descongela en frigorífico, úsala en las 24 horas desde que termina de descongelarse. Una vez templada o a temperatura ambiente, úsala en dos horas. No vuelvas a congelarla.'},
   {title:'Después de una toma',text:'La leche sobrante del biberón debe utilizarse dentro de las dos horas posteriores a que el bebé termine; después, deséchala. Si no conoces las condiciones de conservación, pide orientación y no des por segura la leche por una fecha de Nanapp.'}
  ],sources:[{title:'CDC · Leche materna: conservación y preparación',url:'https://www.cdc.gov/breastfeeding/breast-milk-preparation-and-storage/handling-breastmilk.html'}]},
- oral:{intro:'El primer diente es un recuerdo y también el comienzo de una rutina de cuidado compartida.',sections:[
-  {title:'Desde el primer diente',text:'Empieza a cepillar suavemente con un cepillo infantil y una cantidad mínima de pasta fluorada, como una mancha fina. Hazlo dos veces al día, una antes de dormir. Pide orientación a su profesional de salud oral sobre la pasta y cantidad adecuadas a su edad.'},
-  {title:'Acompañar, sin forzar',text:'El cepillado lo realiza o supervisa una persona adulta. No permitas que coma pasta del tubo. Evita bebidas azucaradas y no añadas azúcar o cereales al biberón.'},
-  {title:'No todo es dentición',text:'La salida de dientes puede molestar, pero no explica fiebre ni diarrea. Si aparecen o el bebé se encuentra mal, consulta. No uses collares de dentición ni productos anestésicos sin indicación sanitaria.'},
-  {title:'Sus primeras revisiones',text:'Consulta cuándo organizar la primera visita dental y comenta cualquier cambio que te preocupe. El mapa de dientes de Nanapp es un recuerdo: no valora dolor, caries ni retrasos.'}
- ],sources:[{title:'NHS · Cuidado de los dientes del bebé',url:'https://www.nhs.uk/baby/babys-development/teething/looking-after-your-babys-teeth/'},{title:'MedlinePlus · Dentición',url:'https://medlineplus.gov/spanish/ency/article/002045.htm'}]}
 };

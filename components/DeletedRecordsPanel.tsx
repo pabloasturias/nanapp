@@ -2,6 +2,7 @@ import React,{ useCallback,useRef,useState,useSyncExternalStore } from 'react';
 import { NativeStorage } from '../services/StorageService';
 import { DELETED_RECORDS_KEY, readDeletedRecords, restoreDeletedRecords } from '../services/deletedRecords';
 import { useLanguage } from '../services/LanguageContext';
+import { isAvailableTool } from '../services/toolPreferences';
 
 export const DeletedRecordsPanel: React.FC = () => {
     const {t}=useLanguage();
@@ -10,7 +11,7 @@ export const DeletedRecordsPanel: React.FC = () => {
     const subscribe=useCallback((notify:()=>void)=>{window.addEventListener('nanapp_data_changed',notify);return()=>window.removeEventListener('nanapp_data_changed',notify);},[]);
     const saved=useSyncExternalStore(subscribe,()=>NativeStorage.getItem(DELETED_RECORDS_KEY),()=>null);
     let batches;
-    try {batches=readDeletedRecords(saved);} catch {return <p className="text-sm text-amber-200">No se pueden leer los registros retirados. Los datos originales se conservan en la copia.</p>;}
+    try {batches=readDeletedRecords(saved).filter(batch=>isAvailableTool(batch.toolId));} catch {return <p className="text-sm text-amber-200">No se pueden leer los registros retirados. Los datos originales se conservan en la copia.</p>;}
     if(!batches.length)return message ? <p role="status" className="text-sm text-emerald-200">{message}</p> : null;
     return <details className="p-4 rounded-2xl border border-slate-700 text-slate-200">
         <summary className="text-sm cursor-pointer">Recuperar registros retirados ({batches.length})</summary>

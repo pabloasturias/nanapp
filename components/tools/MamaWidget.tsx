@@ -1,5 +1,4 @@
 import { personalWaterGoal } from '../../services/pediatricCare';
-import { GuideTip } from '../CareNotice';
 import { MAMA_KEYS,readMamaRecords } from '../../services/mamaRecords';
 import { NativeStorage } from '../../services/StorageService';
 import { recentMoodEntries } from '../../services/maternalSummary';
@@ -84,7 +83,6 @@ export const MamaFull: React.FC<{ onClose: () => void }> = () => {
     // ── Mood ───────────────────────────────────────────────────
     const todayMood = moodLogs.find(m => new Date(m.timestamp).toDateString() === new Date().toDateString());
     const recentMoods = recentMoodEntries(moodLogs,now);
-    const hasRecentLowMood = recentMoods.some(log=>log.score<=2);
 
     const logMood = (opt: typeof MOOD_OPTIONS[0]) => {
         const updated = moodLogs.filter(m => new Date(m.timestamp).toDateString() !== new Date().toDateString());
@@ -139,7 +137,7 @@ export const MamaFull: React.FC<{ onClose: () => void }> = () => {
 
             <p className="px-5 pb-4 text-xs leading-relaxed text-slate-400">Un diario personal, sin evaluación de salud. El objetivo de agua es una preferencia personal, no una pauta médica. Si necesitas apoyo, puedes pedirlo en cualquier momento; no hace falta acumular varios días difíciles.</p>
 
-            <div className="px-4 pb-4"><GuideTip id="mental" title="Apoyo para ti: cuándo pedir ayuda"/></div>{/* Content */}
+            {/* Content */}
             <div className="flex-1 overflow-y-auto px-4 pb-8">
                 <AnimatePresence mode="wait">
 
@@ -243,16 +241,6 @@ export const MamaFull: React.FC<{ onClose: () => void }> = () => {
                                         <p className="text-sm font-bold text-white">Registrado hoy</p>
                                         <p className="text-xs text-slate-500">{new Date(todayMood.timestamp).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</p>
                                     </div>
-                                </div>
-                            )}
-
-                            {/* Alert for low mood streak */}
-                            {hasRecentLowMood && (
-                                <div className="bg-rose-900/30 border border-rose-500/30 rounded-2xl p-4 mb-6">
-                                    <p className="text-sm text-rose-200 font-bold mb-1">Tus últimas anotaciones</p>
-                                    <p className="text-xs text-rose-300/80 leading-relaxed">
-                                        Has señalado cansancio o tristeza en alguna anotación de los últimos siete días. Puedes pedir apoyo cuando lo necesites; este diario no evalúa tu salud.
-                                    </p>
                                 </div>
                             )}
 

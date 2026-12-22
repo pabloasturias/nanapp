@@ -4,12 +4,14 @@ const pure=loader(),prefs=pure('services/toolPreferences.ts'),story=pure('servic
 const dt=(year,month,day,hour=0,minute=0)=>new Date(year,month-1,day,hour,minute).getTime();
 const baby={id:'one',name:'Lucía & Ángel',birthDate:dt(2026,1,31),gender:'girl'};
 const sources=()=>({growth:[],milestones:[],words:[],memories:[],teeth:[]});
-test('all twenty tools start enabled; one-time migration preserves later deliberate hiding',()=>{
- assert.equal(new Set(prefs.ALL_TOOL_IDS).size,20);assert.deepEqual(prefs.readToolPreferences(null,null).active,prefs.ALL_TOOL_IDS);
+test('all fourteen parenting tools start enabled; one-time migration preserves later deliberate hiding',()=>{
+ assert.equal(new Set(prefs.ALL_TOOL_IDS).size,14);assert.deepEqual(prefs.readToolPreferences(null,null).active,prefs.ALL_TOOL_IDS);
  assert.deepEqual(prefs.readToolPreferences('["growth"]','2').active,prefs.ALL_TOOL_IDS);
  assert.deepEqual(prefs.readToolPreferences('[]','3').active,[]);
  assert.deepEqual(prefs.readToolPreferences('["growth","unknown","growth"]','3').active,['growth']);
  assert.equal(prefs.readToolPreferences('{broken','3').unavailable,true);
+ for(const tool of ['meds','medical_agenda','vaccines','pediatrician_notes','head_position','endocrine_info']) { assert.equal(prefs.isAvailableTool(tool),false);assert.deepEqual(prefs.readToolPreferences(JSON.stringify([tool,'growth']),'3').active,['growth']); }
+ assert.equal(prefs.isAvailableTool('growth'),true);
 });
 test('birthdays on the 31st keep calendar anniversaries without February drift, including leap years',()=>{
  assert.equal(story.monthAnniversary(baby.birthDate,1),dt(2026,2,28));assert.equal(story.monthAnniversary(baby.birthDate,2),dt(2026,3,31));

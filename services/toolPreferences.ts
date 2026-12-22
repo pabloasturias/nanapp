@@ -1,7 +1,9 @@
 import type { ToolId } from '../components/tools/types';
 
-export const ALL_TOOL_IDS: ToolId[] = ['baby_story','growth','milestones','first_words','teething','breastfeeding','bottle','pumping','diapers','sleep','solids','routines','meds','medical_agenda','vaccines','pediatrician_notes','head_position','reminders','endocrine_info','mama'];
+export const ALL_TOOL_IDS: ToolId[] = ['baby_story','growth','milestones','first_words','teething','breastfeeding','bottle','pumping','diapers','sleep','solids','routines','reminders','mama'];
+// Keep setup version: previous preferences are filtered, never reset unnecessarily.
 export const TOOL_SETUP_VERSION = '3';
+export const isAvailableTool = (id: unknown): id is ToolId => typeof id === 'string' && ALL_TOOL_IDS.includes(id as ToolId);
 
 export function readToolPreferences(saved: string | null, version: string | null): {active: ToolId[];unavailable:boolean} {
     try {

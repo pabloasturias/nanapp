@@ -4,6 +4,7 @@ import { CARE_GUIDES } from '../../services/careGuides';
 
 export const CareGuide: React.FC<{ id: string; onClose: () => void;embedded?:boolean }> = ({ id,embedded }) => {
     const guide = CARE_GUIDES[id];
+    if (!guide) return null;
     return <article className={embedded?'p-4 text-slate-300':'h-full overflow-y-auto bg-slate-950 px-5 pt-6 pb-32 text-slate-300'}>
         {guide.emergency && <aside className="rounded-2xl border border-rose-300/30 bg-rose-300/10 p-4 mb-5 text-sm text-rose-100"><strong>Emergencia en España o la UE: 112.</strong> Fuera de la UE, utiliza el número local. Sigue las indicaciones del servicio de emergencias.</aside>}
         <p className="text-base leading-relaxed text-orange-50 mb-6">{guide.intro}</p>

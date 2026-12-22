@@ -44,7 +44,7 @@ test('Android start, permission return and notification/media resume share the c
 });
 test('all Academy routes have curated sections and official sources; retired hazardous promises stay absent from Spanish copy',()=>{
     const load=loader(),guides=load('services/careGuides.ts').CARE_GUIDES,es=load('services/translations.ts').translations.es;
-    assert.deepEqual(Object.keys(guides).sort(),['sleep','mental','safety','babywear','blw','signing','development','postpartum','walking','fever','formula','milk_storage','oral'].sort());
+    assert.deepEqual(Object.keys(guides).sort(),['sleep','babywear','blw','signing','development','walking','formula','milk_storage'].sort());
     for(const guide of Object.values(guides)){assert.ok(guide.sections.length>=3);assert.ok(guide.sources.length);for(const source of guide.sources)assert.ok(new URL(source.url).protocol==='https:');}
     for(const key of ['sleep','mental','safety','babywear','blw','signing','dev','post','walk'])assert.ok(es[`guide_${key}_title`]);
     const all=JSON.stringify(es);for(const phrase of ['Ruido Blanco fuerte','El sueño cura','Es sobreestimulación, no dolor','90dB','50-60dB','sin riesgo de asfixia','activa el sueño automáticamente'])assert.ok(!all.includes(phrase),phrase);
